@@ -663,13 +663,13 @@
                                     style="background:rgba(255,255,255,.92); color:#4f46e5;">
                                     {{ $pepsol->lessons_count }} {{ Str::plural('Lesson', $pepsol->lessons_count) }}
                                 </span>
-                                @if ($pepsol->code)
+                                {{-- @if ($pepsol->code)
                                     <span
                                         class="absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm"
                                         style="background:rgba(99,102,241,.85); color:#fff;">
                                         {{ $pepsol->code }}
                                     </span>
-                                @endif
+                                @endif --}}
                             </div>
                             <div class="p-6">
                                 <h3

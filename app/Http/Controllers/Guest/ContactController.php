@@ -31,14 +31,14 @@ class ContactController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreContactRequest $request)
-    {
-        if (!Auth::check()) {
-            return redirect()->route('contact.index')->with('error', 'Please login to continue');
-        }
-        Contact::create($request->validated());
-        return redirect()->route('contact.index')->with('success', 'Message Successfully Sent');
-    }
+    // public function store(StoreContactRequest $request)
+    // {
+    //     if (!Auth::check()) {
+    //         return redirect()->route('contact.index')->with('error', 'Please login to continue');
+    //     }
+    //     Contact::create($request->validated());
+    //     return redirect()->route('contact.index')->with('success', 'Message Successfully Sent');
+    // }
 
     /**
      * Display the specified resource.

@@ -121,4 +121,9 @@ class User extends Authenticatable
             ->wherePivot('completed', true)
             ->exists();
     }
+
+    public function contactReplies()
+    {
+        return $this->hasMany(ContactReply::class, 'user_id');
+    }
 }
