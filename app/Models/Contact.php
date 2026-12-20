@@ -11,9 +11,7 @@ class Contact extends Model
         'name',
         'email',
         'message',
-        'reply_message',
-        'replied_at',
-        'replied_by'
+
     ];
 
     protected $casts = [
@@ -24,8 +22,9 @@ class Contact extends Model
     {
         return $this->belongsTo(User::class);
     }
-    public function repliedBy()
+
+    public function contacts()
     {
-        return $this->belongsTo(User::class, 'replied_by');
+        return $this->hasMany(ContactReply::class);
     }
 }
