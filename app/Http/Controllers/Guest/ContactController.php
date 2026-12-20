@@ -41,6 +41,9 @@ class ContactController extends Controller
     // }
 
     /**
+     
+    // sample test only
+
      * Display the specified resource.
      */
     public function show(string $id)
