@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Models\PepsolCategory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -25,10 +26,12 @@ class User extends Authenticatable
         'role_id',
         'ministry_id',
         'position_id',
+        'pepsol_type_id',
         'name',
         'path',
         'email',
         'password',
+        'roletype'
     ];
 
     /**
@@ -87,5 +90,40 @@ class User extends Authenticatable
     public function position()
     {
         return $this->belongsTo(Position::class);
+    }
+
+    public function contacts()
+    {
+        return $this->hasMany(Contact::class);
+    }
+
+    public function pepsolCategory()
+    {
+        return $this->hasMany(PepsolCategory::class);
+    }
+
+    public function pepsolType()
+    {
+        return $this->belongsTo(PepsolType::class, 'pepsol_type_id');
+    }
+
+    public function completedLessons()
+    {
+        return $this->belongsToMany(PepsolLesson::class, 'pepsol_user_lesson_progress')
+            ->withPivot('completed', 'completed_at')
+            ->withTimestamps();
+    }
+
+    public function hasCompletedLesson($lessonId)
+    {
+        return $this->completedLessons()
+            ->where('pepsol_lesson_id', $lessonId)
+            ->wherePivot('completed', true)
+            ->exists();
+    }
+
+    public function contactReplies()
+    {
+        return $this->hasMany(ContactReply::class, 'user_id');
     }
 }

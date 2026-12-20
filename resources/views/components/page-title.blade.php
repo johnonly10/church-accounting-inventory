@@ -1,9 +1,20 @@
 @props([
+    'dashboard' => null,
     'title' => '',
     'active' => null,
     'home' => null,
     'homeRoute' => null,
 ])
+
+@php
+
+    if ($dashboard === null) {
+        $dashboard = match (auth()->user()->roletype ?? null) {
+            'STAFF' => route('staff.index'),
+            'LEADER' => route('leader.dashboard.index'),
+        };
+    }
+@endphp
 
 <div class="page_title_box d-flex flex-wrap align-items-center justify-content-between">
     <div class="page_title_left d-flex align-items-center">
@@ -15,7 +26,7 @@
     <div class="page_title_right ms-auto">
         <ol class="breadcrumb page_bradcam mb-0">
             <li class="breadcrumb-item">
-                <a href="{{ route('staff.index') }}">Dashboard</a>
+                <a href="{{ $dashboard }}">Dashboard</a>
             </li>
 
             @if (!empty($home) && !empty($homeRoute))
