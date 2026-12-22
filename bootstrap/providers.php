@@ -3,6 +3,6 @@
 return [
     App\Providers\AppServiceProvider::class,
     App\Providers\FortifyServiceProvider::class,
-    App\Providers\ImageServiceProvider::class,
+    // App\Providers\ImageServiceProvider::class,
     App\Providers\VoltServiceProvider::class,
 ];
