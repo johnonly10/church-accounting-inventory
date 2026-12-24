@@ -1,4 +1,8 @@
 /.phpunit.cache
+
+/public/image
+/public/storage
+
 /node_modules
 .env
 .env.backup

@@ -54,9 +54,9 @@
             "npm install",
             "npm run build"
         ],
-       "dev": [
+        "dev": [
             "Composer\\Config::disableProcessTimeout",
-            "npx concurrently -c \"#c4b5fd,#fdba74,#60a5fa\" \"php artisan queue:listen --tries=1\" \"cmd /c npm run dev\" \"php artisan serve\" --names=\"queue,vite,serve\""
+            "npx concurrently -c \"#c4b5fd,#fdba74\" \"php artisan queue:listen --tries=1\" \"npm run dev\" --names=queue,vite"
         ],
 
 
