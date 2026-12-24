@@ -3,7 +3,7 @@
     'subtitle' => null,
     'breadcrumbs' => [],
     'height' => '48vh',
-    'image' => asset('Images/default/background.jpg'),
+    'image' => asset('Images/Default/background.jpg'),
     'icon' => 'fa-solid fa-house',
 ])
 
@@ -69,7 +69,7 @@
     .hero__bg-image {
         position: absolute;
         inset: 0;
-        background-image: url('/Images/default/background.jpg');
+        background-image: url('/Images/Default/background.jpg');
         background-size: cover;
         background-position: center;
         transform: scale(1.04);
