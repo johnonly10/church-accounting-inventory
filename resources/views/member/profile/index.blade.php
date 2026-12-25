@@ -16,6 +16,19 @@
                 @endif
 
                 @if ($tab === 'overview')
+                    @php
+                        $openMinistries = $canApply && !$user->ministry_id ? $joinable->filter(fn($item) => !$item->opening->closedReason()) : collect();
+                    @endphp
+                    @if ($openMinistries->isNotEmpty())
+                        <div class="pp-note mp-continue">
+                            <div>
+                                <strong>Serve in a ministry</strong>
+                                <p>Open for applications: {{ $openMinistries->pluck('ministry.name')->join(', ', ' and ') }}</p>
+                            </div>
+                            <a class="pp-btn pp-btn--primary" href="{{ route('member.profiles.index', ['tab' => 'ministry']) }}">Apply</a>
+                        </div>
+                    @endif
+
                     @if ($unfinished)
                         <div class="pp-note pp-note--amber mp-continue">
                             <div>
@@ -181,6 +194,8 @@
                     @include('member.profile.partials.certificates')
                 @elseif ($tab === 'events')
                     @include('member.profile.partials.events')
+                @elseif ($tab === 'ministry')
+                    @include('member.profile.partials.ministry')
                 @else
                     <section class="pp-card" aria-labelledby="password-title">
                         <div class="mp-head">

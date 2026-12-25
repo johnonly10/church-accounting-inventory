@@ -6,6 +6,8 @@
         'quizzes' => ['Quizzes', 'fa-circle-question', route('member.profiles.index', ['tab' => 'quizzes'])],
         'certificates' => ['Certificates', 'fa-file-alt', route('member.profiles.index', ['tab' => 'certificates'])],
         'events' => ['Events', 'fa-users', route('member.profiles.index', ['tab' => 'events'])],
+        'ministry' => ['Ministry', 'fa-heart', route('member.profiles.index', ['tab' => 'ministry'])],
+        'children' => ['Children', 'fa-child', route('member.posterity.index')],
         'edit' => ['Edit', 'fa-pen', route('member.profiles.edit', $user->id)],
         'password' => ['Password', 'fa-lock', route('member.profiles.index', ['tab' => 'password'])],
     ];

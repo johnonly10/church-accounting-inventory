@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Http\Services\Shared\Ministry\WeeklyEventService;
 use App\Models\Staff\Ministry;
 use App\Models\User;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -30,6 +31,12 @@ class DatabaseSeeder extends Seeder
             SignatureSeeder::class,
             EventSeeder::class,
             EventDetailSeeder::class,
+            UsheringSeeder::class,
+            MusicSeeder::class,
+            DanceSeeder::class,
+            MediaSeeder::class,
+            MaintenanceSeeder::class,
+            PosteritySeeder::class,
             PepsolCategorySeeder::class,
             PepsolTypeSeeder::class,
             PepsolNameSeeder::class,
@@ -39,8 +46,9 @@ class DatabaseSeeder extends Seeder
             PepsolWinSeeder::class,
             PepsolDiscipleshipSeeder::class,
             PepsolProgressSeeder::class,
-
-
         ]);
+
+        // The coming Sundays and Saturdays, after the sample events so none is planned twice.
+        app(WeeklyEventService::class)->create();
     }
 }

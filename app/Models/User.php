@@ -25,6 +25,11 @@ class User extends Authenticatable
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
     /**
+     * Roles that work in the back office. Members use the public site.
+     */
+    public const OFFICE_ROLES = ['STAFF', 'LEADER', 'PASTOR', 'USHERING', 'MUSIC', 'DANCE', 'MEDIA', 'MAINTENANCE', 'POSTERITY'];
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var list<string>
@@ -89,6 +94,7 @@ class User extends Authenticatable
             'STAFF' => 'staff.index',
             'LEADER' => 'leader.dashboard.index',
             'PASTOR' => 'pastor.index',
+            'USHERING', 'MUSIC', 'DANCE', 'MEDIA', 'MAINTENANCE', 'POSTERITY' => strtolower($this->roletype) . '.dashboard',
             'MEMBER' => 'member.profiles.index',
             default => 'home',
         };
@@ -100,6 +106,12 @@ class User extends Authenticatable
             'PASTOR' => 'Pastor',
             'STAFF' => 'Staff',
             'LEADER' => 'Leader',
+            'USHERING' => 'Ushering',
+            'MUSIC' => 'Music',
+            'DANCE' => 'Dance',
+            'MEDIA' => 'Media',
+            'MAINTENANCE' => 'Maintenance',
+            'POSTERITY' => 'Posterity',
             'MEMBER' => 'Member',
         ];
     }
@@ -119,6 +131,24 @@ class User extends Authenticatable
         return null;
     }
 
+
+    /**
+     * People who serve as ushers.
+     */
+    public function scopeUshers($query)
+    {
+        return $query->servingIn('USHERING');
+    }
+
+    /**
+     * The admins of a ministry and its members.
+     */
+    public function scopeServingIn($query, string $role)
+    {
+        return $query->where(fn($q) => $q
+            ->where('roletype', $role)
+            ->orWhere('ministry_id', Ministry::forRole($role)->id));
+    }
 
     public function department()
     {

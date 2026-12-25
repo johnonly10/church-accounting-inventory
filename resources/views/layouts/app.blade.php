@@ -7,7 +7,8 @@
     └── office  menu bar, side menu and footer of the back office
         ├── staff
         ├── leader
-        └── pastor
+        ├── pastor
+        └── ushering, music, dance, media, maintenance, posterity
 --}}
 <!DOCTYPE html>
 <html lang="en">

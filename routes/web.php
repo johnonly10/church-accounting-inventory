@@ -36,12 +36,16 @@ use App\Http\Controllers\Leader\LPepsolQuizResultController;
 use App\Http\Controllers\Leader\LPepsolTypesController;
 use App\Http\Controllers\Staff\LeaderController;
 use App\Http\Controllers\Member\MCertificateController;
+use App\Http\Controllers\Member\MMinistryApplicationController;
+use App\Http\Controllers\Member\MMinistryScheduleController;
 use App\Http\Controllers\Member\MProfileController;
+use App\Http\Controllers\Member\MSeatingPlanController;
 use App\Http\Controllers\Staff\MinistryController;
 use App\Http\Controllers\Staff\PositionController;
 use App\Http\Controllers\Pastor\PDashboardController;
 use App\Http\Controllers\Pastor\PUserController;
 use App\Http\Controllers\Shared\ProfileController;
+use App\Http\Controllers\Shared\SeatController;
 use App\Http\Controllers\Staff\RevenueCashCountController;
 use App\Http\Controllers\Staff\RevenueController;
 use App\Http\Controllers\Staff\RevenuePDFController;
@@ -49,7 +53,12 @@ use App\Http\Controllers\Staff\RevenueReportController;
 use App\Http\Controllers\Staff\RevenueTypeController;
 use App\Http\Controllers\Staff\SignatureController;
 use App\Http\Controllers\Staff\UserController;
+use App\Http\Controllers\Ushering\ApplicationController;
+use App\Http\Controllers\Ushering\SeatingPlanController;
+use App\Http\Controllers\Ushering\UsheringDashboardController;
+use App\Http\Controllers\Ushering\UsheringMemberController;
 use App\Http\Middleware\AgentFriendly;
+use App\Models\User;
 use FontLib\Table\Type\name;
 use Illuminate\Support\Facades\Route;
 
@@ -128,9 +137,15 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->name('logout');
 
-// Profile for pastor, leader and staff
-Route::middleware(['auth', 'roletype:STAFF,LEADER,PASTOR'])->group(function () {
+// Profile for everyone in the back office
+Route::middleware(['auth', 'roletype:' . implode(',', User::OFFICE_ROLES)])->group(function () {
     Route::resource('profile', ProfileController::class)->only(['index', 'edit', 'update'])->names('profile');
+});
+
+// Occupied chairs of a seating plan, for ushering admins and members who usher
+Route::middleware(['auth', 'roletype:MEMBER,USHERING'])->group(function () {
+    Route::get('seating-plans/{seatingPlan}/seats', [SeatController::class, 'index'])->name('seating-plans.seats');
+    Route::put('seating-plans/{seatingPlan}/seats', [SeatController::class, 'update']);
 });
 
 // Member Routes
@@ -138,6 +153,10 @@ Route::middleware(['auth', 'roletype:STAFF,LEADER,PASTOR'])->group(function () {
 Route::middleware(['auth', 'roletype:MEMBER'])->prefix('member')->name('member.')->group(function () {
     Route::resource('profiles', MProfileController::class)->only(['index', 'edit', 'update']);
     Route::get('certificates/{certificate}', [MCertificateController::class, 'show'])->name('certificates.show');
+    Route::get('seating-plans/{seatingPlan}', [MSeatingPlanController::class, 'show'])->name('seating-plans.show');
+    Route::post('ministry-application', [MMinistryApplicationController::class, 'store'])->middleware('throttle:10,1')->name('ministry-application.store');
+    Route::delete('ministry-application', [MMinistryApplicationController::class, 'destroy'])->name('ministry-application.destroy');
+    Route::put('ministry-tasks/{ministry}/{id}', [MMinistryScheduleController::class, 'task'])->whereNumber('id')->name('ministry-tasks.update');
     Route::put('password', [MProfileController::class, 'updatePassword'])->middleware('throttle:6,1')->name('password.update');
 });
 
@@ -228,6 +247,26 @@ Route::middleware(['auth', 'roletype:PASTOR'])->prefix('pastor')->name('pastor.'
     Route::resource('users', PUserController::class)->only(['index', 'create', 'store', 'edit', 'update']);
 });
 
+// Ushering-only routes
+Route::middleware(['auth', 'roletype:USHERING', 'weekly'])->prefix('ushering')->name('ushering.')->group(function () {
+    Route::get('/', UsheringDashboardController::class)->name('dashboard');
+
+    Route::resource('seating-plans', SeatingPlanController::class)->except('destroy')->parameters(['seating-plans' => 'seatingPlan']);
+    Route::get('seating-plans-archive', [SeatingPlanController::class, 'archived'])->name('seating-plans.archived');
+    Route::patch('seating-plans/{seatingPlan}/archive', [SeatingPlanController::class, 'archive'])->name('seating-plans.archive');
+    Route::patch('seating-plans/{id}/restore', [SeatingPlanController::class, 'restore'])->name('seating-plans.restore');
+    Route::delete('seating-plans/{id}/force-delete', [SeatingPlanController::class, 'forceDelete'])->name('seating-plans.forceDelete');
+
+    Route::resource('members', UsheringMemberController::class)->only(['index', 'destroy']);
+
+    // Members who want to join the ushering ministry
+    Route::resource('applications', ApplicationController::class)->only(['index', 'show']);
+    Route::put('application-settings', [ApplicationController::class, 'opening'])->name('applications.opening');
+    Route::put('applications/{application}/interview', [ApplicationController::class, 'interview'])->name('applications.interview');
+    Route::put('applications/{application}/accept', [ApplicationController::class, 'accept'])->name('applications.accept');
+    Route::put('applications/{application}/decline', [ApplicationController::class, 'decline'])->name('applications.decline');
+});
+
 // Staff-only routes
 Route::middleware(['auth', 'roletype:STAFF'])->prefix('staff')->name('staff.')->group(function () {
     Route::get('/', [FinanceDashboardController::class, 'index'])->name('index');
@@ -316,3 +355,10 @@ Route::middleware(['auth', 'roletype:STAFF'])->prefix('staff')->name('staff.')->
     // ADMIN PROFILE
     // Route::resource('profile', ProfileController::class);
 });
+
+// Ministries: each has its own file
+require __DIR__ . '/ministries/music.php';
+require __DIR__ . '/ministries/dance.php';
+require __DIR__ . '/ministries/media.php';
+require __DIR__ . '/ministries/maintenance.php';
+require __DIR__ . '/ministries/posterity.php';

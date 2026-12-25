@@ -1,0 +1,558 @@
+/* Seating plans: the form and the drawing of the room. Loaded after staff.css. */
+
+/* ---------- Form ---------- */
+.seating-setups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.seating-setup {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.seating-setup:has(input:checked) {
+    background: var(--st-primary-soft);
+    border-color: var(--st-primary);
+}
+
+.seating-setup input {
+    margin-top: 4px;
+    accent-color: var(--st-primary);
+}
+
+.seating-setup strong,
+.seating-setup small {
+    display: block;
+}
+
+.seating-setup small {
+    margin-top: 2px;
+    font-size: 13px;
+    color: #4b5563;
+}
+
+.seating-section {
+    margin: 0 0 20px;
+}
+
+.seating-table {
+    overflow-x: auto;
+}
+
+.seating-table input {
+    min-width: 72px;
+}
+
+.seating-table select {
+    min-width: 180px;
+}
+
+.seating-table input[type="text"] {
+    min-width: 150px;
+}
+
+.seating-table input[type="time"] {
+    min-width: 120px;
+}
+
+/* ---------- Drawing ---------- */
+.seating-scroll {
+    margin-top: 12px;
+    overflow: auto;
+}
+
+.seating-room {
+    --unit: 28px;
+
+    width: max-content;
+    min-width: 100%;
+    padding: 20px;
+    background: #fff;
+    border: 2px solid #9ca3af;
+    border-radius: 4px;
+    font-size: 13px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.seating-team,
+.seating-podium {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    text-align: center;
+}
+
+.seating-team {
+    background: #fef3c7;
+    border: 1px solid #d97706;
+    color: #78350f;
+}
+
+.seating-podium {
+    background: #374151;
+    color: #fff;
+}
+
+.seating-area {
+    display: flex;
+    flex-direction: column;
+    width: max-content;
+    margin: 0 auto;
+}
+
+.seating-area:empty {
+    display: none;
+}
+
+/* The sides share what is left equally, so the aisles of all rows stay in one line. */
+.seating-row {
+    display: grid;
+    grid-template-columns: 32px 1fr auto 1fr 32px;
+    align-items: center;
+}
+
+.seating-label {
+    font-weight: 700;
+    color: #4b5563;
+    text-align: center;
+}
+
+.seating-block {
+    display: flex;
+}
+
+.seating-block--left {
+    justify-content: flex-end;
+}
+
+.seating-chair {
+    flex: none;
+    width: calc(var(--unit) - 4px);
+    height: calc(var(--unit) - 4px);
+    margin: 2px;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    padding: 0;
+    background: #eef2ff;
+    border: 1px solid #4f46e5;
+    border-radius: 4px;
+    font-size: 11px;
+    line-height: 1;
+    color: #312e81;
+}
+
+.seating-gap {
+    flex: none;
+    width: calc(var(--chairs) * var(--unit));
+}
+
+button.seating-chair {
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.seating-chair.is-occupied {
+    background: #3730a3;
+    border-color: #3730a3;
+    color: #fff;
+}
+
+.seating-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 20px;
+}
+
+.seating-status strong {
+    margin-right: auto;
+}
+
+.seating-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    --unit: 24px;
+}
+
+.seating-problem {
+    margin: 8px 0 0;
+    color: #b91c1c;
+    font-weight: 600;
+}
+
+/* Chairs are big enough for a finger on tablets. Phones use the list below the drawing. */
+@media (pointer: coarse) and (min-width: 768px) {
+    [data-seating-live] .seating-room {
+        --unit: 42px;
+    }
+
+    [data-seating-live] .seating-room .seating-chair {
+        font-size: 14px;
+    }
+}
+
+/* The thick edge is the back of the chair. */
+.seating-area--main .seating-chair,
+.seating-area--bottom .seating-chair {
+    border-bottom-width: 3px;
+}
+
+.seating-area--top .seating-chair {
+    border-top-width: 3px;
+}
+
+.seating-area--right .seating-chair {
+    border-right-width: 3px;
+}
+
+/* Regular: worship team, podium, then the chairs */
+.seating-room--regular .seating-stage {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+}
+
+.seating-room--regular .seating-team {
+    width: 280px;
+    height: 48px;
+}
+
+.seating-room--regular .seating-podium {
+    width: 110px;
+    height: 36px;
+}
+
+/* Podium at the side: it touches the left wall, with the worship team and the chairs around it */
+.seating-room--side {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 24px;
+    min-width: 0;
+    margin: 0 auto;
+}
+
+.seating-room--side .seating-stage {
+    position: relative;
+    grid-area: 2 / 1;
+    align-self: center;
+    width: 210px;
+    height: 190px;
+    margin-left: -20px;
+}
+
+.seating-room--side .seating-team {
+    height: 100%;
+    padding-left: 90px;
+    border-left: 0;
+    border-radius: 0 95px 95px 0;
+}
+
+.seating-room--side .seating-podium {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 84px;
+    height: 80px;
+    transform: translateY(-50%);
+}
+
+.seating-area--top {
+    grid-area: 1 / 1 / auto / -1;
+    flex-direction: column-reverse;
+}
+
+.seating-area--bottom {
+    grid-area: 3 / 1 / auto / -1;
+}
+
+.seating-area--right {
+    grid-area: 2 / 2;
+    flex-direction: row;
+    align-self: center;
+    margin: 0;
+}
+
+.seating-area--right .seating-row {
+    grid-template-rows: 24px 1fr auto 1fr 24px;
+    grid-template-columns: auto;
+    justify-items: center;
+}
+
+.seating-area--right .seating-block {
+    flex-direction: column;
+    height: 100%;
+}
+
+.seating-area--right .seating-gap {
+    width: auto;
+    height: calc(var(--chairs) * var(--unit));
+}
+
+.seating-list,
+.seating-map-hint {
+    display: none;
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 767.98px) {
+    .seating-setups {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .seating-scroll {
+        overflow: hidden;
+    }
+
+    .seating-room {
+        margin: 0 auto;
+    }
+
+    /* The seats come first on this page. The links above the title lead back. */
+    .seating-page .mp-side {
+        display: none;
+    }
+
+    /* The count stays in view while going through the rows. */
+    .seating-status {
+        position: sticky;
+        top: 58px;
+        z-index: 5;
+        gap: 4px 14px;
+        padding: 10px 0;
+        background: #fff;
+        font-size: 14px;
+    }
+
+    .seating-status strong {
+        flex-basis: 100%;
+        font-size: 16px;
+    }
+
+    /* Without this the count cannot stay in view. */
+    .staff-shell :has([data-seating-live]) {
+        overflow: visible;
+    }
+
+    .staff-shell .main_content:has([data-seating-live]) {
+        overflow: clip;
+    }
+
+    .staff-shell .seating-print .white_card_body {
+        padding: 16px;
+        overflow: visible;
+    }
+
+    .seating-print .staff-report-bar {
+        flex-wrap: wrap;
+    }
+
+    .seating-map-hint {
+        display: block;
+        margin: 8px 0 0;
+        font-size: 14px;
+        color: #4b5563;
+    }
+
+    .seating-list {
+        display: block;
+    }
+
+    .seating-list__section {
+        margin: 24px 0 0;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .seating-list__row {
+        padding: 14px 0;
+        border-bottom: 1px solid #e5e7eb;
+        scroll-margin-top: 140px;
+    }
+
+    .seating-list__row:focus {
+        outline: 0;
+        box-shadow: -6px 0 0 #fff, -9px 0 0 #4f46e5;
+    }
+
+    .seating-list__head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+    }
+
+    .seating-list__name {
+        font-weight: 700;
+    }
+
+    .seating-list__count,
+    .seating-list__side {
+        font-size: 13px;
+        color: #4b5563;
+    }
+
+    .seating-list__groups {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 24px;
+    }
+
+    .seating-list__side {
+        margin-bottom: 4px;
+    }
+
+    .seating-list__chairs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .seating-list .seating-chair {
+        width: 44px;
+        height: 44px;
+        margin: 0;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    /* Each line of the form becomes a small card, with the headings next to the fields. */
+    .seating-cards {
+        overflow: visible;
+    }
+
+    .seating-cards .table,
+    .seating-cards tbody {
+        display: block;
+    }
+
+    .seating-cards thead {
+        display: none;
+    }
+
+    .seating-cards tr {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 12px 10px;
+        align-items: end;
+        margin-bottom: 12px;
+        padding: 14px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+    }
+
+    .staff-shell .seating-cards .table > tbody > tr > td {
+        display: block;
+        grid-column: span 2;
+        order: 2;
+        width: auto;
+        padding: 0;
+        border: 0;
+        text-align: left;
+    }
+
+    .seating-cards td::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 4px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #4b5563;
+    }
+
+    .staff-shell .seating-cards .table > tbody > tr > td[data-letters],
+    .staff-shell .seating-cards .table > tbody > tr > td[data-seats],
+    .staff-shell .seating-cards .table > tbody > tr > td.staff-actions {
+        order: 1;
+    }
+
+    .staff-shell .seating-cards .table > tbody > tr > td.staff-actions {
+        text-align: right;
+    }
+
+    .seating-cards td.staff-actions .btn {
+        width: 44px;
+        height: 44px;
+    }
+
+    .seating-cards td.staff-actions::before {
+        display: none;
+    }
+
+    .seating-cards .form-control,
+    .seating-cards .form-select {
+        width: 100%;
+        min-width: 0 !important;
+    }
+
+    .staff-shell .seating-cards .table > tbody > tr > td[data-label="Person"] {
+        grid-column: span 4;
+        order: 0;
+    }
+
+    .staff-shell .seating-cards .table > tbody > tr > td[data-label="Duty"] {
+        grid-column: 1 / -1;
+    }
+
+    .staff-shell .seating-cards .table > tbody > tr > td[data-label="From"],
+    .staff-shell .seating-cards .table > tbody > tr > td[data-label="To"] {
+        grid-column: span 3;
+    }
+}
+
+/* ---------- Print: only the plan ---------- */
+@media print {
+    @page {
+        size: landscape;
+        margin: 10mm;
+    }
+
+    .staff-shell .sidebar,
+    .staff-shell .header_iner,
+    .staff-shell .footer_part,
+    .staff-shell .page_title_box nav,
+    .staff-shell .seating-buttons,
+    .staff-shell #back-top,
+    .swal2-container {
+        display: none !important;
+    }
+
+    .staff-shell .main_content,
+    .staff-shell .main_content .main_content_iner {
+        min-height: 0;
+        padding: 0 !important;
+    }
+
+    .staff-shell .seating-print {
+        margin: 0;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .seating-list,
+    .seating-map-hint {
+        display: none;
+    }
+
+    .seating-scroll {
+        overflow: visible;
+    }
+
+    .seating-room {
+        min-width: 0;
+        margin: 0 auto;
+        break-inside: avoid;
+    }
+}
