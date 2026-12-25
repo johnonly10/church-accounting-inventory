@@ -10,7 +10,7 @@
             'filter1Label' => 'Status',
             'filter1Name' => 'status',
             'filter1Value' => request('status'),
-            'filter1Options' => \App\Models\Pepsol::getStatusOptions(),
+            'filter1Options' => \App\Models\Leader\Pepsol::getStatusOptions(),
 
             'filter2Label' => 'Category',
             'filter2Name' => 'category',

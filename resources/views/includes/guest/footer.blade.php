@@ -1,5 +1,5 @@
 @php
-    $ministries = \App\Models\Ministry::orderBy('id')->limit(7)->get();
+    $ministries = \App\Models\Staff\Ministry::orderBy('id')->limit(7)->get();
 @endphp
 
 <footer class="church-footer">

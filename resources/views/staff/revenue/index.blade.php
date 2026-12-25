@@ -15,7 +15,7 @@
             'filter1Label' => 'Payment',
             'filter1Name' => 'payment_method',
             'filter1Value' => request('payment_method'),
-            'filter1Options' => \App\Models\Revenue::getPaymentOptions(),
+            'filter1Options' => \App\Models\Staff\Revenue::getPaymentOptions(),
             'filter2Label' => 'Revenue type',
             'filter2Name' => 'revenue_type',
             'filter2Value' => request('revenue_type'),
@@ -23,7 +23,7 @@
             'filter3Label' => 'Beneficiary',
             'filter3Name' => 'beneficiary',
             'filter3Value' => request('beneficiary'),
-            'filter3Options' => \App\Models\Revenue::getBeneficiaryOptions(),
+            'filter3Options' => \App\Models\Staff\Revenue::getBeneficiaryOptions(),
         ]">
             <div id="ajax-results-container">
                 <div class="staff-report-bar">

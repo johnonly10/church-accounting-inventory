@@ -5,9 +5,9 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
-use App\Models\Department;
-use App\Models\Leader;
-use App\Models\Ministry;
+use App\Models\Staff\Department;
+use App\Models\Staff\Leader;
+use App\Models\Staff\Ministry;
 
 class UserSeeder extends Seeder
 {

@@ -3,11 +3,9 @@
 namespace App\Http\Controllers\Agent;
 
 use App\Http\Controllers\Controller;
-use App\Models\PepsolLesson;
-use App\Models\PepsolName;
-use App\Support\SiteSeo;
+use App\Http\Services\Agent\McpService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -16,58 +14,12 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class McpController extends Controller
 {
-    /** Newest first. */
-    public const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18'];
-
-    public static function serverInfo(): array
-    {
-        return ['name' => 'ewmchurch', 'title' => config('church.name'), 'version' => '1.0.0'];
-    }
-
-    public static function capabilities(): array
-    {
-        return ['tools' => ['listChanged' => false]];
-    }
-
-    /** Also printed into the public pages for WebMCP (see public/js/webmcp.js). */
-    public static function tools(): array
-    {
-        $readOnly = ['readOnlyHint' => true, 'openWorldHint' => false];
-
-        return [
-            [
-                'name' => 'get_church_info',
-                'description' => 'Get the address, weekly service times, contact details and official profiles of ' . config('church.name') . '.',
-                'inputSchema' => ['type' => 'object', 'properties' => (object) [], 'additionalProperties' => false],
-                'annotations' => $readOnly,
-            ],
-            [
-                'name' => 'list_pepsol_modules',
-                'description' => 'List the Pepsol discipleship modules that have lessons, with the number of lessons and a link to each.',
-                'inputSchema' => ['type' => 'object', 'properties' => (object) [], 'additionalProperties' => false],
-                'annotations' => $readOnly,
-            ],
-            [
-                'name' => 'search_pepsol_lessons',
-                'description' => 'Search Pepsol lessons by words in the title, subtitle or summary. Lessons are mostly in Filipino with English subtitles. Returns up to 20 links.',
-                'inputSchema' => [
-                    'type' => 'object',
-                    'properties' => [
-                        'query' => ['type' => 'string', 'description' => 'Words to look for, for example "prayer" or "panalangin".', 'minLength' => 1, 'maxLength' => 100],
-                        'module_id' => ['type' => 'integer', 'description' => 'Only search this module (id from list_pepsol_modules).'],
-                    ],
-                    'required' => ['query'],
-                    'additionalProperties' => false,
-                ],
-                'annotations' => $readOnly,
-            ],
-        ];
-    }
+    public function __construct(private McpService $mcpService) {}
 
     public function __invoke(Request $request): Response
     {
         $version = $request->header('MCP-Protocol-Version');
-        if ($version && ! in_array($version, self::PROTOCOL_VERSIONS, true)) {
+        if ($version && ! in_array($version, McpService::PROTOCOL_VERSIONS, true)) {
             return $this->error(null, -32600, 'Unsupported protocol version', 400);
         }
 
@@ -90,15 +42,15 @@ class McpController extends Controller
 
         return match ($message['method']) {
             'initialize' => $this->result($id, [
-                'protocolVersion' => in_array($params['protocolVersion'] ?? null, self::PROTOCOL_VERSIONS, true)
+                'protocolVersion' => in_array($params['protocolVersion'] ?? null, McpService::PROTOCOL_VERSIONS, true)
                     ? $params['protocolVersion']
-                    : self::PROTOCOL_VERSIONS[0],
-                'capabilities' => self::capabilities(),
-                'serverInfo' => self::serverInfo(),
+                    : McpService::PROTOCOL_VERSIONS[0],
+                'capabilities' => McpService::capabilities(),
+                'serverInfo' => McpService::serverInfo(),
                 'instructions' => 'Public information and Pepsol lessons. To read a full lesson, fetch its url with the header Accept: text/markdown.',
             ]),
             'ping' => $this->result($id, (object) []),
-            'tools/list' => $this->result($id, ['tools' => self::tools()]),
+            'tools/list' => $this->result($id, ['tools' => McpService::tools()]),
             'tools/call' => $this->call($id, $params),
             default => $this->error($id, -32601, 'Method not found'),
         };
@@ -106,68 +58,18 @@ class McpController extends Controller
 
     private function call(string|int $id, array $params): Response
     {
+        $tool = is_string($params['name'] ?? null) ? $params['name'] : null;
         $arguments = is_array($params['arguments'] ?? null) ? $params['arguments'] : [];
 
-        switch ($params['name'] ?? null) {
-            case 'get_church_info':
-                return $this->toolResult($id, array_filter([
-                    'name' => config('church.name'),
-                    'description' => config('church.description'),
-                    'founded' => config('church.founded'),
-                    'address' => SiteSeo::address(),
-                    'services' => SiteSeo::services(),
-                    'timezone' => 'Asia/Manila',
-                    'phone' => config('church.phone'),
-                    'email' => config('church.email'),
-                    'contact_page' => route('contact.index'),
-                    'profiles' => config('church.profiles'),
-                ]));
-
-            case 'list_pepsol_modules':
-                return $this->toolResult($id, [
-                    'modules' => PepsolName::whereHas('lessons', fn($query) => $query->published())->withCount(['lessons' => fn($query) => $query->published()])->orderBy('id')->get()
-                        ->map(fn ($module) => [
-                            'id' => $module->id,
-                            'name' => $module->name,
-                            'lessons' => $module->lessons_count,
-                            'url' => route('pepsol.lessons', $module),
-                        ])->all(),
-                ]);
-
-            case 'search_pepsol_lessons':
-                $query = is_string($arguments['query'] ?? null) ? trim($arguments['query']) : '';
-                $moduleId = $arguments['module_id'] ?? null;
-
-                if ($query === '' || mb_strlen($query) > 100) {
-                    return $this->toolError($id, 'query must be text between 1 and 100 characters.');
-                }
-                if ($moduleId !== null && ! is_int($moduleId)) {
-                    return $this->toolError($id, 'module_id must be a whole number.');
-                }
-
-                $like = '%' . addcslashes($query, '%_\\') . '%';
-                $lessons = PepsolLesson::published()->with('name')
-                    ->has('name')
-                    ->when($moduleId !== null, fn ($q) => $q->where('pepsol_name_id', $moduleId))
-                    ->where(fn ($q) => $q->where('title', 'like', $like)
-                        ->orWhere('subtitle', 'like', $like)
-                        ->orWhere('summary', 'like', $like))
-                    ->orderBy('id')
-                    ->limit(20)
-                    ->get();
-
-                return $this->toolResult($id, [
-                    'lessons' => $lessons->map(fn ($lesson) => [
-                        'title' => $lesson->title,
-                        'subtitle' => $lesson->subtitle,
-                        'module' => $lesson->name->name,
-                        'summary' => Str::limit(Str::squish((string) $lesson->summary), 200),
-                        'url' => route('pepsol.details', [$lesson->name, $lesson]),
-                    ])->all(),
-                ]);
+        try {
+            $data = $this->mcpService->call($tool, $arguments);
+        } catch (InvalidArgumentException $e) {
+            return $this->toolError($id, $e->getMessage());
         }
 
-        return $this->error($id, -32602, 'Unknown tool');
+        return $data === null
+            ? $this->error($id, -32602, 'Unknown tool')
+            : $this->toolResult($id, $data);
     }
 
     private function toolResult(string|int $id, array $data): Response

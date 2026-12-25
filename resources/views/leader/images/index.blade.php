@@ -10,7 +10,7 @@
             'filter1Label' => 'Type',
             'filter1Name' => 'type',
             'filter1Value' => request('type'),
-            'filter1Options' => \App\Models\Image::getTypeOptions(),
+            'filter1Options' => \App\Models\Leader\Image::getTypeOptions(),
         ]">
             <div id="ajax-results-container">
                 <table class="table">
@@ -31,7 +31,7 @@
                                     <img src="{{ asset(str_starts_with($image->path, 'Images/') ? $image->path : 'Images/' . ltrim($image->path, '/')) }}"
                                         alt="" class="staff-thumb" onerror="this.remove()">
                                 </td>
-                                <td>{{ \App\Models\Image::getTypeOptions()[$image->type] ?? $image->type }}</td>
+                                <td>{{ \App\Models\Leader\Image::getTypeOptions()[$image->type] ?? $image->type }}</td>
                                 <td class="name">{{ $image->name }}</td>
                                 <td><small class="staff-muted">{{ $image->path }}</small></td>
                                 <td><span @class(['staff-tag', 'staff-tag--good' => $image->is_active])>{{ $image->is_active ? 'Yes' : 'No' }}</span></td>

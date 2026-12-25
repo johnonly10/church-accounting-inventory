@@ -3,26 +3,20 @@
 namespace App\Http\Controllers\Leader;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Pepsol\Category\StoreCategoryRequest;
-use App\Http\Requests\Pepsol\Category\UpdateCategoryRequest;
-use App\Models\PepsolCategory;
-use App\Services\PepsolCategoryService;
+use App\Http\Requests\Leader\Pepsol\Category\StoreCategoryRequest;
+use App\Http\Requests\Leader\Pepsol\Category\UpdateCategoryRequest;
+use App\Http\Services\Leader\PepsolCategoryService;
+use App\Models\Leader\PepsolCategory;
 use Illuminate\Http\Request;
 
 class LPepsolCategoriesController extends Controller
 {
-
-    protected PepsolCategoryService $pepsolCategoryService;
-
-    public function __construct(PepsolCategoryService $pepsolCategoryService)
-    {
-        $this->pepsolCategoryService = $pepsolCategoryService;
-    }
+    public function __construct(private PepsolCategoryService $pepsolCategoryService) {}
 
     public function index(Request $request)
     {
-
         $categories = $this->pepsolCategoryService->getPaginatedCategories($request);
+
         return view('leader.pepsol.category.index', compact('categories'));
     }
 
@@ -33,7 +27,8 @@ class LPepsolCategoriesController extends Controller
 
     public function store(StoreCategoryRequest $request)
     {
-        PepsolCategory::create($request->validated());
+        $this->pepsolCategoryService->create($request->validated());
+
         return redirect()->route('leader.pepsol-categories.index')->with('success', 'Category Successfully Created');
     }
 
@@ -44,33 +39,36 @@ class LPepsolCategoriesController extends Controller
 
     public function update(UpdateCategoryRequest $request, PepsolCategory $pepsolCategory)
     {
-        $pepsolCategory->update($request->validated());
+        $this->pepsolCategoryService->update($pepsolCategory, $request->validated());
+
         return redirect()->route('leader.pepsol-categories.index')->with('success', 'Category Successfully Updated');
     }
 
     public function archived(Request $request)
     {
         $categories = $this->pepsolCategoryService->getArchivedCategories($request);
+
         return view('leader.pepsol.category.archive', compact('categories'));
     }
 
     public function archive(PepsolCategory $pepsolCategory)
     {
-        $pepsolCategory->delete();
+        $this->pepsolCategoryService->archive($pepsolCategory);
+
         return redirect()->route('leader.pepsol-categories.index')->with('success', 'Category Successfully Archived');
     }
 
     public function restore($id)
     {
-        $categories = PepsolCategory::onlyTrashed()->findOrFail($id);
-        $categories->restore();
+        $this->pepsolCategoryService->restore($id);
+
         return redirect()->route('leader.pepsol-categories.archived')->with('success', 'Category Successfully Restored');
     }
 
     public function forceDelete($id)
     {
-        $categories = PepsolCategory::onlyTrashed()->findOrFail($id);
-        $categories->forceDelete();
+        $this->pepsolCategoryService->forceDelete($id);
+
         return redirect()->route('leader.pepsol-categories.archived')->with('success', 'Category Successfully Deleted');
     }
 }

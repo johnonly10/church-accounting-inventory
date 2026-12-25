@@ -4,8 +4,8 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use App\Models\Position;
-use App\Models\Signature;
+use App\Models\Staff\Position;
+use App\Models\Staff\Signature;
 
 class SignatureSeeder extends Seeder
 {

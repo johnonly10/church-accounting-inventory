@@ -8,9 +8,9 @@
                 :value="$revenue->revenueCollection->collection_date->format('Y-m-d')" required hint="Only this entry moves to the new date." />
             <x-staff.field name="revenue_type_id" label="Revenue type" :value="$revenue->revenue_type_id" :options="$revenueTypes->pluck('name', 'id')"
                 placeholder="Select a type" required />
-            <x-staff.field name="beneficiary" label="Beneficiary" :value="$revenue->beneficiary" :options="\App\Models\Revenue::getBeneficiaryOptions()"
+            <x-staff.field name="beneficiary" label="Beneficiary" :value="$revenue->beneficiary" :options="\App\Models\Staff\Revenue::getBeneficiaryOptions()"
                 placeholder="Select a beneficiary" required />
-            <x-staff.field name="payment_method" label="Payment" :value="$revenue->payment_method" :options="\App\Models\Revenue::getPaymentOptions()"
+            <x-staff.field name="payment_method" label="Payment" :value="$revenue->payment_method" :options="\App\Models\Staff\Revenue::getPaymentOptions()"
                 placeholder="Select a payment method" required />
             <x-staff.field name="name" label="Name" :value="$revenue->name" placeholder="Optional" />
             <x-staff.field name="amount" label="Amount" type="number" :value="$revenue->amount" min="0" step="0.01"

@@ -10,7 +10,7 @@
             'filter1Label' => 'Status',
             'filter1Name' => 'status',
             'filter1Value' => request('status'),
-            'filter1Options' => \App\Http\Controllers\Leader\LPepsolQuizController::getStatusOptions(),
+            'filter1Options' => \App\Models\Leader\PepsolQuiz::getStatusOptions(),
 
             'filter2Label' => 'Lesson',
             'filter2Name' => 'lesson',
