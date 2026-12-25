@@ -7,30 +7,16 @@
         <x-white-card title="Position" :create-route="route('staff.positions.create')" :archive-route="route('staff.positions.archived')" :showFilters="true" :filterProps="[
             'searchPlaceholder' => 'Name',
         ]">
-            <div id="ajax-results-container">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th class="staff-actions">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($positions as $position)
-                            <tr data-label="{{ $position->name }}">
-                                <td class="name">{{ $position->name }}</td>
-                                <x-staff.row-actions :edit="route('staff.positions.edit', $position->id)"
-                                    :archive="route('staff.positions.archive', $position->id)" />
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="2" class="staff-empty">No positions found.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-                {{ $positions->links() }}
-            </div>
+            <x-ui.table :rows="$positions" empty="No positions found."
+                :headings="['Name', 'Actions' => 'staff-actions']">
+                @foreach ($positions as $position)
+                    <tr data-label="{{ $position->name }}">
+                        <td class="name">{{ $position->name }}</td>
+                        <x-staff.row-actions :edit="route('staff.positions.edit', $position->id)"
+                            :archive="route('staff.positions.archive', $position->id)" />
+                    </tr>
+                @endforeach
+            </x-ui.table>
         </x-white-card>
 
         <x-sweet-alert entity="Position" />

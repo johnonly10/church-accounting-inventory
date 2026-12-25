@@ -41,6 +41,14 @@ window.addEventListener('load', function () {
                 formatter: function (value) { return Number.isInteger(value) ? value : ''; }
             }
         },
+        responsive: [{
+            breakpoint: 768,
+            options: {
+                plotOptions: { bar: { columnWidth: '80%', borderRadius: 2 } },
+                stroke: { width: 1 },
+                xaxis: { labels: { style: { fontSize: '10px' } } }
+            }
+        }],
         tooltip: { shared: true, intersect: false }
     }).render();
 });

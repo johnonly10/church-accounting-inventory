@@ -4,6 +4,7 @@
         'overview' => ['Overview', 'fa-user', route('member.profiles.index')],
         'lessons' => ['Lessons', 'fa-book-open', route('member.profiles.index', ['tab' => 'lessons'])],
         'quizzes' => ['Quizzes', 'fa-circle-question', route('member.profiles.index', ['tab' => 'quizzes'])],
+        'certificates' => ['Certificates', 'fa-file-alt', route('member.profiles.index', ['tab' => 'certificates'])],
         'edit' => ['Edit', 'fa-pen', route('member.profiles.edit', $user->id)],
         'password' => ['Password', 'fa-lock', route('member.profiles.index', ['tab' => 'password'])],
     ];
@@ -15,7 +16,6 @@
         <div class="mp-person__copy">
             <h2>{{ $user->name }}</h2>
             <p>{{ $user->email }}</p>
-            <span class="pp-badge">{{ $user->pepsolType->name ?? 'Member' }}</span>
         </div>
     </div>
 

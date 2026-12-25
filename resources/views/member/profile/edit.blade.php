@@ -1,8 +1,4 @@
-@extends('layouts.guest')
-
-@push('styles')
-    @include('member.profile.partials.assets')
-@endpush
+@extends('layouts.member')
 
 @section('content')
     <div class="ewmc-pepsol">

@@ -16,44 +16,26 @@
             'filter1Value' => request('revenue_type'),
             'filter1Options' => $revenueTypes,
         ]">
-            <div id="ajax-results-container">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Date</th>
-                            <th>Revenue type</th>
-                            <th>Bills and coins</th>
-                            <th class="staff-amount">Counted</th>
-                            <th>Archived by</th>
-                            <th class="staff-actions">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($revenueCashCounts as $count)
-                            <tr data-label="{{ ($count->revenueType?->name ?? 'No type') . ', ₱' . number_format($count->total, 2) . ', ' . $count->date?->format('M j, Y') }}">
-                                <td>{{ $count->date?->format('M j, Y') }}</td>
-                                <td>{{ $count->revenueType?->name ?? 'Not set' }}</td>
-                                <td>
-                                    @foreach (\App\Models\Staff\RevenueCashCount::DENOMINATIONS as $field => $denomination)
-                                        @if ($count->$field)
-                                            <span class="staff-tag">{{ $denomination['label'] }} × {{ $count->$field }}</span>
-                                        @endif
-                                    @endforeach
-                                </td>
-                                <td class="staff-amount">₱{{ number_format($count->total, 2) }}</td>
-                                <td>{{ $count->archiver?->name ?? 'Not recorded' }}</td>
-                                <x-staff.row-actions :restore="route('staff.revenue-cash-counts.restore', $count->id)"
-                                    :delete="route('staff.revenue-cash-counts.forceDelete', $count->id)" />
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="staff-empty">Nothing is archived.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-                {{ $revenueCashCounts->links() }}
-            </div>
+            <x-ui.table :rows="$revenueCashCounts" empty="Nothing is archived."
+                :headings="['Date', 'Revenue type', 'Bills and coins', 'Counted' => 'staff-amount', 'Archived by', 'Actions' => 'staff-actions']">
+                @foreach ($revenueCashCounts as $count)
+                    <tr data-label="{{ ($count->revenueType?->name ?? 'No type') . ', ₱' . number_format($count->total, 2) . ', ' . $count->date?->format('M j, Y') }}">
+                        <td>{{ $count->date?->format('M j, Y') }}</td>
+                        <td>{{ $count->revenueType?->name ?? 'Not set' }}</td>
+                        <td>
+                            @foreach (\App\Models\Staff\RevenueCashCount::DENOMINATIONS as $field => $denomination)
+                                @if ($count->$field)
+                                    <span class="staff-tag">{{ $denomination['label'] }} × {{ $count->$field }}</span>
+                                @endif
+                            @endforeach
+                        </td>
+                        <td class="staff-amount">₱{{ number_format($count->total, 2) }}</td>
+                        <td>{{ $count->archiver?->name ?? 'Not recorded' }}</td>
+                        <x-staff.row-actions :restore="route('staff.revenue-cash-counts.restore', $count->id)"
+                            :delete="route('staff.revenue-cash-counts.forceDelete', $count->id)" />
+                    </tr>
+                @endforeach
+            </x-ui.table>
         </x-white-card>
 
         <x-sweet-alert entity="Denomination" />

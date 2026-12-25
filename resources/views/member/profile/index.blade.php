@@ -1,8 +1,4 @@
-@extends('layouts.guest')
-
-@push('styles')
-    @include('member.profile.partials.assets')
-@endpush
+@extends('layouts.member')
 
 @section('content')
     <div class="ewmc-pepsol">
@@ -54,6 +50,10 @@
                             <div>
                                 <dt>Quizzes passed</dt>
                                 <dd>{{ $quizzesPassed }}</dd>
+                            </div>
+                            <div>
+                                <dt>Certificates</dt>
+                                <dd>{{ $certificates->count() }}</dd>
                             </div>
                         </dl>
 
@@ -177,6 +177,8 @@
                             </ul>
                         @endif
                     </section>
+                @elseif ($tab === 'certificates')
+                    @include('member.profile.partials.certificates')
                 @else
                     <section class="pp-card" aria-labelledby="password-title">
                         <div class="mp-head">

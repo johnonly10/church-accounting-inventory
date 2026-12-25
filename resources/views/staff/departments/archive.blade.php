@@ -7,30 +7,16 @@
         <x-white-card title="Departments" home-label="Back to" :home-route="route('staff.departments.index')" :showFilters="true" :filterProps="[
             'searchPlaceholder' => 'Name',
         ]">
-            <div id="ajax-results-container">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th class="staff-actions">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($departments as $department)
-                            <tr data-label="{{ $department->name }}">
-                                <td class="name">{{ $department->name }}</td>
-                                <x-staff.row-actions :restore="route('staff.departments.restore', $department->id)"
-                                    :delete="route('staff.departments.forceDelete', $department->id)" />
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="2" class="staff-empty">Nothing is archived.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-                {{ $departments->links() }}
-            </div>
+            <x-ui.table :rows="$departments" empty="Nothing is archived."
+                :headings="['Name', 'Actions' => 'staff-actions']">
+                @foreach ($departments as $department)
+                    <tr data-label="{{ $department->name }}">
+                        <td class="name">{{ $department->name }}</td>
+                        <x-staff.row-actions :restore="route('staff.departments.restore', $department->id)"
+                            :delete="route('staff.departments.forceDelete', $department->id)" />
+                    </tr>
+                @endforeach
+            </x-ui.table>
         </x-white-card>
 
         <x-sweet-alert entity="Department" />

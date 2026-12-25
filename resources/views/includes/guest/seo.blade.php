@@ -15,6 +15,9 @@
 @endphp
 <title>{{ $seoPage['title'] }}</title>
 <meta name="description" content="{{ $seoPage['description'] }}">
+@if (Route::is('search'))
+    <meta name="robots" content="noindex, follow">
+@endif
 <link rel="canonical" href="{{ $seoUrl }}">
 <link rel="alternate" type="text/markdown" href="{{ url()->current() }}">
 <meta property="og:type" content="website">

@@ -1001,6 +1001,65 @@
     color: #111827;
 }
 
+/* ---------- Phones ---------- */
+.staff-stats--six {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 767.98px) {
+    .staff-columns,
+    .staff-form-grid,
+    .staff-form-grid--three,
+    .staff-columns--main {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .staff-stats--five,
+    .staff-stats--six {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .staff-stats--five .staff-stat,
+    .staff-stats--six .staff-stat {
+        padding: 12px 14px;
+    }
+
+    .staff-stats--five .staff-stat strong,
+    .staff-stats--six .staff-stat strong {
+        font-size: 17px;
+        overflow-wrap: anywhere;
+    }
+
+    .staff-dash-bar,
+    .staff-dash-bar > div,
+    .staff-profile-head {
+        flex-wrap: wrap;
+    }
+
+    .staff-profile-head > div {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .staff-profile-head img {
+        width: 72px;
+        height: 72px;
+    }
+
+    .staff-profile-head .staff-btn {
+        width: 100%;
+        margin-left: 0;
+        justify-content: center;
+    }
+
+    /* Wide tables scroll sideways inside their card. */
+    .staff-card .white_card_body {
+        overflow-x: auto;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .staff-shell *,
     .staff-shell *::before,

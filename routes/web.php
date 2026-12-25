@@ -22,6 +22,7 @@ use App\Http\Controllers\Guest\HomeController;
 use App\Http\Controllers\Guest\PepsolController;
 use App\Http\Controllers\Guest\PepsolLessonProgressController;
 use App\Http\Controllers\Guest\PepsolQuizController;
+use App\Http\Controllers\Guest\SearchController;
 use App\Http\Controllers\Leader\ImageController;
 use App\Http\Controllers\Leader\LContactController;
 use App\Http\Controllers\Leader\LDashboardController;
@@ -33,9 +34,12 @@ use App\Http\Controllers\Leader\LPepsolQuizController;
 use App\Http\Controllers\Leader\LPepsolQuizResultController;
 use App\Http\Controllers\Leader\LPepsolTypesController;
 use App\Http\Controllers\Staff\LeaderController;
+use App\Http\Controllers\Member\MCertificateController;
 use App\Http\Controllers\Member\MProfileController;
 use App\Http\Controllers\Staff\MinistryController;
 use App\Http\Controllers\Staff\PositionController;
+use App\Http\Controllers\Pastor\PDashboardController;
+use App\Http\Controllers\Pastor\PUserController;
 use App\Http\Controllers\Shared\ProfileController;
 use App\Http\Controllers\Staff\RevenueCashCountController;
 use App\Http\Controllers\Staff\RevenueController;
@@ -61,9 +65,13 @@ Route::middleware(AgentFriendly::class)->group(function () {
     Route::get('/pepsol/{pepsolName}/lessons', [PepsolController::class, 'lesson'])->name('pepsol.lessons');
     Route::get('/pepsol/{pepsolName}/lessons/{lesson}', [PepsolController::class, 'details'])
         ->name('pepsol.details');
+    Route::get('/search', [SearchController::class, 'index'])->name('search')->middleware('throttle:60,1');
     Route::view('/terms', 'guest.terms')->name('terms');
     Route::view('/privacy', 'guest.privacy')->name('privacy');
 });
+
+// Results for the search box while typing
+Route::get('/search/suggest', [SearchController::class, 'suggest'])->name('search.suggest')->middleware('throttle:120,1,suggest');
 
 // Machine-readable resources: no session or cookies needed
 Route::withoutMiddleware('web')->group(function () {
@@ -110,8 +118,8 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->name('logout');
 
-// Profile for leader and staff
-Route::middleware(['auth', 'roletype:STAFF,LEADER'])->group(function () {
+// Profile for pastor, leader and staff
+Route::middleware(['auth', 'roletype:STAFF,LEADER,PASTOR'])->group(function () {
     Route::resource('profile', ProfileController::class)->only(['index', 'edit', 'update'])->names('profile');
 });
 
@@ -119,6 +127,7 @@ Route::middleware(['auth', 'roletype:STAFF,LEADER'])->group(function () {
 
 Route::middleware(['auth', 'roletype:MEMBER'])->prefix('member')->name('member.')->group(function () {
     Route::resource('profiles', MProfileController::class)->only(['index', 'edit', 'update']);
+    Route::get('certificates/{certificate}', [MCertificateController::class, 'show'])->name('certificates.show');
     Route::put('password', [MProfileController::class, 'updatePassword'])->middleware('throttle:6,1')->name('password.update');
 });
 
@@ -171,7 +180,8 @@ Route::middleware(['auth', 'roletype:LEADER'])->prefix('leader')->name('leader.'
 
 // Pastor-only routes
 Route::middleware(['auth', 'roletype:PASTOR'])->prefix('pastor')->name('pastor.')->group(function () {
-    Route::view('/', 'pastor.index')->name('index');
+    Route::get('/', [PDashboardController::class, 'index'])->name('index');
+    Route::resource('users', PUserController::class)->only(['index', 'create', 'store', 'edit', 'update']);
 });
 
 // Staff-only routes

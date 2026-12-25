@@ -42,6 +42,10 @@ class SiteSeo
                 'title' => "Pepsol Discipleship Modules | {$name}",
                 'description' => 'Browse Pepsol modules: structured lessons designed to help you grow deeper in faith, one step at a time.',
             ],
+            'search' => [
+                'title' => "Search | {$name}",
+                'description' => "Search the lessons, events and pages of {$name}.",
+            ],
             'terms' => [
                 'title' => "Terms of Use | {$name}",
                 'description' => "The terms that apply when you use the {$name} website.",

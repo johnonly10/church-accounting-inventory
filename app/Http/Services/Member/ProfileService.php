@@ -15,9 +15,11 @@ use Illuminate\Support\Str;
 
 class ProfileService
 {
-    private const TABS = ['overview', 'lessons', 'quizzes', 'password'];
+    private const TABS = ['overview', 'lessons', 'quizzes', 'certificates', 'password'];
 
     private const PHOTOS = 'Member/Profile';
+
+    public function __construct(private CertificateService $certificates) {}
 
     /**
      * Everything on the profile page: the member's details, lessons and quizzes.
@@ -41,7 +43,7 @@ class ProfileService
 
         $quizzes = $this->quizzes($user);
 
-        return [
+        return $this->certificates->overview($user) + [
             'user' => $user,
             'tab' => in_array($tab, self::TABS, true) ? $tab : 'overview',
             'completedLessons' => $completedLessons,

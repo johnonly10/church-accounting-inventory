@@ -1,4 +1,4 @@
-@extends('layouts.staff')
+@extends('layouts.leader')
 
 @section('content')
     <div class="containerr-fluid p-0">
