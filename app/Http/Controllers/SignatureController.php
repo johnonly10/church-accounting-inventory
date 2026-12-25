@@ -17,9 +17,8 @@ class SignatureController extends Controller
 
         $this->applyFilters($query, $request);
 
-        $positions = Position::all()->pluck('name', 'id');
-        $signatures = $query->orderBy('id')->paginate(10);
-        return view('staff.signatures.index', compact('signatures', 'positions'));
+        $signatures = $query->orderBy('id')->paginate(10)->withQueryString();
+        return view('staff.signatures.index', compact('signatures'));
     }
 
     private function applyFilters($query, Request $request)
@@ -59,19 +58,14 @@ class SignatureController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show(Signature $signature)
-    {
-        //
-    }
-
-    /**
      * Show the form for editing the specified resource.
      */
     public function edit(Signature $signature)
     {
-        $positions = Position::orderBy('id')->get();
+        $positions = Position::withTrashed()
+            ->where(fn($q) => $q->whereNull('deleted_at')->orWhere('id', $signature->position_id))
+            ->orderBy('name')
+            ->get();
         return view('staff.signatures.edit', compact('signature', 'positions'));
     }
 
@@ -80,31 +74,23 @@ class SignatureController extends Controller
      */
     public function update(Request $request, Signature $signature)
     {
-        // dd($request->all());
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'label' => 'required|string|max:255',
             'position_id' => 'required|exists:positions,id',
             'is_active' => 'boolean',
         ]);
+        $validated['is_active'] = $request->boolean('is_active');
 
         $signature->update($validated);
-        return redirect()->route('staff.signatures.index')->with('success', 'Signature Sucessfully Updated');
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Signature $signature)
-    {
-        //
+        return redirect()->route('staff.signatures.index')->with('success', 'Signature Successfully Updated');
     }
 
     public function archived(Request $request)
     {
         $query = Signature::onlyTrashed()->with('position');
         $this->applyFilters($query, $request);
-        $signatures = $query->orderBy('deleted_at', 'desc')->paginate(10);
+        $signatures = $query->orderBy('deleted_at', 'desc')->paginate(10)->withQueryString();
         return view('staff.signatures.archive', compact('signatures'));
     }
 

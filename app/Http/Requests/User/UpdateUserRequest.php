@@ -22,19 +22,11 @@ class UpdateUserRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|unique:users,email,' . $this->user->id,
+            // Name and email are left out on purpose, so staff cannot take over an account by changing its login email.
             'department_id' => 'nullable|exists:departments,id',
             'leader_id' => 'nullable|exists:leaders,id',
             'ministry_id' => 'nullable|exists:ministries,id',
             'position_id' => 'required|exists:positions,id',
         ];
-    }
-
-    public function prepareForValidation(): void
-    {
-        $this->merge([
-            'roletype' => 'STAFF'
-        ]);
     }
 }

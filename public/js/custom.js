@@ -34,18 +34,31 @@ $( "#sidebar_menu" ).find( "a" ).removeClass("active");
 $( "#sidebar_menu" ).find( "li" ).removeClass("mm-active");
 $( "#sidebar_menu" ).find( "li ul" ).removeClass("mm-show");
 
-var current = window.location.pathname
-$("#sidebar_menu >li a").filter(function() {
+// The server marks the current link. Pages without a mark fall back to the closest matching address.
+var currentPath = window.location.pathname.replace(/\/+$/, '');
+var $currentLink = $('#sidebar_menu a[data-current="true"]').first();
 
-    var link = $(this).attr("href");
-    if(link){
-        if (current.indexOf(link) != -1) {
-            $(this).parents().parents().children('ul.mm-collapse').addClass('mm-show').closest('li').addClass('mm-active');
-            $(this).addClass('active');
-            return false;
+if (!$currentLink.length) {
+    var longestMatch = 0;
+
+    $('#sidebar_menu a[href]').each(function () {
+        if (this.getAttribute('href') === '#') return;
+
+        var linkPath = this.pathname.replace(/\/+$/, '');
+        var matches = currentPath === linkPath || currentPath.indexOf(linkPath + '/') === 0;
+
+        if (matches && linkPath.length > longestMatch) {
+            longestMatch = linkPath.length;
+            $currentLink = $(this);
         }
-    }
-});
+    });
+}
+
+$currentLink.addClass('active')
+    .parentsUntil('#sidebar_menu', 'ul').addClass('mm-show')
+    .end()
+    .parentsUntil('#sidebar_menu', 'li').addClass('mm-active')
+    .children('a.has-arrow').attr('aria-expanded', 'true');
 
 // #NOTIFICATION_ 
 	// for MENU notification

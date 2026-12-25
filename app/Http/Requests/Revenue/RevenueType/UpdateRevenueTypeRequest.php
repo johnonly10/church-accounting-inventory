@@ -22,7 +22,7 @@ class UpdateRevenueTypeRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|string|max:255|unique:revenue_types,name,' . $this->revenueType->id
+            'name' => 'required|string|max:255|unique:revenue_types,name,' . $this->route('revenue_type')->id
         ];
     }
 }

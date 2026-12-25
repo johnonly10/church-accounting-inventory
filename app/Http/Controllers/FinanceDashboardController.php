@@ -2,219 +2,113 @@
 
 namespace App\Http\Controllers;
 
-use Carbon\Carbon;
 use App\Models\Expense;
 use App\Models\Revenue;
-use Illuminate\Http\Request;
 use App\Models\RevenueCollection;
+use App\Services\FinanceReportService;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class FinanceDashboardController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index(Request $request)
+    public function index(Request $request, FinanceReportService $reports)
     {
-        $now = Carbon::now();
-        $period = $request->get('period', 'yearly');
+        $period = in_array($request->query('period'), ['weekly', 'monthly', 'yearly'], true)
+            ? $request->query('period')
+            : 'yearly';
 
-        if ($period === 'weekly') {
-            $currentStart = $now->copy()->startOfWeek();
-            $currentEnd = $now->copy()->endOfWeek();
-        } elseif ($period === 'monthly') {
-            $currentStart = $now->copy()->startOfMonth();
-            $currentEnd = $now->copy()->endOfMonth();
-        } else {
-            $currentStart = $now->copy()->startOfYear();
-            $currentEnd = $now->copy()->endOfYear();
-        }
+        $now = CarbonImmutable::now('Asia/Manila');
 
-        $currentRevenue = Revenue::whereHas('revenueCollection', function ($q) use ($currentStart, $currentEnd) {
-            $q->whereBetween('collection_date', [$currentStart, $currentEnd]);
-        })
-            ->sum('amount');
+        [$start, $end] = match ($period) {
+            'weekly' => [$now->startOfWeek(), $now->endOfWeek()],
+            'monthly' => [$now->startOfMonth(), $now->endOfMonth()],
+            default => [$now->startOfYear(), $now->endOfYear()],
+        };
 
-        $currentExpenses = Expense::whereBetween('date', [$currentStart->toDateString(), $currentEnd->toDateString()])
-            ->sum('amount');
-
-        $currentCollections = RevenueCollection::whereBetween('collection_date', [$currentStart, $currentEnd])
-            ->count();
-
-        $savings = $currentRevenue - $currentExpenses;
-
-        $expenses = Expense::with('category')
-            ->whereBetween('date', [$currentStart->toDateString(), $currentEnd->toDateString()])
-            ->orderByDesc('date')
-            ->limit(7)
-            ->get();
-
-        $recentExpenses = [];
-        foreach ($expenses as $expense) {
-            $recentExpenses[] = [
-                'date' => $expense->date?->toDateString(),
-                'category' => $expense->category?->name ?? 'N/A',
-                'description' => $expense->description ?? 'N/A',
-                'name' => $expense->name ?? 'N/A',
-                'amount' => (float) $expense->amount,
-            ];
-        }
-
-        $revenues = Revenue::with(['revenueType', 'revenueCollection'])
-            ->whereHas('revenueCollection', function ($q) use ($currentStart, $currentEnd) {
-                $q->whereBetween('collection_date', [$currentStart, $currentEnd]);
-            })
-            ->orderBy(
-                RevenueCollection::select('collection_date')
-                    ->whereColumn('revenue_collections.id', 'revenues.revenue_collection_id')
-            )
-            ->limit(7)
-            ->get();
-
-        $recentRevenues = [];
-        foreach ($revenues as $revenue) {
-            $recentRevenues[] = [
-                'date' => $revenue->revenueCollection?->collection_date?->toDateString(),
-                'type' => $revenue->revenueType?->name ?? 'N/A',
-                'method' => $revenue->payment_method === 'gcash' ? 'gcash' : 'cash',
-                'beneficiary' => $revenue->beneficiary === 'general' ? 'general' : 'pastor',
-                'amount' => (float) $revenue->amount,
-            ];
-        }
-
-        $rows = Expense::join('categories', 'expenses.category_id', '=', 'categories.id')
-            ->whereNull('expenses.deleted_at')
-            ->whereNull('categories.deleted_at')
-            ->whereBetween('expenses.date', [$currentStart->toDateString(), $currentEnd->toDateString()])
-            ->groupBy('categories.name')
-            ->select('categories.name as category')
-            ->selectRaw('SUM(expenses.amount) as amount')
-            ->orderByDesc('amount')
-            ->get();
-
-        $expensesByCategory = [];
-        foreach ($rows as $row) {
-            $expensesByCategory[] = [
-                'category' => $row->category,
-                'amount'   => (float) $row->amount,
-            ];
-        }
-
-        $revenueByType = Revenue::join('revenue_types', 'revenues.revenue_type_id', '=', 'revenue_types.id')
-            ->join('revenue_collections', 'revenues.revenue_collection_id', '=', 'revenue_collections.id')
-            ->whereNull('revenues.deleted_at')
-            ->whereNull('revenue_types.deleted_at')
-            ->whereNull('revenue_collections.deleted_at')
-            ->whereBetween('revenue_collections.collection_date', [$currentStart, $currentEnd])
-            ->groupBy('revenue_types.name')
-            ->orderByDesc(DB::raw('SUM(revenues.amount)'))
-            ->get([
-                'revenue_types.name as type',
-                DB::raw('SUM(revenues.amount) as amount'),
-            ])
-            ->map(fn($r) => ['type' => $r->type, 'amount' => (float) $r->amount]);
-
-        if ($period === 'monthly') {
-            $revenueByMonth = Revenue::join('revenue_collections as rc', 'revenues.revenue_collection_id', '=', 'rc.id')
-                ->whereNull('revenues.deleted_at')
-                ->whereNull('rc.deleted_at')
-                ->whereBetween('rc.collection_date', [$currentStart, $currentEnd])
-                ->selectRaw('DAY(rc.collection_date) as d, 
-                DATE_FORMAT(rc.collection_date, "%d") as day,
-                SUM(revenues.amount) as revenue')
-                ->groupBy('d', 'day')
-                ->orderBy('d')
-                ->get()
-                ->map(fn($r) => ['month' => $r->day, 'revenue' => (float) $r->revenue])
-                ->values();
-        } elseif ($period === 'weekly') {
-            $revenueByMonth = Revenue::join('revenue_collections as rc', 'revenues.revenue_collection_id', '=', 'rc.id')
-                ->whereNull('revenues.deleted_at')
-                ->whereNull('rc.deleted_at')
-                ->whereBetween('rc.collection_date', [$currentStart, $currentEnd])
-                ->selectRaw('DATE_FORMAT(rc.collection_date, "%a") as day,
-                DAYOFWEEK(rc.collection_date) as day_num,
-                SUM(revenues.amount) as revenue')
-                ->groupBy('day', 'day_num')
-                ->orderBy('day_num')
-                ->get()
-                ->map(fn($r) => ['month' => $r->day, 'revenue' => (float) $r->revenue])
-                ->values();
-        } else {
-            $revenueByMonth = Revenue::join('revenue_collections as rc', 'revenues.revenue_collection_id', '=', 'rc.id')
-                ->whereNull('revenues.deleted_at')
-                ->whereNull('rc.deleted_at')
-                ->whereBetween('rc.collection_date', [$currentStart, $currentEnd])
-                ->selectRaw('MONTH(rc.collection_date) as m, 
-                DATE_FORMAT(rc.collection_date, "%b") as month,
-                SUM(revenues.amount) as revenue')
-                ->groupBy('m', 'month')
-                ->orderBy('m')
-                ->get()
-                ->map(fn($r) => ['month' => $r->month, 'revenue' => (float) $r->revenue])
-                ->values();
-        }
+        $filters = ['date_from' => $start->toDateString(), 'date_to' => $end->toDateString()];
+        $totals = $reports->totals($filters);
 
         return view('staff.dashboard.finance.index', [
-            'currentRevenue' => $currentRevenue,
-            'currentStart'   => $currentStart,
-            'currentEnd'     => $currentEnd,
-            'currentExpenses' => $currentExpenses,
-            'savings' => $savings,
-            'currentCollections' => $currentCollections,
-            'recentExpenses' => $recentExpenses,
-            'recentRevenues' => $recentRevenues,
-            'expensesByCategory' => $expensesByCategory,
-            'revenueByType' => $revenueByType,
-            'revenueByMonth' => $revenueByMonth,
+            'period' => $period,
+            'currentStart' => $start,
+            'currentEnd' => $end,
+            'currentRevenue' => $totals['totalRevenue'],
+            'currentExpenses' => $totals['totalExpense'],
+            'savings' => $totals['netIncome'],
+            'currentCollections' => RevenueCollection::whereHas('revenues')
+                ->whereDate('collection_date', '>=', $filters['date_from'])
+                ->whereDate('collection_date', '<=', $filters['date_to'])
+                ->count(),
+            'recentRevenues' => $reports->revenues($filters)->limit(7)->get(),
+            'recentExpenses' => $reports->expenses($filters)->limit(7)->get(),
+            'revenueByType' => $this->revenueByType($filters),
+            'expensesByCategory' => $this->expensesByCategory($filters),
+            'trend' => $this->trend($filters, $period, $start, $end),
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    private function revenueByType(array $filters)
     {
-        //
+        return Revenue::join('revenue_types', 'revenues.revenue_type_id', '=', 'revenue_types.id')
+            ->join('revenue_collections', 'revenues.revenue_collection_id', '=', 'revenue_collections.id')
+            ->whereDate('revenue_collections.collection_date', '>=', $filters['date_from'])
+            ->whereDate('revenue_collections.collection_date', '<=', $filters['date_to'])
+            ->groupBy('revenue_types.id', 'revenue_types.name')
+            ->orderByDesc('amount')
+            ->toBase()
+            ->get(['revenue_types.name as label', DB::raw('SUM(revenues.amount) as amount')])
+            ->map(fn($row) => ['label' => $row->label, 'amount' => (float) $row->amount]);
+    }
+
+    private function expensesByCategory(array $filters)
+    {
+        return Expense::join('categories', 'expenses.category_id', '=', 'categories.id')
+            ->whereDate('expenses.date', '>=', $filters['date_from'])
+            ->whereDate('expenses.date', '<=', $filters['date_to'])
+            ->groupBy('categories.id', 'categories.name')
+            ->orderByDesc('amount')
+            ->toBase()
+            ->get(['categories.name as label', DB::raw('SUM(expenses.amount) as amount')])
+            ->map(fn($row) => ['label' => $row->label, 'amount' => (float) $row->amount]);
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Revenue beside expenses for every month of the year, or every day of the month or week.
      */
-    public function store(Request $request)
+    private function trend(array $filters, string $period, CarbonImmutable $start, CarbonImmutable $end): array
     {
-        //
-    }
+        $revenue = Revenue::join('revenue_collections', 'revenues.revenue_collection_id', '=', 'revenue_collections.id')
+            ->whereDate('revenue_collections.collection_date', '>=', $filters['date_from'])
+            ->whereDate('revenue_collections.collection_date', '<=', $filters['date_to'])
+            ->groupBy('day')
+            ->toBase()
+            ->get([DB::raw('DATE(revenue_collections.collection_date) as day'), DB::raw('SUM(revenues.amount) as amount')]);
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
+        $expenses = Expense::whereDate('date', '>=', $filters['date_from'])
+            ->whereDate('date', '<=', $filters['date_to'])
+            ->groupBy('day')
+            ->toBase()
+            ->get([DB::raw('DATE(date) as day'), DB::raw('SUM(amount) as amount')]);
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
+        $keyLength = $period === 'yearly' ? 7 : 10; // 2026-01 or 2026-01-31
+        $sum = fn($rows) => $rows
+            ->groupBy(fn($row) => substr($row->day, 0, $keyLength))
+            ->map(fn($group) => round((float) $group->sum('amount'), 2));
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
+        $revenue = $sum($revenue);
+        $expenses = $sum($expenses);
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        $trend = ['labels' => [], 'revenue' => [], 'expenses' => []];
+        $labelFormat = ['yearly' => 'M', 'monthly' => 'j', 'weekly' => 'D'][$period];
+
+        for ($date = $start; $date <= $end; $date = $period === 'yearly' ? $date->addMonth() : $date->addDay()) {
+            $key = substr($date->toDateString(), 0, $keyLength);
+            $trend['labels'][] = $date->format($labelFormat);
+            $trend['revenue'][] = $revenue[$key] ?? 0;
+            $trend['expenses'][] = $expenses[$key] ?? 0;
+        }
+
+        return $trend;
     }
 }

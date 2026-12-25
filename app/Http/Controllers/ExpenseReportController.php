@@ -2,56 +2,24 @@
 
 namespace App\Http\Controllers;
 
-use Carbon\Carbon;
-use App\Models\Expense;
+use App\Http\Requests\Report\ReportFilterRequest;
 use App\Models\Category;
-use Illuminate\Http\Request;
-use Barryvdh\DomPDF\Facade\Pdf as DomPdf;
-
-
+use App\Services\FinanceReportService;
 
 class ExpenseReportController extends Controller
 {
-    public function index(Request $request)
+    public function index(ReportFilterRequest $request, FinanceReportService $reports)
     {
-        $categories = Category::orderBy('type')->orderBy('code')->get();
+        $filters = $request->filters();
 
-        $expenses = $this->expenseQuery($request)->get();
+        $categories = Category::orderBy('code')->get()
+            ->mapWithKeys(fn($category) => [$category->id => $category->code . ' - ' . $category->name]);
 
-        return view('staff.reports.expenses.index', compact('categories', 'expenses'));
-    }
-
-    private function expenseQuery(Request $request)
-    {
-        $query = Expense::query()
-            ->with('category')
-            ->orderBy('date', 'desc');
-
-        if ($request->filled('category_id')) {
-            $query->where('category_id', $request->category_id);
-        }
-
-        if ($request->filled('paid')) {
-            $query->where('paid', $request->paid);
-        }
-
-        // if ($request->filled('date_from') && $request->filled('date_to')) {
-        //     $from = $request->date_from;
-        //     $to = $request->date_to;
-
-        //     if ($from > $to) {
-        //         [$from, $to] = [$to, $from];
-        //     }
-
-        //     $query->whereBetween('date', [$from, $to]);
-        // } 
-        if ($request->filled('date_from')) {
-            $query->whereDate('date', '>=', $request->date_from);
-        }
-        if ($request->filled('date_to')) {
-            $query->whereDate('date', '<=', $request->date_to);
-        }
-
-        return $query;
+        return view('staff.reports.expenses.index', [
+            'filters' => $filters,
+            'categories' => $categories,
+            'expenses' => $reports->expenses($filters)->paginate(25)->appends($request->linkQuery()),
+            'grandTotal' => $reports->expenses($filters)->sum('expenses.amount'),
+        ]);
     }
 }

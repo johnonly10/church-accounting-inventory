@@ -27,8 +27,8 @@ class StoreUserRequest extends FormRequest
             'ministry_id' => 'nullable|exists:ministries,id',
             'position_id'  => 'required|exists:positions,id',
             'name' => 'required|string|max:255',
-            'email' => 'required|string|max:255|unique:users,email',
-            'password' => 'required|string|min:8|max:255|confirmed',
+            'email' => 'required|string|email|max:255|unique:users,email',
+            'password' => ['required', 'string', 'min:8', 'max:255', 'confirmed', 'regex:/[A-Z]/', 'regex:/\d/', 'regex:/[^A-Za-z0-9]/'],
         ];
     }
 
@@ -38,14 +38,8 @@ class StoreUserRequest extends FormRequest
             'email.unique' => 'This email is already taken.',
             'password.confirmed' => 'Passwords do not match.',
             'password.required' => 'Password is required.',
+            'password.regex' => 'Password must include an uppercase letter, a number and a special character.',
             'password.min' => 'Password must be at least 8 characters.',
         ];
-    }
-
-    protected function prepareForValidation(): void
-    {
-        $this->merge([
-            'roletype' => 'STAFF'
-        ]);
     }
 }

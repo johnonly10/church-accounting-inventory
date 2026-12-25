@@ -25,12 +25,13 @@ class ProfileController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
+        $user = User::findOrFail($id);
         $departments = Department::all();
         $leaders = Leader::all();
         $ministries = Ministry::all();
         $positions = Position::all();
 
-        return view('staff.profile.edit', compact('departments', 'leaders', 'ministries', 'positions'));
+        return view('staff.profile.edit', compact('user', 'departments', 'leaders', 'ministries', 'positions'));
     }
 
     public function update(Request $request, $id)
@@ -58,7 +59,7 @@ class ProfileController extends Controller
             }
 
             $image = $request->file('profile_image');
-            $imageName = time() . '_' . $user->id . '.' . $image->getClientOriginalExtension();
+            $imageName = time() . '_' . $user->id . '.' . $image->extension();
             $image->move(public_path('storage/Profile'), $imageName);
 
             $user->path = $imageName;

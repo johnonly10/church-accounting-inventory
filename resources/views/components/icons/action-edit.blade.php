@@ -7,6 +7,6 @@
 
 
 
-<a href="{{ $route }}" class="{{ $editClass }}" title="{{ $editTitle }}">
+<a href="{{ $route }}" class="{{ $editClass }}" title="{{ $editTitle }}" aria-label="{{ $editTitle }}">
     <i class="{{ $icon }}"></i>
 </a>

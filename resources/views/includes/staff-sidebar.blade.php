@@ -10,7 +10,7 @@
             @if (!empty($logoPath))
                 <img src="{{ asset($logoPath) }}" alt="Logo">
             @else
-                <img src="{{ asset('img/logo.png') }}" alt="Logo">
+                <img src="{{ asset('Images/logo.png') }}" alt="Logo">
             @endif
         </a>
 
@@ -21,78 +21,58 @@
 
 
     <ul id="sidebar_menu">
-
-
-
         @if ($user && $user->roletype === 'STAFF')
-            <x-includes.sidebar-item title="Dashboard" icon="fas fa-chart-line" :hasArrow="true">
-                <li><a href="{{ route('staff.finance-dashboard.index') }}"> Finance Dashboard</a></li>
-            </x-includes.sidebar-item>
+            <x-includes.sidebar-item title="Dashboard" icon="fas fa-chart-line" :route="route('staff.finance-dashboard.index')"
+                :current="request()->routeIs('staff.index', 'staff.finance-dashboard.*')" />
 
+            @php
+                $menu = [
+                    'Revenue' => [
+                        'icon' => 'fas fa-coins',
+                        'links' => [
+                            ['Revenue', 'staff.revenues'],
+                            ['Denominations', 'staff.revenue-cash-counts'],
+                            ['Revenue Types', 'staff.revenue-types'],
+                        ],
+                    ],
+                    'Expenses' => [
+                        'icon' => 'fas fa-money-bill',
+                        'links' => [['Expenses', 'staff.expenses'], ['Categories', 'staff.categories']],
+                    ],
+                    'Reports' => [
+                        'icon' => 'fas fa-file-lines',
+                        'links' => [
+                            ['Revenue Report', 'staff.revenue-reports'],
+                            ['Expense Report', 'staff.expense-reports'],
+                            ['Finance Report', 'staff.finance-reports'],
+                        ],
+                    ],
+                    'People' => [
+                        'icon' => 'fas fa-users',
+                        'links' => [
+                            ['Users', 'staff.users'],
+                            ['Leaders', 'staff.leaders'],
+                            ['Departments', 'staff.departments'],
+                            ['Ministries', 'staff.ministries'],
+                            ['Positions', 'staff.positions'],
+                        ],
+                    ],
+                ];
+            @endphp
 
+            @foreach ($menu as $group => $item)
+                <x-includes.sidebar-item :title="$group" :icon="$item['icon']" :hasArrow="true">
+                    @foreach ($item['links'] as [$label, $name])
+                        <li>
+                            <a href="{{ route($name . '.index') }}"
+                                @if (request()->routeIs($name . '.*')) data-current="true" aria-current="page" @endif>{{ $label }}</a>
+                        </li>
+                    @endforeach
+                </x-includes.sidebar-item>
+            @endforeach
 
-            <x-includes.sidebar-item title="Categories" icon="fas fa-solid fa-list" :hasArrow="true">
-                <li><a href="{{ route('staff.categories.index') }}">Categories </a></li>
-                <li><a href="{{ route('staff.categories.create') }}"> Add Category</a></li>
-            </x-includes.sidebar-item>
-
-            <x-includes.sidebar-item title="Users" icon="fas fa-users" :hasArrow="true">
-
-                <li><a href="{{ route('staff.leaders.index') }}"> Leaders </a></li>
-                <li><a href="{{ route('staff.leaders.create') }}"> Add Leader</a></li>
-
-                <li class="sidebar-divider"></li>
-
-                <li><a href="{{ route('staff.departments.index') }}">Departments </a></li>
-                <li><a href="{{ route('staff.departments.create') }}"> Add Department</a></li>
-
-                <li class="sidebar-divider"></li>
-
-                <li><a href="{{ route('staff.ministries.index') }}">Ministries </a></li>
-                <li><a href="{{ route('staff.ministries.create') }}"> Add Ministry</a></li>
-
-                <li class="sidebar-divider"></li>
-
-                <li><a href="{{ route('staff.positions.index') }}">Positions </a></li>
-                <li><a href="{{ route('staff.positions.create') }}">Add Position</a></li>
-
-                <li class="sidebar-divider"></li>
-
-                <li><a href="{{ route('staff.users.index') }}">Users</a></li>
-                <li><a href="{{ route('staff.users.create') }}">Add User</a></li>
-            </x-includes.sidebar-item>
-
-            <x-includes.sidebar-item title="Revenue" icon="fas fa-coins" :hasArrow="true">
-                <li><a href="{{ route('staff.revenue-types.index') }}"> Revenue Type </a></li>
-                <li><a href="{{ route('staff.revenue-types.create') }}"> Add Revenue Type</a></li>
-
-                <li class="sidebar-divider"></li>
-
-                <li><a href="{{ route('staff.revenues.index') }}"> Revenue </a></li>
-                <li><a href="{{ route('staff.revenues.create') }}"> Add Revenue </a></li>
-
-                <li class="sidebar-divider"></li>
-
-                <li><a href="{{ route('staff.revenue-cash-counts.index') }}"> Denominations</a></li>
-                <li><a href="{{ route('staff.revenue-cash-counts.create') }}"> Add Denomination </a></li>
-            </x-includes.sidebar-item>
-
-            <x-includes.sidebar-item title="Expenses" icon="fas fa-solid fa-money-bill" :hasArrow="true">
-                <li><a href="{{ route('staff.expenses.index') }}"> Expenses</a></li>
-                <li><a href="{{ route('staff.expenses.create') }}"> Add Expense</a></li>
-            </x-includes.sidebar-item>
-
-            <x-includes.sidebar-item title="Signatures" icon="fas fa-signature" :hasArrow="true">
-                <li><a href="{{ route('staff.signatures.index') }}">Signatures </a></li>
-                <li><a href="{{ route('staff.signatures.create') }}"> Add Signature</a></li>
-            </x-includes.sidebar-item>
-
-            <x-includes.sidebar-item title="Reports" icon="fas fa-file" :hasArrow="true">
-                <li><a href="{{ route('staff.expense-reports.index') }}">Expense Report </a></li>
-                <li><a href="{{ route('staff.revenue-reports.index') }}"> Revenue Report</a></li>
-                <li><a href="{{ route('staff.finance-reports.index') }}"> Finance Report</a></li>
-
-            </x-includes.sidebar-item>
+            <x-includes.sidebar-item title="Signatures" icon="fas fa-signature" :route="route('staff.signatures.index')"
+                :current="request()->routeIs('staff.signatures.*')" />
         @endif
 
 

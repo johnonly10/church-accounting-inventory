@@ -1,7 +1,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 @if ($withTitle ?? true)
-    <title>Emmanuel World Mission Church</title>
+    <title>@stack('page-title')Emmanuel World Mission Church</title>
 @endif
 
 <link rel="shortcut icon" href="{{ asset('Images/logo.png') }}">

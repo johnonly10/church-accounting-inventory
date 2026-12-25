@@ -2,54 +2,41 @@
 
 @section('content')
     <div class="container-fluid p-0">
+        <x-page-title title="Archived Leaders" active="Archived" home="Leaders" :home-route="route('staff.leaders.index')" />
 
-        <x-page-title title="Archived Leaders" active="Archived Leaders" home="Leader" :home-route="route('staff.leaders.index')" />
-
-        <x-white-card title="Back to Index Page" :home-route="route('staff.leaders.index')" :showFilters="true" :filterProps="[
-            'searchPlaceholder' => 'Search by name, nickname or cell name...',
+        <x-white-card title="Leaders" home-label="Back to" :home-route="route('staff.leaders.index')" :showFilters="true" :filterProps="[
+            'searchPlaceholder' => 'Name, nickname or cell name',
         ]">
             <div id="ajax-results-container">
-                <div class="table-responsive">
-                    <table class="table table-striped table-bordered">
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Nickname</th>
-                                <th>Cell Name</th>
-                                <th>Archived At</th>
-                                <th>Action</th>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Nickname</th>
+                            <th>Cell Name</th>
+                            <th class="staff-actions">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($leaders as $leader)
+                            <tr data-label="{{ $leader->name }}">
+                                <td class="name">{{ $leader->name }}</td>
+                                <td>{{ $leader->nickname }}</td>
+                                <td>{{ $leader->cell_name }}</td>
+                                <x-staff.row-actions :restore="route('staff.leaders.restore', $leader->id)"
+                                    :delete="route('staff.leaders.forceDelete', $leader->id)" />
                             </tr>
-                        </thead>
-
-                        <tbody>
-                            @forelse ($leaders as $leader)
-                                <tr>
-                                    <td class="name">{{ $leader->name }}</td>
-                                    <td>{{ $leader->nickname }}</td>
-                                    <td>{{ $leader->cell_name }}</td>
-                                    <td>{{ $leader->deleted_at->format('M d, Y') }}</td>
-                                    <td>
-
-                                        <x-icons.action-form :route="route('staff.leaders.restore', $leader->id)" icon="fas fa-undo" title="Restore"
-                                            name="restore" aClass="btn btn-sm btn-outline-success border-0" />
-                                        <x-icons.action-form :route="route('staff.leaders.forceDelete', $leader->id)" icon="fas fa-trash" title="Delete"
-                                            method="DELETE" aClass="btn btn-sm btn-outline-danger border-0"
-                                            name="force-delete" />
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="5" class="text-center">
-                                        No archived leaders found.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                    <x-sweet-alert entity="Leader" />
-                    {{ $leaders->links() }}
-                </div>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="staff-empty">Nothing is archived.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+                {{ $leaders->links() }}
             </div>
         </x-white-card>
+
+        <x-sweet-alert entity="Leader" />
     </div>
 @endsection

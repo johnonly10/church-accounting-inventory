@@ -2,41 +2,37 @@
 
 @section('content')
     <div class="container-fluid p-0">
+        <x-page-title title="Expense Categories" />
 
-        <x-page-title title="Expense Category" active="Expense Category" />
         <x-white-card title="Expense Category" :create-route="route('staff.expense-categories.create')" :archive-route="route('staff.expense-categories.archived')">
-
-
-
-            <div class="table-responsive m-b-30">
-                <table class="table table-striped table-bordered">
+            <div id="ajax-results-container">
+                <table class="table">
                     <thead>
                         <tr>
+                            <th>Code</th>
                             <th>Name</th>
-                            <th>Code </th>
-                            <th class="text-center">Action</th>
+                            <th class="staff-actions">Actions</th>
                         </tr>
                     </thead>
-
                     <tbody>
                         @forelse ($ecategories as $ecategory)
-                            <tr>
-                                <td class="name">{{ $ecategory->name }} </td>
-                                <td>{{ $ecategory->code }} </td>
-                                <td class="text-center">
-                                    <x-icons.action-edit :route="route('staff.expense-categories.edit', $ecategory->id)" />
-                                    <x-icons.action-form :route="route('staff.expense-categories.archive', $ecategory->id)" />
-                                </td>
+                            <tr data-label="{{ $ecategory->name }}">
+                                <td>{{ $ecategory->code }}</td>
+                                <td class="name">{{ $ecategory->name }}</td>
+                                <x-staff.row-actions :edit="route('staff.expense-categories.edit', $ecategory->id)"
+                                    :archive="route('staff.expense-categories.archive', $ecategory->id)" />
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="3" class="text-center">No Expense Category found.</td>
+                                <td colspan="3" class="staff-empty">No expense categories found.</td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
-                <x-sweet-alert entity="Expense Category" />
+                {{ $ecategories->links() }}
             </div>
         </x-white-card>
+
+        <x-sweet-alert entity="Expense Category" />
     </div>
 @endsection

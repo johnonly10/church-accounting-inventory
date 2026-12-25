@@ -201,11 +201,7 @@
             <span class="info-label">Period Covered</span>
             <span class="info-separator">:</span>
             <span class="info-value">
-                @if ($dateFromLabel !== 'N/A' || $dateToLabel !== 'N/A')
-                    {{ $dateFromLabel }} to {{ $dateToLabel }}
-                @else
-                    N/A
-                @endif
+                {{ $periodLabel }}
             </span>
         </div>
         @if ($selectedType)
@@ -219,7 +215,7 @@
             <div class="info-row">
                 <span class="info-label">Payment Method</span>
                 <span class="info-separator">:</span>
-                <span class="info-value">{{ $paymentMethodLabel }}</span>
+                <span class="info-value">{{ $methodLabel }}</span>
             </div>
         @endif
         {{-- <div class="info-row">

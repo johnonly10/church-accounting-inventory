@@ -35,18 +35,9 @@ class CategoryController extends Controller
      */
     public function store(StoreCategoryRequest $request)
     {
-        // dd($request->all());
 
         Category::create($request->validated());
         return redirect()->route('staff.categories.index')->with('success', 'Category Successfully Created');
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(Category $category)
-    {
-        //
     }
 
     /**
@@ -66,14 +57,6 @@ class CategoryController extends Controller
         return redirect()->route('staff.categories.index')->with('success', 'Category Successfully Updated');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Category $category)
-    {
-        //
-    }
-
     public function archived(Request $request)
     {
 
@@ -91,12 +74,17 @@ class CategoryController extends Controller
     {
         $categories = Category::onlyTrashed()->findOrFail($id);
         $categories->restore($id);
-        return redirect()->route('staff.categories.archived')->with('success', 'Category Successfully Restore');
+        return redirect()->route('staff.categories.archived')->with('success', 'Category Successfully Restored');
     }
 
     public function forceDelete($id)
     {
         $categories = Category::onlyTrashed()->findOrFail($id);
+
+        if ($categories->expenses()->withTrashed()->exists()) {
+            return redirect()->route('staff.categories.archived')->with('error', 'This category is still used by expenses, so it can only stay archived.');
+        }
+
         $categories->forceDelete($id);
         return redirect()->route('staff.categories.archived')->with('success', 'Category Successfully Deleted');
     }

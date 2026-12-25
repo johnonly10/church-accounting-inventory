@@ -11,7 +11,7 @@
     @csrf
     @method($method)
 
-    <button type="submit" class="{{ $aClass }} {{ $name }}" title="{{ $title }}">
+    <button type="submit" class="{{ $aClass }} {{ $name }}" title="{{ $title }}" aria-label="{{ $title }}">
         <i class="{{ $icon }}"></i>
     </button>
 </form>

@@ -29,9 +29,8 @@ class LeaderController extends Controller
 
     public function store(StoreLeaderRequest $request)
     {
-        // dd($request->all());
         Leader::create($request->validated());
-        return redirect()->route('staff.leaders.index')->with('success', 'Leaders Succesfully Added');
+        return redirect()->route('staff.leaders.index')->with('success', 'Leader Successfully Added');
     }
 
     public function edit(Leader $leader)
@@ -48,7 +47,7 @@ class LeaderController extends Controller
     public function archive(Leader $leader)
     {
         $leader->delete();
-        return redirect()->route('staff.leaders.index')->with('success', 'Leader archived Successfully');
+        return redirect()->route('staff.leaders.index')->with('success', 'Leader Successfully Archived');
     }
 
     public function archived(Request $request)
@@ -61,13 +60,13 @@ class LeaderController extends Controller
     {
         $leader = Leader::onlyTrashed()->findOrFail($id);
         $leader->restore();
-        return redirect()->route('staff.leaders.archived')->with('success', 'Leader restore Successfully');
+        return redirect()->route('staff.leaders.archived')->with('success', 'Leader Successfully Restored');
     }
 
     public function forceDelete($id)
     {
         $leader = Leader::onlyTrashed()->findOrFail($id);
         $leader->forceDelete();
-        return redirect()->route('staff.leaders.archived')->with('success', 'Leader permanently Deleted');
+        return redirect()->route('staff.leaders.archived')->with('success', 'Leader Permanently Deleted');
     }
 }
