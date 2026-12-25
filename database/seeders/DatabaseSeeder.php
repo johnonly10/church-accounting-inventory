@@ -28,6 +28,17 @@ class DatabaseSeeder extends Seeder
             PositionSeeder::class,
             ExpenseSeeder::class,
             SignatureSeeder::class,
+            EventSeeder::class,
+            PepsolCategorySeeder::class,
+            PepsolTypeSeeder::class,
+            PepsolNameSeeder::class,
+            PepsolTopicSeeder::class,
+            PepsolLessonSeeder::class,
+            PepsolQuizSeeder::class,
+            PepsolWinSeeder::class,
+            PepsolDiscipleshipSeeder::class,
+
+
         ]);
     }
 }
