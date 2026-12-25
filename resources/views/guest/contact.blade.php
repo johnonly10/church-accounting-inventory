@@ -1,7 +1,7 @@
 @extends('layouts.guest')
 
 @section('content')
-    <x-hero-section title="Contact <em>Us</em>" :breadcrumbs="[['label' => 'Home', 'url' => route('home')], ['label' => 'Contact Us']]" />
+    <x-hero-section title="Contact Us" :breadcrumbs="[['label' => 'Home', 'url' => route('home')], ['label' => 'Contact Us']]" />
 
     <section class="section section--white">
         <div class="container">
@@ -81,25 +81,14 @@
         }
 
         .container {
+            width: 100%;
             max-width: 1280px;
             margin: 0 auto;
             padding: 0 16px;
         }
 
-        @media (min-width: 640px) {
-            .container {
-                padding: 0 24px;
-            }
-        }
-
-        @media (min-width: 1024px) {
-            .container {
-                padding: 0 32px;
-                max-width: 1100px;
-            }
-        }
-
         .section {
+            width: 100%;
             padding: 80px 0;
         }
 
@@ -113,12 +102,15 @@
             font-size: 30px;
             color: var(--gray-900);
             text-align: center;
+            line-height: 1.3;
         }
 
         .contact-wrapper {
             display: flex;
             justify-content: center;
             align-items: center;
+            width: 100%;
+            min-width: 0;
         }
 
         .card {
@@ -128,22 +120,21 @@
             padding: 32px;
             width: 100%;
             max-width: 900px;
-        }
-
-        @media (min-width: 768px) {
-            .card {
-                padding: 48px;
-            }
+            min-width: 0;
         }
 
         .form {
             display: grid;
+            grid-template-columns: minmax(0, 1fr);
             gap: 24px;
+            width: 100%;
         }
 
         .form-group {
             display: grid;
             gap: 8px;
+            width: 100%;
+            min-width: 0;
         }
 
         .label {
@@ -154,20 +145,21 @@
 
         .input,
         .textarea {
+            box-sizing: border-box;
             width: 100%;
+            min-width: 0;
             border: 1px solid var(--gray-300);
             border-radius: 10px;
             padding: 12px 16px;
             font-size: 16px;
+            font-family: inherit;
             transition: border-color .2s ease, box-shadow .2s ease;
             outline: none;
-            /* Force text color to be dark gray/black */
             color: var(--gray-900) !important;
             -webkit-text-fill-color: var(--gray-900);
-            /* For Safari */
+            background-color: #fff;
         }
 
-        /* Ensure placeholder text has the correct color */
         .input::placeholder,
         .textarea::placeholder {
             color: var(--gray-600);
@@ -175,7 +167,6 @@
             -webkit-text-fill-color: var(--gray-600);
         }
 
-        /* Override any autofill styles that might be causing blue text */
         .input:-webkit-autofill,
         .input:-webkit-autofill:hover,
         .input:-webkit-autofill:focus,
@@ -188,14 +179,12 @@
             -webkit-text-fill-color: var(--gray-900) !important;
             color: var(--gray-900) !important;
             caret-color: var(--gray-900);
-            /* Cursor color */
         }
 
         .input:focus,
         .textarea:focus {
             border-color: var(--primary-color);
             box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
-            /* Ensure text stays dark even on focus */
             color: var(--gray-900) !important;
         }
 
@@ -208,12 +197,12 @@
         .textarea:read-only {
             background-color: #f3f4f6;
             cursor: not-allowed;
-            /* Keep text color dark for readonly fields */
             color: var(--gray-900) !important;
+            -webkit-text-fill-color: var(--gray-900);
         }
 
         .textarea {
-            resize: none;
+            resize: vertical;
             min-height: 140px;
         }
 
@@ -222,10 +211,13 @@
             align-items: center;
             justify-content: center;
             width: 100%;
+            min-height: 48px;
             border: none;
             cursor: pointer;
             border-radius: 10px;
             font-weight: 700;
+            font-size: 16px;
+            font-family: inherit;
             padding: 16px 20px;
             transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease;
         }
@@ -269,6 +261,7 @@
             color: var(--error-color);
             font-size: 14px;
             margin-top: 4px;
+            overflow-wrap: anywhere;
         }
 
         .login-prompt {
@@ -278,6 +271,11 @@
             padding: 16px;
             margin-bottom: 24px;
             text-align: center;
+        }
+
+        .login-prompt p {
+            margin: 0;
+            line-height: 1.6;
         }
 
         .login-prompt a {
@@ -290,6 +288,254 @@
         .login-prompt a:hover {
             color: var(--primary-dark);
             text-decoration: underline;
+        }
+
+        @media (min-width: 640px) {
+            .container {
+                padding: 0 24px;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .card {
+                padding: 48px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .container {
+                padding: 0 32px;
+                max-width: 1100px;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .section {
+                padding: 40px 0;
+            }
+
+            .container {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+
+            .contact-wrapper {
+                align-items: stretch;
+            }
+
+            .card {
+                width: 100%;
+                max-width: 100%;
+                padding: 24px 20px;
+                border-radius: 14px;
+                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07);
+            }
+
+            .section-title {
+                font-size: 25px;
+                margin-bottom: 22px;
+            }
+
+            .form {
+                gap: 20px;
+            }
+
+            .input,
+            .textarea {
+                padding: 13px 14px;
+                font-size: 16px;
+                border-radius: 8px;
+            }
+
+            .textarea {
+                min-height: 130px;
+            }
+
+            .btn {
+                min-height: 48px;
+                padding: 14px 16px;
+            }
+
+            .alert {
+                padding: 13px;
+                margin-bottom: 18px;
+                overflow-wrap: anywhere;
+            }
+
+            .login-prompt {
+                padding: 14px;
+                margin-bottom: 20px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .section {
+                padding: 30px 0;
+            }
+
+            .container {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+
+            .card {
+                padding: 22px 16px;
+                border-radius: 12px;
+            }
+
+            .section-title {
+                font-size: 23px;
+                margin-bottom: 20px;
+            }
+
+            .form {
+                gap: 18px;
+            }
+
+            .form-group {
+                gap: 7px;
+            }
+
+            .label {
+                font-size: 13px;
+            }
+
+            .input,
+            .textarea {
+                padding: 12px;
+                font-size: 16px;
+            }
+
+            .textarea {
+                min-height: 120px;
+            }
+
+            .btn {
+                width: 100%;
+                min-height: 46px;
+                font-size: 15px;
+            }
+
+            .error-message {
+                font-size: 12px;
+            }
+
+            .alert {
+                font-size: 13px;
+            }
+        }
+
+        @media (min-width: 481px) and (max-width: 767px) {
+            .container {
+                padding-left: 22px;
+                padding-right: 22px;
+            }
+
+            .card {
+                max-width: 600px;
+                padding: 28px;
+            }
+
+            .section-title {
+                font-size: 26px;
+            }
+        }
+
+        @media (min-width: 768px) and (max-width: 1023px) {
+            .section {
+                padding: 55px 0;
+            }
+
+            .container {
+                padding-left: 28px;
+                padding-right: 28px;
+            }
+
+            .card {
+                max-width: 760px;
+                padding: 36px;
+            }
+
+            .section-title {
+                font-size: 28px;
+            }
+
+            .form {
+                gap: 22px;
+            }
+        }
+
+        @media (min-width: 1024px) and (max-width: 1440px) {
+            .container {
+                max-width: 1100px;
+                padding-left: 30px;
+                padding-right: 30px;
+            }
+
+            .section {
+                padding: 65px 0;
+            }
+
+            .card {
+                max-width: 900px;
+                padding: 42px;
+            }
+        }
+
+        @media (min-width: 1441px) {
+            .container {
+                max-width: 1280px;
+                padding-left: 32px;
+                padding-right: 32px;
+            }
+
+            .section {
+                padding: 85px 0;
+            }
+
+            .card {
+                max-width: 950px;
+                padding: 50px;
+            }
+        }
+
+        @media (hover: none) and (pointer: coarse) {
+
+            .input,
+            .textarea,
+            .btn {
+                min-height: 44px;
+            }
+
+            .btn:hover:not(:disabled) {
+                transform: none;
+            }
+        }
+
+        @media (max-height: 500px) and (orientation: landscape) {
+            .section {
+                padding-top: 20px;
+                padding-bottom: 20px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .textarea {
+                min-height: 90px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .input,
+            .textarea,
+            .btn,
+            .login-prompt a {
+                transition: none;
+            }
         }
     </style>
 @endpush

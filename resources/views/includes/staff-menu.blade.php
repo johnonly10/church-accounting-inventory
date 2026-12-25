@@ -1,116 +1,34 @@
 @php
-    $logo = \App\Models\Image::query()->where('type', 'logo')->where('is_active', true)->first();
-    $logoPath = $logo?->path;
     $user = auth()->user();
+    $profileImage = asset('storage/Profile/' . ($user->path ?: 'default.jpg'));
 @endphp
 
-<div class="container-fluid g-0">
-    <div class="row">
-        <div class="col-lg-12 p-0 ">
-            <div class="header_iner d-flex justify-content-between align-items-center">
-                <div class="sidebar_icon d-lg-none">
-                    <i class="ti-menu"></i>
-                </div>
+<div class="header_iner d-flex justify-content-between align-items-center">
+    <div class="sidebar_icon d-lg-none">
+        <i class="ti-menu"></i>
+    </div>
 
-                <div class="line_icon open_miniSide d-none d-lg-block">
-                    <img src="{{ asset('img/line_img.png') }}" alt="">
-                </div>
+    <button type="button" class="staff-menu-toggle d-none d-lg-inline-flex" title="Hide or show the menu"
+        aria-label="Hide or show the menu">
+        <i class="fas fa-bars"></i>
+    </button>
 
-                <div class="serach_field-area d-flex align-items-center">
-                    {{-- <div class="search_inner">
-                        <form action="#">
-                            <div class="search_field">
-                                <input type="text" placeholder="Search">
-                            </div>
-                            <button type="submit">
-                                <img src="{{ asset('img/icon/icon_search.svg') }}" alt="">
-                            </button>
-                        </form>
-                    </div> --}}
-                </div>
+    <div class="profile_info staff-profile ms-auto" tabindex="0" aria-label="Account menu">
+        <span class="staff-profile__text">
+            <strong>{{ $user->name }}</strong>
+            <small>{{ ucfirst(strtolower($user->roletype)) }}</small>
+        </span>
+        <img src="{{ $profileImage }}" alt="{{ $user->name }}'s profile picture" class="profile-image">
 
-                <div class="header_right d-flex justify-content-between align-items-center">
-                    <div class="header_notification_warp d-flex align-items-center">
-                        <li>
-                            {{-- <a class="bell_notification_clicker" href="#">
-                                <img src="{{ asset('img/icon/bell.svg') }}" alt="">
-                                <span>2</span>
-                            </a> --}}
-
-                            <!-- Menu_NOtification_Wrap  -->
-                            {{-- <div class="Menu_NOtification_Wrap">
-                                <div class="notification_Header">
-                                    <h4>Notifications</h4>
-                                </div>
-
-                                <div class="Notification_body">
-                                    <!-- single_notify  -->
-                                    <div class="single_notify d-flex align-items-center">
-                                        <div class="notify_thumb">
-                                            <a href="#">
-                                                <img src="{{ asset('img/staf/2.png') }}" alt="">
-                                            </a>
-                                        </div>
-                                        <div class="notify_content">
-                                            <a href="#">
-                                                <h5>Cool Marketing </h5>
-                                            </a>
-                                            <p>Lorem ipsum dolor sit amet</p>
-                                        </div>
-                                    </div>
-
-                                    <!-- single_notify  -->
-                                    <div class="single_notify d-flex align-items-center">
-                                        <div class="notify_thumb">
-                                            <a href="#">
-                                                <img src="{{ asset('img/staf/4.png') }}" alt="">
-                                            </a>
-                                        </div>
-                                        <div class="notify_content">
-                                            <a href="#">
-                                                <h5>Awesome packages</h5>
-                                            </a>
-                                            <p>Lorem ipsum dolor sit amet</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="nofity_footer">
-                                    <div class="submit_button text-center pt_20">
-                                        <a href="#" class="btn_1">See More</a>
-                                    </div>
-                                </div>
-                            </div> --}}
-                            <!--/ Menu_NOtification_Wrap  -->
-                        </li>
-                    </div>
-
-                    <div class="profile_info">
-                        @php
-                            $profileImage = auth()->user()->path
-                                ? asset('storage/Profile/' . auth()->user()->path)
-                                : asset('storage/Profile/default.jpg');
-                        @endphp
-
-                        <img src="{{ $profileImage }}" alt="{{ auth()->user()->name }}'s profile picture"
-                            class="profile-image">
-                        <div class="profile_info_iner">
-                            <div class="profile_author_name">
-                                <p>{{ auth()->user()->name }}</p>
-                            </div>
-                            <div class="profile_info_details">
-                                @if ($user && ($user->roletype === 'STAFF' || $user->roletype === 'LEADER'))
-                                    <a href="{{ route('profile.index') }}">My Profile</a>
-                                    <form method="POST" action="{{ route('logout') }}">
-                                        @csrf
-                                        <button type="submit">Log Out</button>
-                                    </form>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
+        <div class="profile_info_iner">
+            <div class="profile_info_details">
+                @if (in_array($user->roletype, ['STAFF', 'LEADER'], true))
+                    <a href="{{ route('profile.index') }}"><i class="fas fa-user"></i> My Profile</a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit"><i class="fas fa-right-from-bracket"></i> Log Out</button>
+                    </form>
+                @endif
             </div>
         </div>
     </div>

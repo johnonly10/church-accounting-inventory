@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Position;
 use Illuminate\Http\Request;
 use App\Services\PositionService;
-use Database\Seeders\PositionSeeder;
 use App\Http\Requests\Position\StorePositionRequest;
 use App\Http\Requests\Position\UpdatePositionRequest;
 
@@ -41,14 +40,6 @@ class PositionController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show(Position $position)
-    {
-        //
-    }
-
-    /**
      * Show the form for editing the specified resource.
      */
     public function edit(Position $position)
@@ -63,14 +54,6 @@ class PositionController extends Controller
     {
         $position->update($request->validated());
         return redirect()->route('staff.positions.index')->with('success', 'Position Successfully Updated');
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Position $position)
-    {
-        //
     }
 
     public function archived(Request $request)
@@ -96,6 +79,11 @@ class PositionController extends Controller
     public function forceDelete($id)
     {
         $positions = Position::onlyTrashed()->findOrFail($id);
+
+        if ($positions->signatures()->withTrashed()->exists()) {
+            return redirect()->route('staff.positions.archived')->with('error', 'This position is still used by a signature, so it can only stay archived.');
+        }
+
         $positions->forceDelete($id);
 
         return redirect()->route('staff.positions.archived')->with('success', 'Position Successfully Deleted');

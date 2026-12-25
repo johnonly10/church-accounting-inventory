@@ -2,30 +2,19 @@
 <html lang="en">
 
 <head>
-    {{-- CS --}}
     @include('includes.staff-head')
+    {{-- After the theme and Bootstrap, so it can style them --}}
+    <link rel="stylesheet" href="{{ asset('css/staff/staff.css') }}?v={{ @filemtime(public_path('css/staff/staff.css')) }}">
     @stack('styles')
-
-    <style>
-        .sidebar-divider {
-            list-style: none;
-            margin: 12px 20px;
-            border-top: 1px solid #e2e6e6;
-        }
-    </style>
 </head>
 
-<body class="crm_body_bg">
+<body class="crm_body_bg staff-shell">
 
-    {{-- Sidebar --}}
     @include('includes.staff-sidebar')
-
 
     <section class="main_content dashboard_part large_header_bg">
 
-        {{-- Menu --}}
         @include('includes.staff-menu')
-
 
         <div class="main_content_iner overly_inner">
             <div class="container-fluid p-0">
@@ -33,7 +22,6 @@
             </div>
         </div>
 
-        {{-- Footer --}}
         @include('includes.staff-footer')
 
     </section>
@@ -44,8 +32,8 @@
         </a>
     </div>
 
-    {{-- JS --}}
     @include('includes.staff-scripts')
+    <script src="{{ asset('js/staff/staff.js') }}?v={{ @filemtime(public_path('js/staff/staff.js')) }}"></script>
 
     @vite(['resources/js/app.js'])
     @stack('scripts')

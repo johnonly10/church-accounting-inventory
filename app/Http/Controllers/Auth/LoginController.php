@@ -6,7 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Image;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class LoginController extends Controller
 {
@@ -38,12 +39,23 @@ class LoginController extends Controller
 
         $remember = $request->boolean('remember');
 
-        if (! Auth::attempt($credentials, $remember)) {
+        $throttleKey = Str::transliterate(Str::lower($credentials['email']) . '|' . $request->ip());
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             return back()
-                ->withErrors(['email' => 'Invalid credentials provided.'])
-                ->withInput();
+                ->withErrors(['email' => 'Too many login attempts. Please try again in ' . RateLimiter::availableIn($throttleKey) . ' seconds.'])
+                ->withInput($request->except('password'));
         }
 
+        if (! Auth::attempt($credentials, $remember)) {
+            RateLimiter::hit($throttleKey);
+
+            return back()
+                ->withErrors(['email' => 'Invalid credentials provided.'])
+                ->withInput($request->except('password'));
+        }
+
+        RateLimiter::clear($throttleKey);
         $request->session()->regenerate();
 
         $user = Auth::user();

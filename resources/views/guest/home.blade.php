@@ -1,16 +1,429 @@
 @extends('layouts.guest')
 
-@section('content')
+@push('styles')
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap">
+
     <style>
+        /* ==========================================================
+                       HOME PAGE
+                       1. Tokens and base          4. Desktop and tablet sections
+                       2. Shared components        5. Mobile sections (up to 767px)
+                       3. Hero                     6. Motion
+                       ========================================================== */
+
+        /* ---------- 1. Tokens and base ---------- */
+        .ewmc-home {
+            --ew-indigo: #6366f1;
+            --ew-indigo-dark: #4338ca;
+            --ew-indigo-light: #eef2ff;
+            --ew-indigo-line: #c7d2fe;
+            --ew-night: #1e1b4b;
+            --ew-amber: #f59e0b;
+            --ew-amber-dark: #92400e;
+            --ew-amber-light: #fef3c7;
+            --ew-text: #111827;
+            --ew-muted: #6b7280;
+            --ew-surface: #f9fafb;
+            --ew-border: #e5e7eb;
+            --ew-radius-lg: 24px;
+            --ew-radius: 16px;
+            --ew-radius-sm: 12px;
+            --ew-font: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+            --ew-gable: polygon(0 24%, 49% 0, 100% 24%, 100% 100%, 0 100%);
+
+            width: 100%;
+            overflow-x: clip;
+            background: #fff;
+            color: var(--ew-text);
+            font-family: var(--ew-font);
+            font-size: 16px;
+            line-height: 1.65;
+        }
+
+        /* :where() keeps these resets easy to override: any class below wins */
+        .ewmc-home :where(h1, h2, h3, p, ul) {
+            margin: 0;
+            padding: 0;
+            font-family: inherit;
+        }
+
+        .ewmc-home :where(h1, h2, h3) {
+            color: var(--ew-text);
+            font-weight: 800;
+            line-height: 1.12;
+            letter-spacing: -.025em;
+            text-wrap: balance;
+        }
+
+        .ewmc-home :where(p) {
+            color: inherit;
+            font-size: inherit;
+            font-weight: 400;
+            line-height: inherit;
+        }
+
+        .ewmc-home :where(img) {
+            display: block;
+            max-width: 100%;
+        }
+
+        .ewmc-home :where(button) {
+            font-family: inherit;
+        }
+
+        .ewmc-home :where(a, button, summary):focus-visible {
+            outline: 3px solid var(--ew-indigo);
+            outline-offset: 3px;
+        }
+
+        .ewmc-home img.is-broken {
+            visibility: hidden;
+        }
+
+        /* The closed menu sits off screen but its shadow would tint the page edge */
+        .mobile-menu:not(.active) {
+            box-shadow: none;
+        }
+
+        /* Keeps the open menu's own header and close button above the navbar */
+        body.menu-open .navbar {
+            z-index: 997;
+        }
+
+        .home-mobile-layout {
+            display: none;
+        }
+
+        .ew-wrap {
+            width: 100%;
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 32px;
+        }
+
+        /* ---------- 2. Shared components ---------- */
+        .ew-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: var(--ew-indigo-light);
+            color: var(--ew-indigo-dark);
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .ew-badge--amber {
+            background: var(--ew-amber-light);
+            color: var(--ew-amber-dark);
+        }
+
+        .ew-badge--night {
+            background: rgba(165, 180, 252, .16);
+            color: #c7d2fe;
+        }
+
+        .ew-title {
+            font-size: clamp(32px, 3.6vw, 46px);
+        }
+
+        .ew-lead {
+            color: var(--ew-muted);
+            font-size: 18px;
+        }
+
+        .ew-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-height: 52px;
+            padding: 12px 26px;
+            border: 2px solid transparent;
+            border-radius: var(--ew-radius-sm);
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.2;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease, transform .2s ease;
+        }
+
+        .ew-btn[hidden] {
+            display: none;
+        }
+
+        .ew-btn:active {
+            transform: scale(.98);
+        }
+
+        .ew-btn--primary {
+            background: var(--ew-indigo-dark);
+            color: #fff;
+            box-shadow: 0 10px 24px -10px rgba(67, 56, 202, .7);
+        }
+
+        .ew-btn--outline {
+            border-color: var(--ew-indigo-line);
+            background: #fff;
+            color: var(--ew-indigo-dark);
+        }
+
+        .ew-btn--light {
+            background: #fff;
+            color: var(--ew-indigo-dark);
+        }
+
+        .ew-btn--amber {
+            background: var(--ew-amber);
+            color: #3b1d04;
+        }
+
+        /* Touch screens get :active feedback above instead of sticky hover states */
+        @media (hover: hover) {
+            .ew-btn:hover {
+                transform: translateY(-2px);
+            }
+
+            .ew-btn--primary:hover {
+                background: #3730a3;
+                color: #fff;
+                box-shadow: 0 16px 30px -12px rgba(67, 56, 202, .8);
+            }
+
+            .ew-btn--outline:hover {
+                border-color: var(--ew-indigo);
+                background: var(--ew-indigo-light);
+                color: var(--ew-indigo-dark);
+            }
+
+            .ew-btn--light:hover {
+                background: var(--ew-indigo-light);
+                color: var(--ew-indigo-dark);
+            }
+
+            .ew-btn--amber:hover {
+                background: #fbbf24;
+                color: #3b1d04;
+            }
+        }
+
+        .ew-benefits {
+            display: grid;
+            gap: 20px;
+            list-style: none;
+        }
+
+        .ew-benefits li {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .ew-benefits__icon {
+            display: grid;
+            flex: 0 0 44px;
+            width: 44px;
+            height: 44px;
+            place-items: center;
+            border-radius: var(--ew-radius-sm);
+            background: var(--ew-indigo-light);
+            color: var(--ew-indigo-dark);
+            font-size: 18px;
+        }
+
+        .ew-benefits--amber .ew-benefits__icon {
+            background: var(--ew-amber-light);
+            color: var(--ew-amber-dark);
+        }
+
+        .ew-benefits strong {
+            display: block;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        .ew-benefits li>span:last-child {
+            color: var(--ew-muted);
+            font-size: 15px;
+            line-height: 1.55;
+        }
+
+        .ew-benefits li>span:last-child strong {
+            color: var(--ew-text);
+        }
+
+        .ew-empty {
+            padding: 48px 24px;
+            border: 2px dashed var(--ew-indigo-line);
+            border-radius: var(--ew-radius);
+            color: var(--ew-muted);
+            text-align: center;
+        }
+
+        /* ---------- 3. Hero ---------- */
+        /* The photo is cut to the gable of the church's own ceiling line. */
+        .ew-house {
+            position: relative;
+        }
+
+        .ew-house__roof,
+        .ew-house__photo {
+            clip-path: var(--ew-gable);
+        }
+
+        .ew-house__roof {
+            position: absolute;
+            inset: -26px -26px 0 26px;
+            background: linear-gradient(120deg, #6366f1, #8b5cf6, #4338ca, #6366f1);
+            background-size: 300% 300%;
+        }
+
+        .ew-house__photo {
+            position: relative;
+            height: 100%;
+            overflow: hidden;
+            background: var(--ew-indigo-line);
+        }
+
+        .ew-house__photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: 40% 50%;
+        }
+
+        .ew-house__photo::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(67, 56, 202, .28) 0%, rgba(67, 56, 202, 0) 42%, rgba(30, 27, 75, 0) 78%, rgba(30, 27, 75, .35) 100%);
+        }
+
+        .ew-hero {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            background: linear-gradient(180deg, #fff 0%, var(--ew-indigo-light) 100%);
+        }
+
+        .ew-hero__glow {
+            position: absolute;
+            z-index: -1;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .ew-hero__glow--a {
+            top: -180px;
+            right: -120px;
+            width: 680px;
+            height: 680px;
+            background: radial-gradient(circle, rgba(139, 92, 246, .26), rgba(139, 92, 246, 0) 68%);
+        }
+
+        .ew-hero__glow--b {
+            bottom: -260px;
+            left: -160px;
+            width: 640px;
+            height: 640px;
+            background: radial-gradient(circle, rgba(99, 102, 241, .24), rgba(99, 102, 241, 0) 68%);
+        }
+
+        .ew-hero__grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+            align-items: end;
+            gap: 64px;
+            max-width: 1360px;
+            min-height: min(780px, calc(100vh - 84px));
+            padding-top: 56px;
+        }
+
+        .ew-hero__copy {
+            align-self: center;
+            padding-bottom: 56px;
+        }
+
+        .ew-hero__title {
+            margin: 22px 0 20px;
+            font-size: clamp(38px, 4.5vw, 66px);
+            line-height: 1.04;
+            letter-spacing: -.035em;
+        }
+
+        .ew-hero__text {
+            max-width: 56ch;
+            color: #4b5563;
+            font-size: 18px;
+        }
+
+        .ew-hero__actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 32px;
+        }
+
+        .ew-hero .ew-house {
+            height: clamp(420px, 47vw, 660px);
+            margin-right: 26px;
+        }
+
+        /* ---------- 4. Desktop and tablet sections ---------- */
+        .ew-section {
+            padding: 104px 0;
+        }
+
+        .ew-section--surface {
+            background: var(--ew-surface);
+        }
+
+        .ew-section--joined {
+            padding-top: 0;
+        }
+
+        .ew-head {
+            max-width: 660px;
+            margin-bottom: 44px;
+        }
+
+        .ew-head .ew-title {
+            margin: 16px 0 14px;
+        }
+
+        .ew-head--row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 40px;
+            max-width: none;
+        }
+
+        .ew-head--row>div {
+            max-width: 660px;
+        }
+
+        .ew-head--row .ew-btn {
+            flex: 0 0 auto;
+        }
+
+        /* Events showcase */
         .tour-hero {
             position: relative;
-            width: 100vw;
-            min-height: 90vh;
-            border-radius: 0;
+            display: flex;
+            align-items: flex-end;
+            min-height: 640px;
             overflow: hidden;
-            background: #0b1220;
-            margin-left: calc(50% - 50vw);
-            margin-right: calc(50% - 50vw);
+            border-radius: var(--ew-radius-lg);
+            background: var(--ew-night);
+            touch-action: pan-y;
         }
 
         .tour-hero__img {
@@ -19,206 +432,121 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            transform: scale(1.02);
-            transition: opacity 400ms ease-in-out, transform 400ms ease;
-            opacity: 1;
+            transition: opacity .4s ease;
         }
 
         .tour-hero__img.loading {
             opacity: 0;
         }
 
-        .tour-hero__img.loaded {
-            opacity: 1;
-        }
-
         .tour-hero__overlay {
             position: absolute;
             inset: 0;
-            background: linear-gradient(90deg, rgba(6, 10, 18, .78) 0%, rgba(6, 10, 18, .35) 55%, rgba(6, 10, 18, .10) 100%);
+            background:
+                linear-gradient(0deg, rgba(15, 13, 48, .88) 0%, rgba(15, 13, 48, .25) 62%, rgba(15, 13, 48, .1) 100%),
+                linear-gradient(90deg, rgba(15, 13, 48, .6) 0%, rgba(15, 13, 48, 0) 60%);
+        }
+
+        .skeleton-loader {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+        }
+
+        .skeleton-loader.is-done {
+            display: none;
+        }
+
+        .skeleton-loader__spinner {
+            width: 44px;
+            height: 44px;
+            border: 4px solid rgba(255, 255, 255, .15);
+            border-top-color: #a5b4fc;
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
         }
 
         .tour-bottom {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 26px;
-            z-index: 3;
+            position: relative;
             display: flex;
             align-items: flex-end;
             justify-content: space-between;
-            gap: 18px;
-            padding: 0 34px;
+            gap: 40px;
+            width: 100%;
+            padding: 40px;
         }
 
         .tour-hero__body {
-            display: flex;
-            align-items: flex-end;
-            flex: 1 1 auto;
-            min-width: 280px;
-            max-width: min(760px, 55vw);
+            flex: 1 1 0;
+            min-width: 0;
+            max-width: 520px;
+            color: #fff;
+            transition: opacity .25s ease;
+        }
+
+        .tour-hero__body.is-swapping {
+            opacity: 0;
         }
 
         .tour-meta {
-            display: inline-flex;
+            display: flex;
             align-items: center;
-            gap: 10px;
-            color: rgba(255, 255, 255, .92);
-            font-size: 14px;
-            margin-bottom: 12px;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 600;
         }
 
         .tour-title {
+            margin: 12px 0;
             color: #fff;
-            font-weight: 900;
-            letter-spacing: .6px;
-            line-height: .95;
-            font-size: clamp(44px, 6.5vw, 88px);
-            margin: 0 0 14px 0;
-            text-transform: uppercase;
-            transition: opacity 300ms ease;
+            font-size: clamp(34px, 3.8vw, 52px);
+            overflow-wrap: anywhere;
         }
 
         .tour-desc {
-            color: rgba(255, 255, 255, .85);
-            max-width: 680px;
-            font-size: 14px;
-            line-height: 1.6;
-            margin: 0 0 18px 0;
-            transition: opacity 300ms ease;
+            margin-bottom: 24px;
+            color: rgba(255, 255, 255, .86);
         }
 
-        .tour-actions {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .btn-explore {
-            background: rgba(255, 255, 255, .92);
-            color: #111827;
-            border: 0;
-            padding: 12px 18px;
-            border-radius: 14px;
-            font-weight: 800;
-            cursor: pointer;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, .22);
-            text-decoration: none;
-            display: inline-block;
-            transition: background 200ms ease, transform 200ms ease, box-shadow 200ms ease;
-        }
-
-        .btn-explore:hover {
-            background: #fff;
-            transform: translateY(-2px);
-            box-shadow: 0 14px 34px rgba(0, 0, 0, .28);
-        }
-
-        .btn-explore:focus-visible {
-            outline: 2px solid #818cf8;
-            outline-offset: 3px;
-        }
-
-        .btn-outline {
-            background: rgba(255, 255, 255, .12);
-            color: #fff;
-            border: 1px solid rgba(255, 255, 255, .25);
-            padding: 12px 18px;
-            border-radius: 14px;
-            font-weight: 700;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-block;
-            transition: background 200ms ease, transform 200ms ease;
-            backdrop-filter: blur(4px);
-        }
-
-        .btn-outline:hover {
-            background: rgba(255, 255, 255, .22);
-            transform: translateY(-2px);
-        }
-
-        .btn-outline:focus-visible {
-            outline: 2px solid #818cf8;
-            outline-offset: 3px;
-        }
-
-        .btn-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 999px;
-            border: 0;
-            background: rgba(255, 255, 255, .18);
-            color: #fff;
-            cursor: pointer;
-            display: grid;
-            place-items: center;
-            backdrop-filter: blur(8px);
-            flex-shrink: 0;
-            transition: background 200ms ease, transform 200ms ease, opacity 200ms ease;
-        }
-
-        .btn-icon:hover:not(:disabled) {
-            background: rgba(255, 255, 255, .28);
-            transform: scale(1.05);
-        }
-
-        .btn-icon:focus-visible {
-            outline: 2px solid #818cf8;
-            outline-offset: 2px;
-        }
-
-        .btn-icon:disabled {
-            opacity: 0.3;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .tour-cards-wrapper {
-            display: flex;
-            align-items: center;
-            gap: 10px;
+        .tour-panel {
             flex: 0 0 auto;
+            min-width: 0;
         }
 
         .tour-cards {
             display: flex;
-            gap: 16px;
-            align-items: flex-end;
-            flex: 0 0 auto;
+            gap: 14px;
         }
 
         .tour-card {
             position: relative;
-            width: 240px;
-            height: 210px;
-            border-radius: 22px;
-            overflow: hidden;
-            cursor: pointer;
-            border: 2px solid rgba(255, 255, 255, .18);
-            box-shadow: 0 18px 44px rgba(0, 0, 0, .35);
-            transform: translateY(0);
-            transition: transform 250ms cubic-bezier(0.4, 0, 0.2, 1), border-color 250ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1);
-            background: #0b1220;
+            display: block;
             flex: 0 0 auto;
+            width: 188px;
+            height: 208px;
+            overflow: hidden;
+            padding: 0;
+            border: 2px solid rgba(255, 255, 255, .28);
+            border-radius: var(--ew-radius);
+            background: var(--ew-night);
+            color: #fff;
+            text-align: left;
+            cursor: pointer;
+            transition: border-color .25s ease, transform .25s ease;
         }
 
-        .tour-card:hover:not(.is-active) {
-            transform: translateY(-4px);
-            border-color: rgba(255, 255, 255, .35);
-            box-shadow: 0 22px 54px rgba(0, 0, 0, .45);
+        .tour-card[hidden] {
+            display: none;
         }
 
         .tour-card.is-active {
-            border-color: rgba(255, 255, 255, .80);
-            box-shadow: 0 26px 64px rgba(0, 0, 0, .55);
-            transform: translateY(-6px);
+            border-color: #fff;
+            transform: translateY(-8px);
         }
 
-        .tour-card:focus-visible {
-            outline: 2px solid #818cf8;
-            outline-offset: 2px;
+        .ewmc-home .tour-hero :where(a, button):focus-visible {
+            outline-color: #fff;
         }
 
         .tour-card__img {
@@ -227,1317 +555,1835 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            filter: saturate(1.08);
-            transition: transform 500ms ease;
-        }
-
-        .tour-card:hover .tour-card__img {
-            transform: scale(1.05);
         }
 
         .tour-card__overlay {
             position: absolute;
             inset: 0;
-            background: linear-gradient(180deg, rgba(0, 0, 0, .06) 0%, rgba(0, 0, 0, .55) 72%, rgba(0, 0, 0, .78) 100%);
+            background: linear-gradient(180deg, rgba(15, 13, 48, 0) 30%, rgba(15, 13, 48, .88) 100%);
         }
 
         .tour-card__content {
             position: absolute;
-            left: 14px;
             right: 14px;
             bottom: 14px;
-            color: #fff;
+            left: 14px;
         }
 
         .tour-card__place {
-            font-size: 12px;
-            opacity: .92;
-            margin-bottom: 6px;
-            white-space: nowrap;
+            display: block;
             overflow: hidden;
+            font-size: 13px;
+            line-height: 1.5;
             text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .tour-card__name {
-            font-size: 20px;
-            font-weight: 900;
-            text-transform: uppercase;
-            line-height: 1.05;
-            letter-spacing: .3px;
-        }
-
-        .tour-dots {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            margin-top: 6px;
-        }
-
-        .tour-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            border: none;
-            background: rgba(255, 255, 255, .25);
-            cursor: pointer;
-            padding: 0;
-            transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .tour-dot:hover {
-            background: rgba(255, 255, 255, .45);
-            transform: scale(1.2);
-        }
-
-        .tour-dot.is-active {
-            background: #818cf8;
-            width: 24px;
-            border-radius: 4px;
-        }
-
-        .tour-dot:focus-visible {
-            outline: 2px solid #818cf8;
-            outline-offset: 2px;
-        }
-
-        .skeleton-loader {
-            position: absolute;
-            inset: 0;
-            background: #1a2332;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 2;
-            animation: pulse 1.5s ease-in-out infinite;
-        }
-
-        .skeleton-loader.hidden {
-            display: none;
-        }
-
-        @keyframes pulse {
-
-            0%,
-            100% {
-                opacity: 1;
-            }
-
-            50% {
-                opacity: 0.5;
-            }
-        }
-
-        .skeleton-loader__spinner {
-            width: 48px;
-            height: 48px;
-            border: 4px solid rgba(255, 255, 255, .1);
-            border-top-color: #818cf8;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
-
-        @keyframes spin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-        .content-fade {
-            transition: opacity 300ms ease, transform 300ms ease;
-        }
-
-        .content-fade.hidden {
-            opacity: 0;
-            transform: translateY(8px);
-        }
-
-        .faq-card {
-            background: #fff;
-            border-radius: 16px;
+            display: -webkit-box;
             overflow: hidden;
-            border: 1px solid #e5e7eb;
-            transition: box-shadow 300ms ease, transform 300ms ease;
+            font-size: 17px;
+            font-weight: 700;
+            line-height: 1.25;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
         }
 
-        .faq-card:hover {
-            box-shadow: 0 12px 32px -8px rgba(99, 102, 241, .15);
-            transform: translateY(-2px);
-        }
-
-        .faq-card__header {
-            width: 100%;
+        .tour-controls {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 16px;
-            padding: 20px 24px;
+            margin-top: 18px;
+        }
+
+        .tour-dots {
+            display: flex;
+            flex-wrap: wrap;
+            margin-left: -8px;
+        }
+
+        /* 24px hit area around an 8px dot */
+        .tour-dot {
+            display: grid;
+            height: 28px;
+            place-items: center;
+            padding: 0 8px;
+            border: 0;
             background: none;
-            border: none;
             cursor: pointer;
-            text-align: left;
-            font-size: 16px;
+        }
+
+        .tour-dot::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, .5);
+            transition: width .25s ease, background-color .25s ease;
+        }
+
+        .tour-dot.is-active::before {
+            width: 26px;
+            background: #fff;
+        }
+
+        .tour-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            display: grid;
+            width: 44px;
+            height: 44px;
+            place-items: center;
+            border: 0;
+            border-radius: var(--ew-radius-sm);
+            background: rgba(255, 255, 255, .18);
+            color: #fff;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background-color .2s ease;
+        }
+
+        /* PEPSOL modules */
+        .ew-modules {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 28px;
+        }
+
+        .ew-module {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--ew-border);
+            border-radius: var(--ew-radius);
+            background: #fff;
+            color: var(--ew-text);
+            text-decoration: none;
+            transition: border-color .25s ease, box-shadow .25s ease;
+        }
+
+        .ew-module__image {
+            aspect-ratio: 16 / 10;
+            overflow: hidden;
+            background: var(--ew-indigo-light);
+        }
+
+        .ew-module__image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .5s ease;
+        }
+
+        .ew-module__copy {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            gap: 6px;
+            padding: 22px 24px 24px;
+        }
+
+        .ew-module__count {
+            color: var(--ew-muted);
+            font-size: 15px;
+        }
+
+        .ew-module__name {
+            font-size: 20px;
+            letter-spacing: -.015em;
+            line-height: 1.3;
+        }
+
+        .ew-module__link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: auto;
+            padding-top: 14px;
+            color: var(--ew-indigo-dark);
+            font-size: 15px;
             font-weight: 700;
-            color: #111827;
+        }
+
+        .ew-module__link i {
+            font-size: 12px;
+            transition: transform .25s ease;
+        }
+
+        /* About */
+        .ew-about {
+            padding: 112px 0;
+            background: radial-gradient(900px 500px at 88% 0%, rgba(99, 102, 241, .42), rgba(99, 102, 241, 0) 70%), var(--ew-night);
+            color: #e0e7ff;
+        }
+
+        .ew-about__grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+            align-items: end;
+            gap: 72px;
+        }
+
+        .ew-about__title {
+            margin-top: 20px;
+            color: #fff;
+            font-size: clamp(40px, 5.2vw, 68px);
+            line-height: 1.04;
+            letter-spacing: -.035em;
+        }
+
+        .ew-about__text {
+            margin-bottom: 30px;
+            font-size: 18px;
+        }
+
+        /* Cellgroup and Posterity */
+        .ew-split {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: center;
+            gap: 80px;
+        }
+
+        .ew-split .ew-title {
+            margin: 18px 0 16px;
+        }
+
+        .ew-split .ew-lead {
+            font-size: 17px;
+        }
+
+        .ew-split .ew-benefits {
+            margin: 30px 0 34px;
+        }
+
+        .ew-split__intro {
+            margin-bottom: 28px;
+        }
+
+        .ew-split__subtitle {
+            margin-bottom: 14px;
+            font-size: 28px;
+        }
+
+        .ew-photo {
+            position: relative;
+            padding-bottom: 32px;
+        }
+
+        .ew-photo>img {
+            width: 100%;
+            aspect-ratio: 5 / 5.2;
+            border-radius: var(--ew-radius-lg);
+            background: var(--ew-indigo-light);
+            object-fit: cover;
+        }
+
+        .ew-photo--kids>img {
+            background: var(--ew-amber-light);
+        }
+
+        .ew-photo__note {
+            position: absolute;
+            right: 28px;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px 22px;
+            border-radius: var(--ew-radius);
+            background: #fff;
+            box-shadow: 0 18px 40px -16px rgba(30, 27, 75, .35);
+            font-size: 15px;
             line-height: 1.4;
-            transition: color 200ms ease;
         }
 
-        .faq-card__header:hover {
-            color: #6366f1;
+        .ew-photo--kids .ew-photo__note {
+            right: auto;
+            left: 28px;
         }
 
-        .faq-card__header:focus-visible {
-            outline: 2px solid #818cf8;
-            outline-offset: -2px;
-            border-radius: 16px;
+        .ew-photo__note i {
+            color: var(--ew-indigo);
+            font-size: 22px;
+        }
+
+        .ew-photo--kids .ew-photo__note i {
+            color: #d97706;
+        }
+
+        .ew-photo__note strong {
+            display: block;
+            font-weight: 700;
+        }
+
+        .ew-photo__note span span {
+            color: var(--ew-muted);
+        }
+
+        /* FAQ */
+        .ew-faq {
+            display: grid;
+            grid-template-columns: minmax(0, .82fr) minmax(0, 1fr);
+            align-items: start;
+            gap: 80px;
+        }
+
+        .ew-faq__intro {
+            position: sticky;
+            top: 120px;
+        }
+
+        .ew-faq__intro .ew-title {
+            margin: 18px 0 16px;
+        }
+
+        .ew-faq__more {
+            margin: 28px 0 16px;
+            color: var(--ew-text);
+            font-weight: 600;
+        }
+
+        .faq-card {
+            border-bottom: 1px solid #d1d5db;
+        }
+
+        .faq-card:first-child {
+            border-top: 1px solid #d1d5db;
+        }
+
+        .faq-card__header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            width: 100%;
+            padding: 24px 4px;
+            border: 0;
+            background: none;
+            color: var(--ew-text);
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.4;
+            text-align: left;
+            cursor: pointer;
+            transition: color .2s ease;
         }
 
         .faq-card__icon {
-            width: 28px;
-            height: 28px;
-            flex-shrink: 0;
-            border-radius: 50%;
-            background: #eef2ff;
             display: grid;
+            flex: 0 0 34px;
+            width: 34px;
+            height: 34px;
             place-items: center;
-            transition: transform 300ms ease, background 300ms ease;
-        }
-
-        .faq-card__icon svg {
-            width: 14px;
-            height: 14px;
-            color: #6366f1;
-            transition: transform 300ms ease;
+            border-radius: 50%;
+            background: var(--ew-indigo-light);
+            color: var(--ew-indigo-dark);
+            font-size: 14px;
+            transition: transform .3s ease, background-color .3s ease, color .3s ease;
         }
 
         .faq-card.is-open .faq-card__icon {
-            background: #6366f1;
-        }
-
-        .faq-card.is-open .faq-card__icon svg {
+            background: var(--ew-indigo-dark);
             color: #fff;
             transform: rotate(45deg);
         }
 
         .faq-card__body {
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 400ms cubic-bezier(0.4, 0, 0.2, 1), padding 400ms ease;
+            display: grid;
+            grid-template-rows: 0fr;
+            visibility: hidden;
+            transition: grid-template-rows .35s ease, visibility .35s;
         }
 
         .faq-card.is-open .faq-card__body {
-            max-height: 400px;
+            grid-template-rows: 1fr;
+            visibility: visible;
         }
 
         .faq-card__body-inner {
-            padding: 0 24px 20px;
+            min-height: 0;
+            overflow: hidden;
             color: #4b5563;
-            line-height: 1.7;
-            font-size: 15px;
         }
 
+        .faq-card__body-inner p {
+            padding: 0 56px 26px 4px;
+        }
+
+        /* Contact */
+        .ew-contact {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 56px;
+            padding: 64px;
+            border-radius: var(--ew-radius-lg);
+            background: linear-gradient(120deg, var(--ew-indigo-light), #e0e7ff);
+        }
+
+        .ew-contact>div {
+            max-width: 640px;
+        }
+
+        .ew-contact .ew-title {
+            margin: 14px 0 12px;
+        }
+
+        .ew-contact .ew-lead {
+            color: #4b5563;
+        }
+
+        .ew-contact .ew-badge {
+            background: #fff;
+        }
+
+        .ew-contact .ew-btn {
+            flex: 0 0 auto;
+        }
+
+        @media (hover: hover) {
+            .tour-card:not(.is-active):hover {
+                border-color: rgba(255, 255, 255, .7);
+                transform: translateY(-4px);
+            }
+
+            .btn-icon:hover {
+                background: rgba(255, 255, 255, .32);
+            }
+
+            .ew-module:hover {
+                border-color: var(--ew-indigo-line);
+                box-shadow: 0 20px 40px -24px rgba(67, 56, 202, .45);
+                color: var(--ew-text);
+            }
+
+            .ew-module:hover img {
+                transform: scale(1.04);
+            }
+
+            .ew-module:hover .ew-module__link i {
+                transform: translateX(4px);
+            }
+
+            .faq-card__header:hover {
+                color: var(--ew-indigo-dark);
+            }
+        }
+
+        /* Tablet: 768px to 1024px */
         @media (max-width: 1024px) {
-            .tour-hero {
-                min-height: 92vh;
+            .ew-section {
+                padding: 80px 0;
             }
 
-            .tour-bottom {
-                padding: 0 18px;
+            .ew-section--joined {
+                padding-top: 0;
             }
 
-            .tour-hero__body {
-                max-width: min(700px, 52vw);
+            .ew-hero__grid {
+                gap: 40px;
+                min-height: 0;
+                padding-top: 64px;
             }
 
-            .tour-card {
-                width: 220px;
-                height: 200px;
-            }
-        }
-
-        @media (max-width: 900px) {
-            .tour-bottom {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 14px;
+            .ew-hero__title {
+                font-size: clamp(36px, 5vw, 48px);
             }
 
-            .tour-hero__body {
-                max-width: 100%;
-            }
-
-            .tour-cards-wrapper {
-                width: 100%;
-            }
-
-            .tour-cards {
-                flex: 1 1 auto;
-            }
-
-            .tour-dots {
-                justify-content: center;
-            }
-        }
-
-        @media (max-width: 640px) {
-            .tour-title {
-                font-size: clamp(32px, 9vw, 50px);
-            }
-
-            .tour-card {
-                width: 180px;
-                height: 170px;
-            }
-
-            .tour-bottom {
-                padding: 0 14px;
-                bottom: 16px;
-                gap: 10px;
-            }
-
-            .btn-icon {
-                width: 36px;
-                height: 36px;
-            }
-
-            .faq-card__header {
-                padding: 16px 18px;
-                font-size: 15px;
-            }
-
-            .faq-card__body-inner {
-                padding: 0 18px 16px;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .tour-card {
-                width: 150px;
-                height: 150px;
-            }
-
-            .tour-card__name {
+            .ew-hero__text {
                 font-size: 16px;
             }
 
-            .btn-explore,
-            .btn-outline {
-                padding: 10px 14px;
-                font-size: 13px;
+            .ew-hero .ew-house {
+                height: 500px;
+                margin-right: 18px;
+            }
+
+            .ew-hero .ew-house__roof {
+                inset: -18px -18px 0 18px;
+            }
+
+            .tour-bottom {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 32px;
+                padding: 32px;
+            }
+
+            .tour-hero {
+                min-height: 720px;
+            }
+
+            .tour-hero__body {
+                flex: none;
+                max-width: 600px;
+            }
+
+            .tour-card {
+                flex: 1 1 0;
+                width: auto;
+                height: 176px;
+            }
+
+            .ew-modules {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 22px;
+            }
+
+            .ew-about {
+                padding: 88px 0;
+            }
+
+            .ew-about__grid,
+            .ew-split {
+                gap: 44px;
+            }
+
+            .ew-photo>img {
+                aspect-ratio: 4 / 5;
+            }
+
+            .ew-photo__note,
+            .ew-photo--kids .ew-photo__note {
+                right: 14px;
+                left: 14px;
+                padding: 14px 16px;
+            }
+
+            .ew-faq {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 40px;
+            }
+
+            .ew-faq__intro {
+                position: static;
+                max-width: 640px;
+            }
+
+            .ew-contact {
+                gap: 32px;
+                padding: 48px 40px;
+            }
+        }
+
+        /* ---------- 5. Mobile sections (320px to 767px) ---------- */
+        @media (max-width: 767px) {
+            .home-desktop-layout {
+                display: none;
+            }
+
+            .home-mobile-layout {
+                display: block;
+            }
+
+            .hm-container {
+                width: 100%;
+                max-width: 560px;
+                margin: 0 auto;
+                padding: 0 20px;
+            }
+
+            .hm-section {
+                padding: 60px 0;
+            }
+
+            .hm-section--surface {
+                background: var(--ew-surface);
+            }
+
+            .hm-heading {
+                margin-bottom: 26px;
+            }
+
+            .hm-heading .ew-title,
+            .hm-contact-card .ew-title {
+                margin: 14px 0 10px;
+                font-size: clamp(27px, 7.8vw, 34px);
+            }
+
+            .hm-heading p {
+                color: var(--ew-muted);
+            }
+
+            .hm-section .ew-btn,
+            .hm-hero .ew-btn {
+                width: 100%;
+            }
+
+            .hm-section .ew-benefits {
+                margin: 26px 0 30px;
+            }
+
+            /* Hero: the photo leads, the welcome sits right under it */
+            .hm-hero {
+                padding: 30px 0 52px;
+                background: linear-gradient(180deg, var(--ew-indigo-light) 0%, #fff 62%);
+            }
+
+            .hm-hero .ew-house {
+                --ew-gable: polygon(0 21%, 50% 0, 100% 21%, 100% 100%, 0 100%);
+                aspect-ratio: 10 / 8.4;
+                max-height: 420px;
+                margin-right: 12px;
+            }
+
+            .hm-hero .ew-house__roof {
+                inset: -12px -12px 0 12px;
+            }
+
+            .hm-hero__copy {
+                position: relative;
+                margin-top: -18px;
+            }
+
+            .hm-hero .ew-badge {
+                margin-left: 14px;
+                background: #fff;
+                box-shadow: 0 8px 22px -8px rgba(30, 27, 75, .4);
+            }
+
+            .hm-hero__title {
+                margin: 18px 0 12px;
+                font-size: clamp(32px, 9.4vw, 44px);
+                line-height: 1.06;
+                letter-spacing: -.035em;
+            }
+
+            .hm-hero__text {
+                color: #4b5563;
+            }
+
+            .hm-hero__actions {
+                display: grid;
+                gap: 12px;
+                margin-top: 24px;
+            }
+
+            /* Events: one feature, then a swipe rail */
+            .hm-feature {
+                overflow: hidden;
+                border: 1px solid var(--ew-border);
+                border-radius: var(--ew-radius-lg);
+                background: #fff;
+            }
+
+            .hm-feature__image {
+                aspect-ratio: 16 / 11;
+                background: var(--ew-indigo-line);
+            }
+
+            .hm-feature__image img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+            .hm-feature__copy {
+                padding: 20px;
+            }
+
+            .hm-place {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                color: var(--ew-indigo-dark);
+                font-size: 14px;
+                font-weight: 600;
+            }
+
+            .hm-feature__name {
+                margin: 8px 0;
+                font-size: 24px;
+                overflow-wrap: anywhere;
+            }
+
+            .hm-feature__copy p {
+                color: var(--ew-muted);
+            }
+
+            .hm-feature__copy .ew-btn {
+                margin-top: 18px;
+            }
+
+            .hm-rail-title {
+                margin: 32px 0 14px;
+                font-size: 19px;
+            }
+
+            /* The last card is cut by the screen edge, which signals the swipe */
+            .hm-rail {
+                display: flex;
+                gap: 12px;
+                margin: 0 -20px;
+                padding: 4px 20px;
+                overflow-x: auto;
+                scroll-padding: 0 20px;
+                scroll-snap-type: x mandatory;
+                scrollbar-width: none;
+            }
+
+            .hm-rail::-webkit-scrollbar {
+                display: none;
+            }
+
+            .hm-rail__card {
+                position: relative;
+                display: block;
+                flex: 0 0 min(70%, 280px);
+                height: 184px;
+                overflow: hidden;
+                border-radius: var(--ew-radius);
+                background: var(--ew-night);
+                color: #fff;
+                scroll-snap-align: start;
+                text-decoration: none;
+            }
+
+            .hm-rail__card img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+            .hm-rail__copy {
+                position: absolute;
+                inset: 0;
+                display: flex;
+                flex-direction: column;
+                justify-content: flex-end;
+                padding: 14px 16px;
+                background: linear-gradient(180deg, rgba(15, 13, 48, 0) 25%, rgba(15, 13, 48, .9) 100%);
+                font-size: 14px;
+                line-height: 1.4;
+            }
+
+            .hm-rail__copy strong {
+                font-size: 17px;
+                line-height: 1.25;
+            }
+
+            /* Modules: compact rows instead of tall cards */
+            .hm-modules {
+                display: grid;
+                gap: 12px;
+                margin-bottom: 24px;
+            }
+
+            .hm-module {
+                display: grid;
+                grid-template-columns: 104px minmax(0, 1fr) 20px;
+                align-items: center;
+                gap: 16px;
+                min-height: 104px;
+                overflow: hidden;
+                padding-right: 16px;
+                border: 1px solid var(--ew-border);
+                border-radius: var(--ew-radius);
+                background: #fff;
+                color: var(--ew-text);
+                text-decoration: none;
+            }
+
+            .hm-module:active {
+                border-color: var(--ew-indigo);
+                background: var(--ew-indigo-light);
+            }
+
+            .hm-module__image {
+                position: relative;
+                align-self: stretch;
+                background: var(--ew-indigo-light);
+            }
+
+            .hm-module__image img {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+            .hm-module strong {
+                display: block;
+                font-size: 16px;
+                line-height: 1.35;
+            }
+
+            .hm-module span span {
+                color: var(--ew-muted);
+                font-size: 14px;
+            }
+
+            .hm-module>i {
+                color: var(--ew-indigo);
+                font-size: 14px;
+            }
+
+            .hm-about {
+                padding: 68px 0;
+            }
+
+            .hm-about .ew-about__title {
+                margin: 18px 0 16px;
+                font-size: clamp(36px, 11vw, 48px);
+            }
+
+            .hm-about .ew-about__text {
+                margin-bottom: 26px;
+                font-size: 16px;
+            }
+
+            /* Photos run edge to edge on phones */
+            .hm-photo {
+                margin: -60px 0 32px;
+                background: var(--ew-indigo-line);
+            }
+
+            .hm-photo--kids {
+                background: var(--ew-amber-light);
+            }
+
+            .hm-photo img {
+                width: 100%;
+                height: clamp(230px, 68vw, 400px);
+                object-fit: cover;
+            }
+
+            .hm-subtitle {
+                margin-bottom: 10px;
+                font-size: 21px;
+            }
+
+            .hm-copy {
+                color: var(--ew-muted);
+            }
+
+            .hm-faq-list {
+                border-top: 1px solid #d1d5db;
+            }
+
+            .hm-faq-list details {
+                border-bottom: 1px solid #d1d5db;
+            }
+
+            .hm-faq-list summary {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 16px;
+                min-height: 64px;
+                padding: 16px 0;
+                font-weight: 700;
+                line-height: 1.4;
+                list-style: none;
+                cursor: pointer;
+            }
+
+            .hm-faq-list summary::-webkit-details-marker {
+                display: none;
+            }
+
+            .hm-faq-list details[open] .faq-card__icon {
+                background: var(--ew-indigo-dark);
+                color: #fff;
+                transform: rotate(45deg);
+            }
+
+            .hm-faq-list p {
+                padding-bottom: 20px;
+                color: #4b5563;
+            }
+
+            .hm-faq-foot {
+                margin: 28px 0 16px;
+                font-weight: 600;
+            }
+
+            .hm-contact-card {
+                padding: 32px 22px;
+                border-radius: var(--ew-radius-lg);
+                background: linear-gradient(120deg, var(--ew-indigo-light), #e0e7ff);
+            }
+
+            .hm-contact-card .ew-badge {
+                background: #fff;
+            }
+
+            .hm-contact-card p {
+                margin-bottom: 22px;
+                color: #4b5563;
+            }
+        }
+
+        @media (max-width: 359px) {
+            .hm-container {
+                padding: 0 16px;
+            }
+
+            .hm-module {
+                grid-template-columns: 84px minmax(0, 1fr) 16px;
+                gap: 12px;
+            }
+        }
+
+        /* ---------- 6. Motion (only when the visitor allows it) ---------- */
+        @media (prefers-reduced-motion: no-preference) {
+            .ew-enter {
+                animation: ewRise .7s cubic-bezier(.2, .7, .2, 1) both;
+                animation-delay: calc(var(--step, 0) * 110ms);
+            }
+
+            .ew-house__photo img {
+                animation: ewZoom 16s ease-out both;
+            }
+
+            .ew-house__roof {
+                animation: ewGradient 18s ease-in-out infinite alternate;
+            }
+
+            .ew-hero__glow {
+                animation: ewDrift 14s ease-in-out infinite alternate;
+            }
+
+            .ew-hero__glow--b {
+                animation-duration: 18s;
+                animation-direction: alternate-reverse;
+            }
+
+            .ew-reveal {
+                transition: opacity .6s ease, transform .6s cubic-bezier(.2, .7, .2, 1);
+            }
+
+            .ew-reveal.is-waiting {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+        }
+
+        @keyframes ewRise {
+            from {
+                opacity: 0;
+                transform: translateY(22px);
+            }
+        }
+
+        @keyframes ewZoom {
+            from {
+                transform: scale(1.07);
+            }
+        }
+
+        @keyframes ewGradient {
+            to {
+                background-position: 100% 100%;
+            }
+        }
+
+        @keyframes ewDrift {
+            to {
+                transform: translate(-40px, 46px);
             }
         }
     </style>
+@endpush
 
-    @if ($events->isNotEmpty())
-        @php $first = $events->first(); @endphp
-        <section aria-label="Featured events and destinations">
-            <div class="tour-hero" id="tourHero" role="region" aria-label="Event showcase">
-                <div class="skeleton-loader" id="heroSkeleton" role="status" aria-label="Loading content">
-                    <div class="skeleton-loader__spinner"></div>
-                </div>
+@section('content')
+    @php
+        // Static page copy, written once and used by both the desktop and the mobile layout.
+        $homeAbout = Str::limit(
+            $aboutExcerpt ??
+                "Founded in 1987, we are a Christ-centered church family committed to loving God, loving people, and making disciples. We gather to worship Jesus, grow through God's Word, and encourage one another.",
+            240,
+        );
 
-                <img id="heroMainImage" class="tour-hero__img loading" src="{{ asset($first->image_path) }}"
-                    alt="{{ $first->name }} - featured event" loading="eager" fetchpriority="high"
-                    onerror="this.src='/images/fallback-hero.jpg'; this.alt='Image unavailable';">
+        $homeHeroText =
+            "A Christ-centered church family committed to loving God, loving people, and making disciples. Join us as we worship Jesus, grow through God's Word, and build meaningful relationships.";
 
-                <div class="tour-hero__overlay" aria-hidden="true"></div>
+        $homeCellText =
+            "A cellgroup is more than just a Bible study — it's a family where you can listen, share, and have fun while diving deep into God's Word. Experience meaningful discussions, and genuine encouragement as we grow in faith together.";
 
-                <div class="tour-bottom">
-                    <div class="tour-hero__body">
-                        <div>
-                            <div class="tour-meta" id="heroLocation">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                    <path d="M12 22s7-5.2 7-12a7 7 0 1 0-14 0c0 6.8 7 12 7 12Z"
-                                        stroke="rgba(255,255,255,.9)" stroke-width="2" />
-                                    <path d="M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" stroke="rgba(255,255,255,.9)"
-                                        stroke-width="2" />
-                                </svg>
-                                <span>{{ $first->location }}</span>
-                            </div>
+        $homeKidsText =
+            'Posterity is a vibrant Bible study program designed specifically for children aged 12 and below. Through age-appropriate lessons, creative activities, and interactive storytelling, we help kids build a strong foundation of faith in a safe, nurturing environment.';
 
-                            <h1 class="tour-title" id="heroTitle">{{ $first->name }}</h1>
+        $homeCellBenefits = [
+            [
+                'icon' => 'fa-book-open',
+                'title' => 'Interactive Bible Study',
+                'text' => "Engage in lively discussions where everyone's voice is heard and valued.",
+            ],
+            [
+                'icon' => 'fa-users',
+                'title' => 'Authentic Fellowship',
+                'text' => 'Build lasting friendships in a warm, welcoming environment.',
+            ],
+            [
+                'icon' => 'fa-face-smile',
+                'title' => 'Fun & Encouraging Atmosphere',
+                'text' => "Learn God's Word while enjoying games, activities, and shared meals together.",
+            ],
+        ];
 
-                            <p class="tour-desc" id="heroDesc">{{ Str::limit($first->short_description, 120) }}</p>
+        $homeKidsBenefits = [
+            [
+                'icon' => 'fa-lightbulb',
+                'title' => 'Engaging Bible Stories',
+                'text' => 'Bringing Scripture to life through creative storytelling and visuals.',
+            ],
+            [
+                'icon' => 'fa-palette',
+                'title' => 'Fun Activities & Games',
+                'text' => 'Learning through play with crafts, songs, and interactive games.',
+            ],
+            [
+                'icon' => 'fa-heart',
+                'title' => 'Safe & Nurturing Environment',
+                'text' => 'A loving space where children feel valued, supported, and encouraged.',
+            ],
+        ];
 
-                            <div class="tour-actions">
-                                <a href="#" class="btn-explore" id="heroExploreBtn"
-                                    aria-label="Explore {{ $first->name }}">
-                                    Explore
-                                </a>
-                            </div>
+        $homeFaqs = [
+            [
+                'question' => 'What does it mean to have a personal relationship with God?',
+                'answer' =>
+                    "Having a personal relationship with God means knowing Him not just as a distant Creator, but as a loving Father who desires intimate connection with you. It's about talking to Him through prayer, listening to His voice through Scripture, and experiencing His presence in your daily life. Just like any relationship, it grows through time, trust, and communication. God doesn't want religious performance — He wants your heart.",
+            ],
+            [
+                'question' => 'Why is relationship with God more important than religious rituals?',
+                'answer' =>
+                    'Religious rituals can become empty when done without heart connection. Jesus often challenged religious leaders who followed rules but missed the heart of God. God desires mercy, love, and genuine relationship — not empty religious performance. When you focus on relationship, obedience flows naturally out of love, not obligation. The goal is to know God intimately, not just follow a set of rules.',
+            ],
+            [
+                'question' => 'How can I start building a relationship with God today?',
+                'answer' =>
+                    "Start by simply talking to God — He's listening. Share your thoughts, fears, joys, and questions with Him honestly. Begin reading the Gospel of John in the Bible to discover who Jesus is. Join a community of believers who can encourage and support your journey. Remember, it's not about being perfect — it's about being present. God meets you right where you are, not where you think you should be.",
+            ],
+            [
+                'question' => "What's the difference between knowing about God and knowing God?",
+                'answer' =>
+                    "Knowing about God is like reading a biography about someone — you learn facts but don't truly know the person. Knowing God is like having a close friendship where you experience their presence, understand their heart, and share life together. Many people know about God intellectually, but He invites you into an experiential, transformative relationship where you encounter His love, grace, and power personally.",
+            ],
+            [
+                'question' => 'Does God really love me despite my mistakes and failures?',
+                'answer' =>
+                    "Absolutely. God's love for you is not based on your performance — it's based on His character. The Bible tells us that God demonstrated His love for us in this: while we were still sinners, Christ died for us. Your mistakes don't surprise God, and they don't diminish His love for you. He doesn't love a future, perfect version of you — He loves you right now, completely and unconditionally. That's the beauty of grace.",
+            ],
+        ];
+
+        $hasModules =
+            isset($pepsolNames) &&
+            $pepsolNames->contains(function ($p) {
+                return $p->lessons_count > 0;
+            });
+
+        $homeFaqSchema = [
+            '@' . 'context' => 'https://schema.org',
+            '@type' => 'FAQPage',
+            'mainEntity' => array_map(
+                fn($faq) => [
+                    '@type' => 'Question',
+                    'name' => $faq['question'],
+                    'acceptedAnswer' => ['@type' => 'Answer', 'text' => $faq['answer']],
+                ],
+                $homeFaqs,
+            ),
+        ];
+    @endphp
+
+    @push('styles')
+        <script type="application/ld+json">{!! App\Support\SiteSeo::encode($homeFaqSchema) !!}</script>
+    @endpush
+
+    <div class="ewmc-home" id="ewmcHome">
+
+        {{-- ==================== DESKTOP AND TABLET (768px and up) ==================== --}}
+        <div class="home-desktop-layout">
+
+            {{-- Hero --}}
+            <section class="ew-hero" aria-labelledby="hero-heading">
+                <span class="ew-hero__glow ew-hero__glow--a" aria-hidden="true"></span>
+                <span class="ew-hero__glow ew-hero__glow--b" aria-hidden="true"></span>
+
+                <div class="ew-wrap ew-hero__grid">
+                    <div class="ew-hero__copy">
+                        <span class="ew-badge ew-enter">Welcome to the Friendly Church</span>
+                        <h1 id="hero-heading" class="ew-hero__title ew-enter" style="--step: 1">
+                            Welcome to Emmanuel World Mission Church
+                        </h1>
+                        <p class="ew-hero__text ew-enter" style="--step: 2">{{ $homeHeroText }}</p>
+                        <div class="ew-hero__actions ew-enter" style="--step: 3">
+                            <a class="ew-btn ew-btn--primary" href="{{ route('about') }}">Discover Our Church</a>
+                            <a class="ew-btn ew-btn--outline" href="{{ route('contact.index') }}">Get in Touch</a>
                         </div>
                     </div>
 
-                    <div class="tour-cards-wrapper">
-                        <button id="cardPrev" type="button" class="btn-icon" aria-label="Previous slide" disabled>
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                <path d="M15 18l-6-6 6-6" stroke="rgba(255,255,255,.95)" stroke-width="2"
-                                    stroke-linecap="round" stroke-linejoin="round" />
-                            </svg>
-                        </button>
+                    <div class="ew-house ew-enter" style="--step: 2">
+                        <div class="ew-house__roof" aria-hidden="true"></div>
+                        <div class="ew-house__photo">
+                            {{-- Both layouts list the same sources, so each device downloads one hero file only --}}
+                            <picture>
+                                <source media="(max-width: 767px)"
+                                    srcset="{{ asset('Images/Home/hero-church-mobile.webp') }}">
+                                <img src="{{ asset('Images/Home/hero-church.webp') }}" width="1500" height="1137"
+                                    alt="The Emmanuel World Mission Church family gathered in front of the cross after a service"
+                                    fetchpriority="high">
+                            </picture>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-                        <div class="tour-cards" id="tourCards" role="tablist" aria-label="Event slides">
-                            @foreach ($events as $event)
-                                <div class="tour-card {{ $loop->first ? 'is-active' : '' }}" role="tab" tabindex="0"
-                                    aria-selected="{{ $loop->first ? 'true' : 'false' }}" aria-label="{{ $event->name }}"
-                                    data-image="{{ asset($event->image_path) }}" data-location="{{ $event->location }}"
-                                    data-title="{{ $event->name }}"
-                                    data-desc="{{ Str::limit($event->short_description, 120) }}"
-                                    data-slug="{{ $event->slug ?? '#' }}">
-                                    <img class="tour-card__img" src="{{ asset($event->image_path) }}"
-                                        alt="{{ $event->name }}" loading="lazy" decoding="async"
-                                        onerror="this.src='/images/fallback-card.jpg'; this.alt='Image unavailable';">
-                                    <div class="tour-card__overlay" aria-hidden="true"></div>
-                                    <div class="tour-card__content">
-                                        <div class="tour-card__place">{{ $event->location }}</div>
-                                        <div class="tour-card__name">{{ $event->name }}</div>
+            {{-- Events and gatherings --}}
+            @if ($events->isNotEmpty())
+                @php $first = $events->first(); @endphp
+                <section class="ew-section" aria-labelledby="events-heading">
+                    <div class="ew-wrap">
+                        <div class="ew-head ew-reveal">
+                            <h2 id="events-heading" class="ew-title">Events &amp; Gatherings</h2>
+                            <p class="ew-lead">Find a place to worship, connect, and grow with our church family.</p>
+                        </div>
+
+                        <div class="tour-hero" id="tourHero" role="region" aria-roledescription="carousel"
+                            aria-label="Featured events">
+                            <div class="skeleton-loader" id="heroSkeleton" aria-hidden="true">
+                                <div class="skeleton-loader__spinner"></div>
+                            </div>
+
+                            <img id="heroMainImage" class="tour-hero__img" src="{{ asset($first->image_path) }}"
+                                alt="{{ $first->name }}" loading="lazy" decoding="async">
+
+                            <div class="tour-hero__overlay" aria-hidden="true"></div>
+
+                            <div class="tour-bottom">
+                                <div class="tour-hero__body" id="heroBody">
+                                    <div class="tour-meta" id="heroLocation">
+                                        <i class="fas fa-location-dot" aria-hidden="true"></i>
+                                        <span>{{ $first->location }}</span>
                                     </div>
+                                    <h3 class="tour-title" id="heroTitle">{{ $first->name }}</h3>
+                                    <p class="tour-desc" id="heroDesc">{{ Str::limit($first->short_description, 120) }}</p>
+                                    <a class="ew-btn ew-btn--light" id="heroExploreBtn"
+                                        @if (!empty($first->slug)) href="{{ $first->slug }}" @else hidden @endif
+                                        aria-label="Explore {{ $first->name }}">Explore</a>
                                 </div>
+
+                                <div class="tour-panel">
+                                    <div class="tour-cards" id="tourCards" role="group" aria-label="Choose an event">
+                                        @foreach ($events as $event)
+                                            <button type="button" class="tour-card {{ $loop->first ? 'is-active' : '' }}"
+                                                aria-current="{{ $loop->first ? 'true' : 'false' }}"
+                                                data-image="{{ asset($event->image_path) }}"
+                                                data-location="{{ $event->location }}" data-title="{{ $event->name }}"
+                                                data-desc="{{ Str::limit($event->short_description, 120) }}"
+                                                data-slug="{{ $event->slug ?? '' }}"
+                                                @if ($loop->index >= 3) hidden @endif>
+                                                <img class="tour-card__img" src="{{ asset($event->image_path) }}"
+                                                    alt="" loading="lazy" decoding="async">
+                                                <span class="tour-card__overlay" aria-hidden="true"></span>
+                                                <span class="tour-card__content">
+                                                    <span class="tour-card__place">{{ $event->location }}</span>
+                                                    <span class="tour-card__name">{{ $event->name }}</span>
+                                                </span>
+                                            </button>
+                                        @endforeach
+                                    </div>
+
+                                    @if ($events->count() > 1)
+                                        <div class="tour-controls">
+                                            <div class="tour-dots" id="tourDots" role="group"
+                                                aria-label="Event slides">
+                                                @foreach ($events as $event)
+                                                    <button type="button"
+                                                        class="tour-dot {{ $loop->first ? 'is-active' : '' }}"
+                                                        aria-current="{{ $loop->first ? 'true' : 'false' }}"
+                                                        aria-label="Go to slide {{ $loop->iteration }}: {{ $event->name }}"
+                                                        data-index="{{ $loop->index }}"></button>
+                                                @endforeach
+                                            </div>
+                                            <div class="tour-buttons">
+                                                <button id="cardPause" type="button" class="btn-icon"
+                                                    aria-label="Pause slideshow">
+                                                    <i class="fas fa-pause" aria-hidden="true"></i>
+                                                </button>
+                                                <button id="cardPrev" type="button" class="btn-icon"
+                                                    aria-label="Previous event">
+                                                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                                                </button>
+                                                <button id="cardNext" type="button" class="btn-icon"
+                                                    aria-label="Next event">
+                                                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            @endif
+
+            {{-- Discipleship / PEPSOL modules --}}
+            <section class="ew-section ew-section--surface" aria-labelledby="modules-heading">
+                <div class="ew-wrap">
+                    <div class="ew-head ew-head--row ew-reveal">
+                        <div>
+                            <span class="ew-badge">Discipleship modules</span>
+                            <h2 id="modules-heading" class="ew-title">Explore Our Pepsol Modules</h2>
+                            <p class="ew-lead">
+                                Structured lessons designed to help you grow deeper in faith, one step at a time.
+                            </p>
+                        </div>
+                        @if ($hasModules)
+                            <a class="ew-btn ew-btn--primary" href="{{ route('pepsol.index') }}">Browse All Modules</a>
+                        @endif
+                    </div>
+
+                    @if ($hasModules)
+                        <div class="ew-modules">
+                            @foreach ($pepsolNames as $pepsol)
+                                @if ($pepsol->lessons_count > 0)
+                                    <a class="ew-module" href="{{ route('pepsol.lessons', $pepsol) }}">
+                                        <div class="ew-module__image">
+                                            <img src="{{ asset('Images/Pepsol/Name/' . $pepsol->image) }}" alt=""
+                                                loading="lazy" decoding="async">
+                                        </div>
+                                        <div class="ew-module__copy">
+                                            <h3 class="ew-module__name">{{ $pepsol->name }}</h3>
+                                            <span class="ew-module__count">
+                                                {{ $pepsol->lessons_count }}
+                                                {{ Str::plural('Lesson', $pepsol->lessons_count) }}
+                                            </span>
+                                            <span class="ew-module__link">
+                                                View Module <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                            </span>
+                                        </div>
+                                    </a>
+                                @endif
                             @endforeach
                         </div>
+                    @else
+                        <p class="ew-empty">No modules available yet. Check back soon.</p>
+                    @endif
+                </div>
+            </section>
 
-                        <button id="cardNext" type="button" class="btn-icon" aria-label="Next slide">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                <path d="M9 18l6-6-6-6" stroke="rgba(255,255,255,.95)" stroke-width="2"
-                                    stroke-linecap="round" stroke-linejoin="round" />
-                            </svg>
-                        </button>
+            {{-- About --}}
+            <section class="ew-about" aria-labelledby="about-heading">
+                <div class="ew-wrap ew-about__grid">
+                    <div class="ew-reveal">
+                        <span class="ew-badge ew-badge--night">Our story</span>
+                        <h2 id="about-heading" class="ew-about__title">Growing in Faith, Together</h2>
+                    </div>
+                    <div class="ew-reveal">
+                        <p class="ew-about__text">{{ $homeAbout }}</p>
+                        <a class="ew-btn ew-btn--light" href="{{ route('about') }}">Learn More About Us</a>
+                    </div>
+                </div>
+            </section>
+
+            {{-- Cellgroup --}}
+            <section class="ew-section" aria-labelledby="cellgroup-heading">
+                <div class="ew-wrap ew-split">
+                    <div class="ew-photo ew-reveal">
+                        <img src="{{ asset('Images/Home/cell.jpg') }}" width="2048" height="1356"
+                            alt="Cellgroup members smiling together outdoors" loading="lazy" decoding="async">
+                        <div class="ew-photo__note">
+                            <i class="fas fa-users" aria-hidden="true"></i>
+                            <span>
+                                <strong>Find Your Group</strong>
+                                <span>Small, authentic community awaits</span>
+                            </span>
+                        </div>
                     </div>
 
-                    <div class="tour-dots" id="tourDots" role="tablist" aria-label="Slide indicators">
-                        @foreach ($events as $index => $event)
-                            <button class="tour-dot {{ $index === 0 ? 'is-active' : '' }}" role="tab"
-                                aria-selected="{{ $index === 0 ? 'true' : 'false' }}"
-                                aria-label="Go to slide {{ $index + 1 }}: {{ $event->name }}"
-                                data-index="{{ $index }}"></button>
+                    <div>
+                        <span class="ew-badge">Join our cellgroup</span>
+                        <h2 id="cellgroup-heading" class="ew-title">Grow Together in Small Groups</h2>
+                        <p class="ew-lead">{{ $homeCellText }}</p>
+                        <ul class="ew-benefits">
+                            @foreach ($homeCellBenefits as $benefit)
+                                <li>
+                                    <span class="ew-benefits__icon" aria-hidden="true"><i
+                                            class="fas {{ $benefit['icon'] }}"></i></span>
+                                    <span><strong>{{ $benefit['title'] }}</strong>{{ $benefit['text'] }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                        <a class="ew-btn ew-btn--primary" href="{{ route('contact.index') }}">Join a Cellgroup</a>
+                    </div>
+                </div>
+            </section>
+
+            {{-- Posterity --}}
+            <section class="ew-section ew-section--joined" aria-labelledby="posterity-heading">
+                <div class="ew-wrap ew-split">
+                    <div>
+                        <span class="ew-badge ew-badge--amber">Posterity</span>
+                        <h2 id="posterity-heading" class="ew-title">Bible Study for Kids</h2>
+                        <p class="ew-lead ew-split__intro">
+                            Helping children ages 12 and below discover God's love through fun, engaging Bible lessons.
+                        </p>
+                        <h3 class="ew-split__subtitle">Plant Seeds of Faith Early</h3>
+                        <p class="ew-lead">{{ $homeKidsText }}</p>
+                        <ul class="ew-benefits ew-benefits--amber">
+                            @foreach ($homeKidsBenefits as $benefit)
+                                <li>
+                                    <span class="ew-benefits__icon" aria-hidden="true"><i
+                                            class="fas {{ $benefit['icon'] }}"></i></span>
+                                    <span><strong>{{ $benefit['title'] }}</strong>{{ $benefit['text'] }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                        <a class="ew-btn ew-btn--amber" href="{{ route('contact.index') }}">Enroll Your Child</a>
+                    </div>
+
+                    <div class="ew-photo ew-photo--kids ew-reveal">
+                        <img src="{{ asset('Images/Home/posterity_2.jpg') }}" width="2040" height="1536"
+                            alt="Children sitting together during a Posterity Bible study" loading="lazy"
+                            decoding="async">
+                        <div class="ew-photo__note">
+                            <i class="fas fa-child-reaching" aria-hidden="true"></i>
+                            <span>
+                                <strong>Ages 12 &amp; Below</strong>
+                                <span>Age-appropriate lessons &amp; activities</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {{-- FAQ --}}
+            <section class="ew-section ew-section--surface" aria-labelledby="faq-heading">
+                <div class="ew-wrap ew-faq">
+                    <div class="ew-faq__intro">
+                        <span class="ew-badge">Common questions</span>
+                        <h2 id="faq-heading" class="ew-title">It's About Relationship, Not Religion</h2>
+                        <p class="ew-lead">
+                            Christianity isn't about rules and rituals — it's about knowing God personally. Here are
+                            some common questions about faith and relationship with God.
+                        </p>
+                        <p class="ew-faq__more">Have more questions? We'd love to walk this journey with you.</p>
+                        <a class="ew-btn ew-btn--outline" href="{{ route('contact.index') }}">Reach Out to Us</a>
+                    </div>
+
+                    <div>
+                        @foreach ($homeFaqs as $faq)
+                            <div class="faq-card">
+                                <button type="button" class="faq-card__header" id="faq-q-{{ $loop->iteration }}"
+                                    aria-expanded="false" aria-controls="faq-a-{{ $loop->iteration }}">
+                                    <span>{{ $faq['question'] }}</span>
+                                    <span class="faq-card__icon" aria-hidden="true"><i class="fas fa-plus"></i></span>
+                                </button>
+                                <div class="faq-card__body" id="faq-a-{{ $loop->iteration }}" role="region"
+                                    aria-labelledby="faq-q-{{ $loop->iteration }}">
+                                    <div class="faq-card__body-inner">
+                                        <p>{{ $faq['answer'] }}</p>
+                                    </div>
+                                </div>
+                            </div>
                         @endforeach
                     </div>
                 </div>
-            </div>
-        </section>
-    @endif
+            </section>
 
-    <section class="py-24 relative overflow-hidden" style="background:#fafafa;" aria-labelledby="modules-heading">
-        <div class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full opacity-[0.06]"
-            style="background:#6366f1;" aria-hidden="true"></div>
+            {{-- Contact --}}
+            <section class="ew-section" aria-labelledby="contact-heading">
+                <div class="ew-wrap">
+                    <div class="ew-contact ew-reveal">
+                        <div>
+                            <span class="ew-badge">Get in touch</span>
+                            <h2 id="contact-heading" class="ew-title">We'd Love to Hear From You</h2>
+                            <p class="ew-lead">
+                                Have a question, prayer request, or just want to connect? Reach out and our team will get
+                                back to you soon.
+                            </p>
+                        </div>
+                        <a class="ew-btn ew-btn--primary" href="{{ route('contact.index') }}">Contact Us</a>
+                    </div>
+                </div>
+            </section>
+        </div>
 
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-            <div class="text-center mb-16">
-                <span
-                    class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase mb-4"
-                    style="background:#eef2ff; color:#4f46e5;">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                        aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s4.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5s3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18s-3.332.477-4.5 1.253" />
-                    </svg>
-                    Discipleship Modules
-                </span>
-                <h2 id="modules-heading" class="text-4xl sm:text-5xl font-bold text-gray-900 mb-4 tracking-tight">
-                    Explore Our Pepsol Modules
-                </h2>
-                <p class="text-lg text-gray-600 max-w-2xl mx-auto">
-                    Structured lessons designed to help you grow deeper in faith, one step at a time.
-                </p>
-            </div>
+        {{-- ==================== MOBILE (320px to 767px) ==================== --}}
+        <div class="home-mobile-layout">
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                @forelse($pepsolNames ?? [] as $pepsol)
-                    @if ($pepsol->lessons_count > 0)
-                        <a href="{{ route('pepsol.lessons', $pepsol) }}"
-                            class="group block bg-white rounded-2xl overflow-hidden border border-gray-100 transition-all duration-300 hover:-translate-y-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                            style="box-shadow: 0 1px 3px rgba(0,0,0,.06);"
-                            onmouseover="this.style.boxShadow='0 20px 40px -12px rgba(99,102,241,.25)'"
-                            onmouseout="this.style.boxShadow='0 1px 3px rgba(0,0,0,.06)'"
-                            aria-label="{{ $pepsol->name }} - {{ $pepsol->lessons_count }} lessons">
-                            <div class="relative h-56 overflow-hidden">
-                                <img src="{{ asset('Images/Pepsol/Name/' . $pepsol->image) }}" alt="{{ $pepsol->name }}"
-                                    class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
-                                    loading="lazy" decoding="async"
-                                    onerror="this.src='/images/fallback-module.jpg'; this.alt='Image unavailable';">
-                                <div class="absolute inset-0"
-                                    style="background:linear-gradient(180deg, transparent 50%, rgba(17,24,39,.55) 100%);"
-                                    aria-hidden="true"></div>
-                                <span
-                                    class="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm"
-                                    style="background:rgba(255,255,255,.92); color:#4f46e5;">
-                                    {{ $pepsol->lessons_count }} {{ Str::plural('Lesson', $pepsol->lessons_count) }}
+            {{-- Hero --}}
+            <section class="hm-hero" aria-labelledby="hm-hero-title">
+                <div class="hm-container">
+                    <div class="ew-house ew-enter">
+                        <div class="ew-house__roof" aria-hidden="true"></div>
+                        <div class="ew-house__photo">
+                            <picture>
+                                <source media="(max-width: 767px)"
+                                    srcset="{{ asset('Images/Home/hero-church-mobile.webp') }}">
+                                <img src="{{ asset('Images/Home/hero-church.webp') }}" width="900" height="831"
+                                    alt="The Emmanuel World Mission Church family gathered in front of the cross after a service"
+                                    fetchpriority="high">
+                            </picture>
+                        </div>
+                    </div>
+                    <div class="hm-hero__copy">
+                        <span class="ew-badge ew-enter" style="--step: 1">Welcome to the Friendly Church</span>
+                        <h1 id="hm-hero-title" class="hm-hero__title ew-enter" style="--step: 2">
+                            Welcome to Emmanuel World Mission Church
+                        </h1>
+                        <p class="hm-hero__text ew-enter" style="--step: 3">{{ $homeHeroText }}</p>
+                        <div class="hm-hero__actions ew-enter" style="--step: 4">
+                            <a class="ew-btn ew-btn--primary" href="{{ route('about') }}">Discover Our Church</a>
+                            <a class="ew-btn ew-btn--outline" href="{{ route('contact.index') }}">Get in Touch</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {{-- Events and gatherings --}}
+            @if ($events->isNotEmpty())
+                @php $mobileFirst = $events->first(); @endphp
+                <section class="hm-section hm-section--surface" aria-labelledby="hm-events-title">
+                    <div class="hm-container">
+                        <div class="hm-heading">
+                            <h2 id="hm-events-title" class="ew-title">Events &amp; Gatherings</h2>
+                            <p>Find a place to worship, connect, and grow with our church family.</p>
+                        </div>
+
+                        <article class="hm-feature ew-reveal">
+                            <div class="hm-feature__image">
+                                <img src="{{ asset($mobileFirst->image_path) }}" alt="{{ $mobileFirst->name }}"
+                                    loading="lazy" decoding="async">
+                            </div>
+                            <div class="hm-feature__copy">
+                                <span class="hm-place">
+                                    <i class="fas fa-location-dot" aria-hidden="true"></i>
+                                    {{ $mobileFirst->location }}
                                 </span>
-                                {{-- @if ($pepsol->code)
-                                    <span
-                                        class="absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm"
-                                        style="background:rgba(99,102,241,.85); color:#fff;">
-                                        {{ $pepsol->code }}
-                                    </span>
-                                @endif --}}
+                                <h3 class="hm-feature__name">{{ $mobileFirst->name }}</h3>
+                                <p>{{ Str::limit($mobileFirst->short_description, 150) }}</p>
+                                @if (!empty($mobileFirst->slug))
+                                    <a class="ew-btn ew-btn--primary" href="{{ $mobileFirst->slug }}">Explore Event</a>
+                                @endif
                             </div>
-                            <div class="p-6">
-                                <h3
-                                    class="text-lg font-bold text-gray-900 mb-2 group-hover:text-indigo-600 transition-colors">
-                                    {{ $pepsol->name }}
-                                </h3>
-                                <div class="flex items-center justify-between pt-3 mt-1 border-t border-gray-100">
-                                    <span class="text-sm font-semibold flex items-center gap-1.5" style="color:#6366f1;">
-                                        View Module
-                                        <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none"
-                                            stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                                        </svg>
-                                    </span>
-                                </div>
+                        </article>
+
+                        @if ($events->count() > 1)
+                            <h3 class="hm-rail-title" id="hm-rail-title">More to explore</h3>
+                            <div class="hm-rail" role="group" aria-labelledby="hm-rail-title" tabindex="0">
+                                @foreach ($events->skip(1) as $event)
+                                    <a class="hm-rail__card"
+                                        @if (!empty($event->slug)) href="{{ $event->slug }}" @endif>
+                                        <img src="{{ asset($event->image_path) }}" alt="" loading="lazy"
+                                            decoding="async">
+                                        <span class="hm-rail__copy">
+                                            <span>{{ $event->location }}</span>
+                                            <strong>{{ $event->name }}</strong>
+                                        </span>
+                                    </a>
+                                @endforeach
                             </div>
-                        </a>
-                    @endif
-                @empty
-                    <div class="col-span-full text-center py-16" role="status">
-                        <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
-                            style="background:#eef2ff;">
-                            <svg class="w-8 h-8" style="color:#6366f1;" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s4.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5s3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18s-3.332.477-4.5 1.253" />
-                            </svg>
-                        </div>
-                        <p class="text-gray-500">No modules available yet. Check back soon.</p>
+                        @endif
                     </div>
-                @endforelse
-            </div>
-
-            @php
-                $hasModules =
-                    isset($pepsolNames) &&
-                    $pepsolNames->contains(function ($p) {
-                        return $p->lessons_count > 0;
-                    });
-            @endphp
-
-            @if ($hasModules)
-                <div class="text-center mt-14">
-                    <a href="{{ route('pepsol.index') }}"
-                        class="inline-flex items-center gap-2 px-8 py-3.5 rounded-full font-semibold text-white transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                        style="background:#6366f1; box-shadow: 0 4px 14px rgba(99,102,241,.35);">
-                        Browse All Modules
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                            aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                        </svg>
-                    </a>
-                </div>
+                </section>
             @endif
+
+            {{-- Discipleship / PEPSOL modules --}}
+            <section class="hm-section" aria-labelledby="hm-modules-title">
+                <div class="hm-container">
+                    <div class="hm-heading">
+                        <span class="ew-badge">Discipleship modules</span>
+                        <h2 id="hm-modules-title" class="ew-title">Explore Our Pepsol Modules</h2>
+                        <p>Structured lessons designed to help you grow deeper in faith, one step at a time.</p>
+                    </div>
+
+                    @if ($hasModules)
+                        <div class="hm-modules">
+                            @foreach ($pepsolNames as $pepsol)
+                                @if ($pepsol->lessons_count > 0)
+                                    <a class="hm-module" href="{{ route('pepsol.lessons', $pepsol) }}">
+                                        <span class="hm-module__image">
+                                            <img src="{{ asset('Images/Pepsol/Name/' . $pepsol->image) }}" alt=""
+                                                loading="lazy" decoding="async">
+                                        </span>
+                                        <span>
+                                            <strong>{{ $pepsol->name }}</strong>
+                                            <span>{{ $pepsol->lessons_count }}
+                                                {{ Str::plural('Lesson', $pepsol->lessons_count) }}</span>
+                                        </span>
+                                        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                    </a>
+                                @endif
+                            @endforeach
+                        </div>
+                        <a class="ew-btn ew-btn--primary" href="{{ route('pepsol.index') }}">Browse All Modules</a>
+                    @else
+                        <p class="ew-empty">No modules available yet. Check back soon.</p>
+                    @endif
+                </div>
+            </section>
+
+            {{-- About --}}
+            <section class="ew-about hm-about" aria-labelledby="hm-about-title">
+                <div class="hm-container">
+                    <span class="ew-badge ew-badge--night">Our story</span>
+                    <h2 id="hm-about-title" class="ew-about__title">Growing in Faith, Together</h2>
+                    <p class="ew-about__text">{{ $homeAbout }}</p>
+                    <a class="ew-btn ew-btn--light" href="{{ route('about') }}">Learn More About Us</a>
+                </div>
+            </section>
+
+            {{-- Cellgroup --}}
+            <section class="hm-section" aria-labelledby="hm-cellgroup-title">
+                <div class="hm-photo">
+                    <img src="{{ asset('Images/Home/cell.jpg') }}" width="2048" height="1356"
+                        alt="Cellgroup members smiling together outdoors" loading="lazy" decoding="async">
+                </div>
+                <div class="hm-container">
+                    <div class="hm-heading">
+                        <span class="ew-badge">Join our cellgroup</span>
+                        <h2 id="hm-cellgroup-title" class="ew-title">Grow Together in Small Groups</h2>
+                        <p>{{ $homeCellText }}</p>
+                    </div>
+                    <ul class="ew-benefits">
+                        @foreach ($homeCellBenefits as $benefit)
+                            <li>
+                                <span class="ew-benefits__icon" aria-hidden="true"><i
+                                        class="fas {{ $benefit['icon'] }}"></i></span>
+                                <span><strong>{{ $benefit['title'] }}</strong>{{ $benefit['text'] }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <a class="ew-btn ew-btn--primary" href="{{ route('contact.index') }}">Join a Cellgroup</a>
+                </div>
+            </section>
+
+            {{-- Posterity --}}
+            <section class="hm-section" aria-labelledby="hm-posterity-title">
+                <div class="hm-photo hm-photo--kids">
+                    <img src="{{ asset('Images/Home/posterity_2.jpg') }}" width="2040" height="1536"
+                        alt="Children sitting together during a Posterity Bible study" loading="lazy" decoding="async">
+                </div>
+                <div class="hm-container">
+                    <div class="hm-heading">
+                        <span class="ew-badge ew-badge--amber">Posterity</span>
+                        <h2 id="hm-posterity-title" class="ew-title">Bible Study for Kids</h2>
+                        <p>Helping children ages 12 and below discover God's love through fun, engaging Bible lessons.</p>
+                    </div>
+                    <h3 class="hm-subtitle">Plant Seeds of Faith Early</h3>
+                    <p class="hm-copy">{{ $homeKidsText }}</p>
+                    <ul class="ew-benefits ew-benefits--amber">
+                        @foreach ($homeKidsBenefits as $benefit)
+                            <li>
+                                <span class="ew-benefits__icon" aria-hidden="true"><i
+                                        class="fas {{ $benefit['icon'] }}"></i></span>
+                                <span><strong>{{ $benefit['title'] }}</strong>{{ $benefit['text'] }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <a class="ew-btn ew-btn--amber" href="{{ route('contact.index') }}">Enroll Your Child</a>
+                </div>
+            </section>
+
+            {{-- FAQ --}}
+            <section class="hm-section hm-section--surface" aria-labelledby="hm-faq-title">
+                <div class="hm-container">
+                    <div class="hm-heading">
+                        <span class="ew-badge">Common questions</span>
+                        <h2 id="hm-faq-title" class="ew-title">It's About Relationship, Not Religion</h2>
+                        <p>Here are some common questions about faith and relationship with God.</p>
+                    </div>
+                    <div class="hm-faq-list">
+                        @foreach ($homeFaqs as $faq)
+                            <details>
+                                <summary>
+                                    <span>{{ $faq['question'] }}</span>
+                                    <span class="faq-card__icon" aria-hidden="true"><i class="fas fa-plus"></i></span>
+                                </summary>
+                                <p>{{ $faq['answer'] }}</p>
+                            </details>
+                        @endforeach
+                    </div>
+                    <p class="hm-faq-foot">Have more questions? We'd love to walk this journey with you.</p>
+                    <a class="ew-btn ew-btn--outline" href="{{ route('contact.index') }}">Reach Out to Us</a>
+                </div>
+            </section>
+
+            {{-- Contact --}}
+            <section class="hm-section" aria-labelledby="hm-contact-title">
+                <div class="hm-container">
+                    <div class="hm-contact-card">
+                        <span class="ew-badge">Get in touch</span>
+                        <h2 id="hm-contact-title" class="ew-title">We'd Love to Hear From You</h2>
+                        <p>Have a question, prayer request, or just want to connect? Reach out and our team will get back
+                            to you soon.</p>
+                        <a class="ew-btn ew-btn--primary" href="{{ route('contact.index') }}">Contact Us</a>
+                    </div>
+                </div>
+            </section>
         </div>
-    </section>
-
-    <section class="relative py-28 overflow-hidden"
-        style="background: linear-gradient(135deg, #111827 0%, #1f2937 55%, #1e1b4b 100%);"
-        aria-labelledby="about-heading">
-        <svg class="absolute inset-0 w-full h-full opacity-[0.04]" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <defs>
-                <pattern id="grid-pattern" width="42" height="42" patternUnits="userSpaceOnUse">
-                    <path d="M42 0H0V42" fill="none" stroke="white" stroke-width="1" />
-                </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#grid-pattern)" />
-        </svg>
-
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
-            <div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-8"
-                style="background:rgba(99,102,241,.15); border:1px solid rgba(99,102,241,.3);">
-                <svg class="w-7 h-7" style="color:#818cf8;" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                    aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                        d="M12 21c-4.418-2.686-8-6.686-8-11a8 8 0 1116 0c0 4.314-3.582 8.314-8 11z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                        d="M12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" />
-                </svg>
-            </div>
-
-            <span class="inline-block text-xs font-semibold tracking-widest uppercase mb-4" style="color:#a5b4fc;">Our
-                Story</span>
-            <h2 id="about-heading" class="text-3xl sm:text-4xl font-bold text-white mb-6 tracking-tight">
-                Growing in Faith, Together
-            </h2>
-            <p class="text-gray-300 text-lg leading-relaxed mb-10 max-w-2xl mx-auto">
-                {{ Str::limit($aboutExcerpt ?? "Founded in 1987, we are a Christ-centered church family committed to loving God, loving people, and making disciples. We gather to worship Jesus, grow through God's Word, and encourage one another through authentic community.", 240) }}
-            </p>
-            <a href="{{ route('about') }}"
-                class="inline-flex items-center gap-2 px-8 py-3.5 rounded-full font-semibold transition-all duration-300 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-gray-900"
-                style="background:#6366f1; color:#fff; box-shadow: 0 8px 24px rgba(99,102,241,.4);">
-                Learn More About Us
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                </svg>
-            </a>
-        </div>
-    </section>
-
-    <section class="py-28 relative overflow-hidden" style="background:#f8fafc;" aria-labelledby="cellgroup-heading">
-        <div class="pointer-events-none absolute -bottom-20 -left-20 w-80 h-80 rounded-full opacity-[0.06]"
-            style="background:#6366f1;" aria-hidden="true"></div>
-
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-                <div class="relative">
-                    <div class="relative rounded-3xl overflow-hidden"
-                        style="box-shadow: 0 25px 60px -20px rgba(99,102,241,.3);">
-                        <img src="{{ asset('Images/Home/cell.jpg') }}"
-                            alt="Cellgroup gathering - Bible study and fellowship"
-                            class="w-full h-80 lg:h-[440px] object-cover" loading="lazy" decoding="async"
-                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                        <div class="hidden w-full h-80 lg:h-[440px] items-center justify-center"
-                            style="background:linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
-                            <svg class="w-20 h-20 text-white/80" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25"
-                                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                            </svg>
-                        </div>
-                        <div class="absolute inset-0"
-                            style="background:linear-gradient(135deg, rgba(99,102,241,.15) 0%, transparent 60%);"
-                            aria-hidden="true"></div>
-                    </div>
-
-                    <div class="absolute -bottom-6 -right-6 bg-white rounded-2xl px-6 py-4 hidden sm:block"
-                        style="box-shadow: 0 20px 40px -12px rgba(0,0,0,.12);">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
-                                style="background:#eef2ff;">
-                                <svg class="w-5 h-5" style="color:#6366f1;" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                        d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
-                                </svg>
-                            </div>
-                            <div>
-                                <p class="text-sm font-bold text-gray-900">Find Your Group</p>
-                                <p class="text-xs text-gray-500">Small, authentic community awaits</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div>
-                    <span
-                        class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase mb-5"
-                        style="background:#eef2ff; color:#4f46e5;">
-                        <span class="w-1.5 h-1.5 rounded-full" style="background:#4f46e5;" aria-hidden="true"></span>
-                        Join Our Cellgroup
-                    </span>
-                    <h2 id="cellgroup-heading" class="text-3xl sm:text-4xl font-bold text-gray-900 mb-5 tracking-tight">
-                        Grow Together in Small Groups
-                    </h2>
-                    <p class="text-gray-600 leading-relaxed mb-6">
-                        A cellgroup is more than just a Bible study — it's a family where you can listen, share, and have
-                        fun while
-                        diving deep into God's Word. Experience authentic community, meaningful discussions, and genuine
-                        encouragement
-                        as we grow in faith together.
-                    </p>
-                    <div class="space-y-4 mb-8">
-                        <div class="flex items-start gap-3">
-                            <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
-                                style="background:#eef2ff;">
-                                <svg class="w-4 h-4" style="color:#6366f1;" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s4.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5s3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18s-3.332.477-4.5 1.253" />
-                                </svg>
-                            </div>
-                            <div>
-                                <p class="font-semibold text-gray-900">Interactive Bible Study</p>
-                                <p class="text-sm text-gray-500">Engage in lively discussions where everyone's voice is
-                                    heard and valued.</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-3">
-                            <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
-                                style="background:#eef2ff;">
-                                <svg class="w-4 h-4" style="color:#6366f1;" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                                </svg>
-                            </div>
-                            <div>
-                                <p class="font-semibold text-gray-900">Authentic Fellowship</p>
-                                <p class="text-sm text-gray-500">Build lasting friendships in a warm, welcoming
-                                    environment.</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-3">
-                            <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
-                                style="background:#eef2ff;">
-                                <svg class="w-4 h-4" style="color:#6366f1;" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                            </div>
-                            <div>
-                                <p class="font-semibold text-gray-900">Fun & Encouraging Atmosphere</p>
-                                <p class="text-sm text-gray-500">Learn God's Word while enjoying games, activities, and
-                                    shared meals together.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <a href="{{ route('contact.index') }}"
-                        class="inline-flex items-center gap-2 px-8 py-3.5 rounded-full font-semibold text-white transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                        style="background:#6366f1; box-shadow: 0 4px 14px rgba(99,102,241,.35);">
-                        Join a Cellgroup
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                            aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                        </svg>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="py-28 relative overflow-hidden" style="background:#fff;" aria-labelledby="posterity-heading">
-        <div class="pointer-events-none absolute -top-16 -right-16 w-72 h-72 rounded-full opacity-[0.08]"
-            style="background:#f59e0b;" aria-hidden="true"></div>
-        <div class="pointer-events-none absolute -bottom-24 -left-24 w-96 h-96 rounded-full opacity-[0.05]"
-            style="background:#f59e0b;" aria-hidden="true"></div>
-
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-16">
-                <span
-                    class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase mb-4"
-                    style="background:#fef3c7; color:#d97706;">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                        aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                    </svg>
-                    Posterity
-                </span>
-                <h2 id="posterity-heading" class="text-4xl sm:text-5xl font-bold text-gray-900 mb-4 tracking-tight">
-                    Bible Study for Kids
-                </h2>
-                <p class="text-lg text-gray-600 max-w-2xl mx-auto">
-                    Helping children ages 12 and below discover God's love through fun, engaging Bible lessons.
-                </p>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-                <div class="order-2 lg:order-1">
-                    <h3 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-5 tracking-tight">
-                        Plant Seeds of Faith Early
-                    </h3>
-                    <p class="text-gray-600 leading-relaxed mb-6">
-                        Posterity is a vibrant Bible study program designed specifically for children aged 12 and below.
-                        Through age-appropriate lessons, creative activities, and interactive storytelling, we help kids
-                        build a strong foundation of faith in a safe, nurturing environment.
-                    </p>
-                    <div class="space-y-4 mb-8">
-                        <div class="flex items-start gap-3">
-                            <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
-                                style="background:#fef3c7;">
-                                <svg class="w-4 h-4" style="color:#f59e0b;" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                                </svg>
-                            </div>
-                            <div>
-                                <p class="font-semibold text-gray-900">Engaging Bible Stories</p>
-                                <p class="text-sm text-gray-500">Bringing Scripture to life through creative storytelling
-                                    and visuals.</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-3">
-                            <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
-                                style="background:#fef3c7;">
-                                <svg class="w-4 h-4" style="color:#f59e0b;" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
-                                </svg>
-                            </div>
-                            <div>
-                                <p class="font-semibold text-gray-900">Fun Activities & Games</p>
-                                <p class="text-sm text-gray-500">Learning through play with crafts, songs, and interactive
-                                    games.</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-3">
-                            <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
-                                style="background:#fef3c7;">
-                                <svg class="w-4 h-4" style="color:#f59e0b;" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                                </svg>
-                            </div>
-                            <div>
-                                <p class="font-semibold text-gray-900">Safe & Nurturing Environment</p>
-                                <p class="text-sm text-gray-500">A loving space where children feel valued, supported, and
-                                    encouraged.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <a href="{{ route('contact.index') }}"
-                        class="inline-flex items-center gap-2 px-8 py-3.5 rounded-full font-semibold text-white transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
-                        style="background:#f59e0b; box-shadow: 0 4px 14px rgba(245,158,11,.35);">
-                        Enroll Your Child
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                            aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                        </svg>
-                    </a>
-                </div>
-
-                <div class="relative order-1 lg:order-2">
-                    <div class="relative rounded-3xl overflow-hidden"
-                        style="box-shadow: 0 25px 60px -20px rgba(245,158,11,.3);">
-                        <img src="{{ asset('Images/Home/posterity_2.jpg') }}" alt="Posterity - Kids Bible study program"
-                            class="w-full h-80 lg:h-[440px] object-cover" loading="lazy" decoding="async"
-                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                        <div class="hidden w-full h-80 lg:h-[440px] items-center justify-center"
-                            style="background:linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
-                            <svg class="w-20 h-20 text-white/80" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25"
-                                    d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                            </svg>
-                        </div>
-                        <div class="absolute inset-0"
-                            style="background:linear-gradient(135deg, rgba(245,158,11,.15) 0%, transparent 60%);"
-                            aria-hidden="true"></div>
-                    </div>
-
-                    <div class="absolute -bottom-6 -left-6 bg-white rounded-2xl px-6 py-4 hidden sm:block"
-                        style="box-shadow: 0 20px 40px -12px rgba(0,0,0,.12);">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
-                                style="background:#fef3c7;">
-                                <svg class="w-5 h-5" style="color:#f59e0b;" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s4.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5s3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18s-3.332.477-4.5 1.253" />
-                                </svg>
-                            </div>
-                            <div>
-                                <p class="text-sm font-bold text-gray-900">Ages 12 & Below</p>
-                                <p class="text-xs text-gray-500">Age-appropriate lessons & activities</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="py-28 relative overflow-hidden" style="background:#fafafa;" aria-labelledby="faq-heading">
-        <div class="pointer-events-none absolute -top-32 -right-32 w-96 h-96 rounded-full opacity-[0.06]"
-            style="background:#6366f1;" aria-hidden="true"></div>
-        <div class="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full opacity-[0.04]"
-            style="background:#6366f1;" aria-hidden="true"></div>
-
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-            <div class="text-center mb-16">
-                <span
-                    class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase mb-4"
-                    style="background:#eef2ff; color:#4f46e5;">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                        aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    Common Questions
-                </span>
-                <h2 id="faq-heading" class="text-4xl sm:text-5xl font-bold text-gray-900 mb-4 tracking-tight">
-                    It's About Relationship, Not Religion
-                </h2>
-                <p class="text-lg text-gray-600 max-w-2xl mx-auto">
-                    Christianity isn't about rules and rituals — it's about knowing God personally.
-                    Here are some common questions about faith and relationship with God.
-                </p>
-            </div>
-
-            <div class="space-y-4">
-                <div class="faq-card">
-                    <button class="faq-card__header" aria-expanded="false">
-                        <span>What does it mean to have a personal relationship with God?</span>
-                        <span class="faq-card__icon">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                    d="M12 4v16m8-8H4" />
-                            </svg>
-                        </span>
-                    </button>
-                    <div class="faq-card__body">
-                        <div class="faq-card__body-inner">
-                            Having a personal relationship with God means knowing Him not just as a distant Creator,
-                            but as a loving Father who desires intimate connection with you. It's about talking to Him
-                            through prayer, listening to His voice through Scripture, and experiencing His presence in
-                            your daily life. Just like any relationship, it grows through time, trust, and communication.
-                            God doesn't want religious performance — He wants your heart.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="faq-card">
-                    <button class="faq-card__header" aria-expanded="false">
-                        <span>Why is relationship with God more important than religious rituals?</span>
-                        <span class="faq-card__icon">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                    d="M12 4v16m8-8H4" />
-                            </svg>
-                        </span>
-                    </button>
-                    <div class="faq-card__body">
-                        <div class="faq-card__body-inner">
-                            Religious rituals can become empty when done without heart connection. Jesus often challenged
-                            religious leaders who followed rules but missed the heart of God. God desires mercy, love,
-                            and genuine relationship — not empty religious performance. When you focus on relationship,
-                            obedience flows naturally out of love, not obligation. The goal is to know God intimately,
-                            not just follow a set of rules.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="faq-card">
-                    <button class="faq-card__header" aria-expanded="false">
-                        <span>How can I start building a relationship with God today?</span>
-                        <span class="faq-card__icon">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                    d="M12 4v16m8-8H4" />
-                            </svg>
-                        </span>
-                    </button>
-                    <div class="faq-card__body">
-                        <div class="faq-card__body-inner">
-                            Start by simply talking to God — He's listening. Share your thoughts, fears, joys, and questions
-                            with Him honestly. Begin reading the Gospel of John in the Bible to discover who Jesus is.
-                            Join a community of believers who can encourage and support your journey. Remember, it's not
-                            about being perfect — it's about being present. God meets you right where you are, not where
-                            you think you should be.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="faq-card">
-                    <button class="faq-card__header" aria-expanded="false">
-                        <span>What's the difference between knowing about God and knowing God?</span>
-                        <span class="faq-card__icon">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                    d="M12 4v16m8-8H4" />
-                            </svg>
-                        </span>
-                    </button>
-                    <div class="faq-card__body">
-                        <div class="faq-card__body-inner">
-                            Knowing about God is like reading a biography about someone — you learn facts but don't truly
-                            know the person. Knowing God is like having a close friendship where you experience their
-                            presence, understand their heart, and share life together. Many people know about God
-                            intellectually, but He invites you into an experiential, transformative relationship where
-                            you encounter His love, grace, and power personally.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="faq-card">
-                    <button class="faq-card__header" aria-expanded="false">
-                        <span>Does God really love me despite my mistakes and failures?</span>
-                        <span class="faq-card__icon">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                    d="M12 4v16m8-8H4" />
-                            </svg>
-                        </span>
-                    </button>
-                    <div class="faq-card__body">
-                        <div class="faq-card__body-inner">
-                            Absolutely. God's love for you is not based on your performance — it's based on His character.
-                            The Bible tells us that God demonstrated His love for us in this: while we were still sinners,
-                            Christ died for us. Your mistakes don't surprise God, and they don't diminish His love for you.
-                            He doesn't love a future, perfect version of you — He loves you right now, completely and
-                            unconditionally. That's the beauty of grace.
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="text-center mt-14">
-                <p class="text-gray-500 mb-6">Have more questions? We'd love to walk this journey with you.</p>
-                <a href="{{ route('contact.index') }}"
-                    class="inline-flex items-center gap-2 px-8 py-3.5 rounded-full font-semibold text-white transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                    style="background:#6366f1; box-shadow: 0 4px 14px rgba(99,102,241,.35);">
-                    Reach Out to Us
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                    </svg>
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <section class="py-24 bg-white" aria-labelledby="contact-heading">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-2"
-                style="background:linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); box-shadow: 0 20px 50px -20px rgba(99,102,241,.25);">
-                <div class="p-10 sm:p-14 flex flex-col justify-center">
-                    <span class="inline-flex items-center gap-2 text-xs font-semibold tracking-wide uppercase mb-4"
-                        style="color:#4f46e5;">
-                        <span class="w-1.5 h-1.5 rounded-full" style="background:#4f46e5;" aria-hidden="true"></span>
-                        Get In Touch
-                    </span>
-                    <h2 id="contact-heading" class="text-3xl sm:text-4xl font-bold text-gray-900 mb-4 tracking-tight">
-                        We'd Love to Hear From You
-                    </h2>
-                    <p class="text-gray-600 mb-8 leading-relaxed">
-                        Have a question, prayer request, or just want to connect? Reach out and our team
-                        will get back to you soon.
-                    </p>
-                    <div>
-                        <a href="{{ route('contact.index') }}"
-                            class="inline-flex items-center gap-2 px-8 py-3.5 rounded-full font-semibold text-white transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                            style="background:#6366f1; box-shadow: 0 4px 14px rgba(99,102,241,.35);">
-                            Contact Us
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                                aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                            </svg>
-                        </a>
-                    </div>
-                </div>
-
-                <div class="hidden lg:flex items-center justify-center p-14 relative">
-                    <div class="absolute w-56 h-56 rounded-full opacity-40"
-                        style="background:radial-gradient(circle, rgba(99,102,241,.3) 0%, transparent 70%);"
-                        aria-hidden="true"></div>
-                    <svg class="w-36 h-36 relative" style="color:#6366f1;" fill="none" stroke="currentColor"
-                        viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25"
-                            d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-6l-4 4v-4z" />
-                    </svg>
-                </div>
-            </div>
-        </div>
-    </section>
+    </div>
 @endsection
 
 @push('scripts')
     <script>
+        // Broken images: hide the icon and let the container's brand color show
         (function() {
+            const home = document.getElementById('ewmcHome');
+            if (!home) return;
+
+            home.addEventListener('error', (e) => {
+                if (e.target.tagName === 'IMG') e.target.classList.add('is-broken');
+            }, true);
+
+            home.querySelectorAll('img').forEach((img) => {
+                if (img.complete && img.currentSrc && img.naturalWidth === 0) img.classList.add('is-broken');
+            });
+        })();
+
+        // Events showcase (desktop and tablet)
+        (function() {
+            const hero = document.getElementById('tourHero');
+            if (!hero) return;
+
             const mainImg = document.getElementById('heroMainImage');
-            const heroSkeleton = document.getElementById('heroSkeleton');
-            const heroLocation = document.getElementById('heroLocation').querySelector('span');
-            const heroTitle = document.getElementById('heroTitle');
-            const heroDesc = document.getElementById('heroDesc');
-            const heroExploreBtn = document.getElementById('heroExploreBtn');
+            const skeleton = document.getElementById('heroSkeleton');
+            const body = document.getElementById('heroBody');
+            const locationText = document.getElementById('heroLocation').querySelector('span');
+            const title = document.getElementById('heroTitle');
+            const desc = document.getElementById('heroDesc');
+            const exploreBtn = document.getElementById('heroExploreBtn');
             const cardsWrap = document.getElementById('tourCards');
+            const dotsWrap = document.getElementById('tourDots');
             const prevBtn = document.getElementById('cardPrev');
             const nextBtn = document.getElementById('cardNext');
-            const dotsContainer = document.getElementById('tourDots');
+            const pauseBtn = document.getElementById('cardPause');
 
-            const allCards = Array.from(cardsWrap.querySelectorAll('.tour-card'));
-            const allDots = Array.from(dotsContainer.querySelectorAll('.tour-dot'));
+            const cards = Array.from(cardsWrap.querySelectorAll('.tour-card'));
+            const dots = dotsWrap ? Array.from(dotsWrap.querySelectorAll('.tour-dot')) : [];
             const perPage = 3;
-            let offset = 0;
-            let currentIndex = 0;
-            let autoplayInterval = null;
-            let isTransitioning = false;
+            const wideScreen = window.matchMedia('(min-width: 768px)');
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-            function renderWindow() {
-                allCards.forEach((card, i) => {
-                    card.style.display = (i >= offset && i < offset + perPage) ? '' : 'none';
-                    card.setAttribute('aria-hidden', (i >= offset && i < offset + perPage) ? 'false' : 'true');
-                });
+            let current = 0;
+            let request = 0;
+            let timer = null;
+            let hovering = false;
+            let focused = false;
+            let touching = false;
+            let paused = reducedMotion.matches;
 
-                prevBtn.disabled = offset === 0;
-                nextBtn.disabled = offset + perPage >= allCards.length;
-                updateDots();
+            function hideSkeleton() {
+                skeleton.classList.add('is-done');
             }
 
-            function updateDots() {
-                allDots.forEach((dot, index) => {
-                    const isActive = index === currentIndex;
-                    dot.classList.toggle('is-active', isActive);
-                    dot.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            function markActive() {
+                const lastStart = Math.max(0, cards.length - perPage);
+                const start = Math.min(Math.floor(current / perPage) * perPage, lastStart);
+
+                cards.forEach((card, i) => {
+                    card.hidden = i < start || i >= start + perPage;
+                    card.classList.toggle('is-active', i === current);
+                    card.setAttribute('aria-current', i === current ? 'true' : 'false');
+                });
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('is-active', i === current);
+                    dot.setAttribute('aria-current', i === current ? 'true' : 'false');
                 });
             }
 
-            function setActive(card) {
-                if (isTransitioning) return;
-                isTransitioning = true;
+            function showDetails(card) {
+                const slug = card.dataset.slug;
 
-                const newIndex = allCards.indexOf(card);
-                if (newIndex !== -1 && newIndex !== currentIndex) {
-                    currentIndex = newIndex;
-                    updateDots();
-                }
+                mainImg.classList.remove('is-broken');
+                mainImg.src = card.dataset.image;
+                mainImg.alt = card.dataset.title || 'Featured event';
+                locationText.textContent = card.dataset.location || '';
+                title.textContent = card.dataset.title || '';
+                desc.textContent = card.dataset.desc || '';
+                exploreBtn.hidden = !slug;
+                exploreBtn.setAttribute('aria-label', 'Explore ' + (card.dataset.title || 'event'));
+                if (slug) exploreBtn.setAttribute('href', slug);
 
-                const titleEl = document.getElementById('heroTitle');
-                const descEl = document.getElementById('heroDesc');
-
-                titleEl.classList.add('hidden');
-                descEl.classList.add('hidden');
-
-                mainImg.classList.add('loading');
-                mainImg.classList.remove('loaded');
-
-                setTimeout(() => {
-                    mainImg.src = card.dataset.image;
-                    mainImg.alt = card.dataset.title || 'Featured event';
-
-                    const imageLoadHandler = () => {
-                        mainImg.classList.remove('loading');
-                        mainImg.classList.add('loaded');
-                        heroSkeleton.classList.add('hidden');
-
-                        heroLocation.textContent = card.dataset.location || '';
-                        heroTitle.textContent = card.dataset.title || '';
-                        heroDesc.textContent = card.dataset.desc || '';
-                        heroExploreBtn.href = card.dataset.slug || '#';
-                        heroExploreBtn.textContent = 'Explore';
-
-                        setTimeout(() => {
-                            titleEl.classList.remove('hidden');
-                            descEl.classList.remove('hidden');
-                        }, 50);
-
-                        mainImg.removeEventListener('load', imageLoadHandler);
-                        isTransitioning = false;
-                    };
-
-                    const imageErrorHandler = () => {
-                        mainImg.src = '/images/fallback-hero.jpg';
-                        mainImg.alt = 'Image unavailable';
-                        mainImg.classList.remove('loading');
-                        mainImg.classList.add('loaded');
-                        heroSkeleton.classList.add('hidden');
-
-                        setTimeout(() => {
-                            titleEl.classList.remove('hidden');
-                            descEl.classList.remove('hidden');
-                        }, 50);
-
-                        mainImg.removeEventListener('error', imageErrorHandler);
-                        isTransitioning = false;
-                    };
-
-                    mainImg.addEventListener('load', imageLoadHandler);
-                    mainImg.addEventListener('error', imageErrorHandler);
-
-                    setTimeout(() => {
-                        if (mainImg.complete) {
-                            mainImg.dispatchEvent(new Event('load'));
-                        }
-                    }, 100);
-                }, 200);
-
-                allCards.forEach(c => {
-                    c.classList.remove('is-active');
-                    c.setAttribute('aria-selected', 'false');
-                });
-                card.classList.add('is-active');
-                card.setAttribute('aria-selected', 'true');
+                mainImg.classList.remove('loading');
+                body.classList.remove('is-swapping');
+                hideSkeleton();
             }
 
             function goToSlide(index) {
-                if (index < 0 || index >= allCards.length || isTransitioning) return;
+                const next = (index + cards.length) % cards.length;
+                if (next === current) return;
 
-                const targetCard = allCards[index];
-                if (!targetCard) return;
-
-                if (index < offset || index >= offset + perPage) {
-                    offset = Math.min(
-                        Math.max(0, Math.floor(index / perPage) * perPage),
-                        allCards.length - perPage
-                    );
-                    renderWindow();
-                }
-
-                setActive(targetCard);
-                resetAutoplay();
-            }
-
-            function goToNext() {
-                const nextIndex = (currentIndex + 1) % allCards.length;
-                goToSlide(nextIndex);
-            }
-
-            function goToPrev() {
-                const prevIndex = (currentIndex - 1 + allCards.length) % allCards.length;
-                goToSlide(prevIndex);
-            }
-
-            function resetAutoplay() {
-                if (autoplayInterval) {
-                    clearInterval(autoplayInterval);
-                    autoplayInterval = null;
-                }
-                startAutoplay();
-            }
-
-            function startAutoplay() {
-                if (autoplayInterval) {
-                    clearInterval(autoplayInterval);
-                }
-                autoplayInterval = setInterval(goToNext, 5000);
-            }
-
-            function stopAutoplay() {
-                if (autoplayInterval) {
-                    clearInterval(autoplayInterval);
-                    autoplayInterval = null;
-                }
-            }
-
-            prevBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                goToPrev();
-            });
-
-            nextBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                goToNext();
-            });
-
-            allDots.forEach(dot => {
-                dot.addEventListener('click', () => {
-                    const index = parseInt(dot.dataset.index);
-                    if (!isNaN(index) && index !== currentIndex) {
-                        goToSlide(index);
-                    }
+                const hadCardFocus = cardsWrap.contains(document.activeElement);
+                current = next;
+                markActive();
+                if (hadCardFocus) cards[current].focus({
+                    preventScroll: true
                 });
+
+                // Fade out, load the next photo, then swap. A newer click cancels an older load.
+                const id = ++request;
+                const card = cards[current];
+                mainImg.classList.add('loading');
+                body.classList.add('is-swapping');
+
+                const loader = new Image();
+                const loaded = new Promise((done) => {
+                    loader.onload = done;
+                    loader.onerror = done;
+                    loader.src = card.dataset.image;
+                });
+                const faded = new Promise((done) => setTimeout(done, 250));
+
+                Promise.all([loaded, faded]).then(() => {
+                    if (id === request) showDetails(card);
+                });
+
+                syncAutoplay();
+            }
+
+            function syncAutoplay() {
+                clearInterval(timer);
+                timer = null;
+
+                const blocked = paused || hovering || focused || touching || document.hidden || !wideScreen.matches;
+                if (!blocked && cards.length > 1) {
+                    timer = setInterval(() => goToSlide(current + 1), 5000);
+                }
+            }
+
+            function showPauseState() {
+                if (!pauseBtn) return;
+                pauseBtn.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+                pauseBtn.querySelector('i').className = paused ? 'fas fa-play' : 'fas fa-pause';
+                body.setAttribute('aria-live', paused ? 'polite' : 'off');
+            }
+
+            if (prevBtn) prevBtn.addEventListener('click', () => goToSlide(current - 1));
+            if (nextBtn) nextBtn.addEventListener('click', () => goToSlide(current + 1));
+            if (pauseBtn) pauseBtn.addEventListener('click', () => {
+                paused = !paused;
+                showPauseState();
+                syncAutoplay();
             });
 
-            cardsWrap.addEventListener('click', (e) => {
-                const card = e.target.closest('.tour-card');
-                if (card) {
-                    const index = allCards.indexOf(card);
-                    if (index !== -1 && index !== currentIndex) {
-                        goToSlide(index);
-                    }
-                }
+            cards.forEach((card, i) => card.addEventListener('click', () => goToSlide(i)));
+            dots.forEach((dot, i) => dot.addEventListener('click', () => goToSlide(i)));
+
+            hero.addEventListener('keydown', (e) => {
+                if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+                e.preventDefault();
+                goToSlide(current + (e.key === 'ArrowLeft' ? -1 : 1));
             });
 
-            cardsWrap.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    const card = e.target.closest('.tour-card');
-                    if (card) {
-                        const index = allCards.indexOf(card);
-                        if (index !== -1 && index !== currentIndex) {
-                            goToSlide(index);
-                        }
-                    }
-                }
-                if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-                    e.preventDefault();
-                    if (e.key === 'ArrowLeft') {
-                        goToPrev();
-                    } else {
-                        goToNext();
-                    }
-                }
+            hero.addEventListener('mouseenter', () => {
+                hovering = true;
+                syncAutoplay();
+            });
+            hero.addEventListener('mouseleave', () => {
+                hovering = false;
+                syncAutoplay();
+            });
+            hero.addEventListener('focusin', (e) => {
+                focused = e.target.matches(':focus-visible');
+                syncAutoplay();
+            });
+            hero.addEventListener('focusout', () => {
+                focused = false;
+                syncAutoplay();
             });
 
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-                    const hero = document.getElementById('tourHero');
-                    if (hero && hero.contains(document.activeElement)) {
-                        e.preventDefault();
-                        if (e.key === 'ArrowLeft') {
-                            goToPrev();
-                        } else {
-                            goToNext();
-                        }
-                    }
-                }
+            // Swipe left or right; vertical scrolling stays with the page
+            let startX = 0;
+            let startY = 0;
+            hero.addEventListener('touchstart', (e) => {
+                startX = e.changedTouches[0].clientX;
+                startY = e.changedTouches[0].clientY;
+                touching = true;
+                syncAutoplay();
+            }, {
+                passive: true
             });
-
-            const heroContainer = document.getElementById('tourHero');
-            heroContainer.addEventListener('mouseenter', stopAutoplay);
-            heroContainer.addEventListener('mouseleave', startAutoplay);
-            heroContainer.addEventListener('touchstart', stopAutoplay);
-            heroContainer.addEventListener('touchend', startAutoplay);
-
-            let touchStartX = 0;
-            let touchEndX = 0;
-
-            heroContainer.addEventListener('touchstart', (e) => {
-                touchStartX = e.changedTouches[0].screenX;
+            hero.addEventListener('touchend', (e) => {
+                const dx = startX - e.changedTouches[0].clientX;
+                const dy = startY - e.changedTouches[0].clientY;
+                touching = false;
+                if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+                    goToSlide(current + (dx > 0 ? 1 : -1));
+                }
+                syncAutoplay();
+            }, {
+                passive: true
+            });
+            hero.addEventListener('touchcancel', () => {
+                touching = false;
+                syncAutoplay();
             }, {
                 passive: true
             });
 
-            heroContainer.addEventListener('touchmove', (e) => {
-                e.preventDefault();
-            }, {
-                passive: false
-            });
+            document.addEventListener('visibilitychange', syncAutoplay);
+            wideScreen.addEventListener('change', syncAutoplay);
 
-            heroContainer.addEventListener('touchend', (e) => {
-                touchEndX = e.changedTouches[0].screenX;
-                const diff = touchStartX - touchEndX;
-                if (Math.abs(diff) > 50) {
-                    if (diff > 0) {
-                        goToNext();
-                    } else {
-                        goToPrev();
-                    }
-                }
-            }, {
-                passive: true
-            });
+            if (mainImg.complete) hideSkeleton();
+            mainImg.addEventListener('load', hideSkeleton);
+            mainImg.addEventListener('error', hideSkeleton);
 
-            if (mainImg.complete) {
-                heroSkeleton.classList.add('hidden');
-                mainImg.classList.add('loaded');
-            } else {
-                mainImg.addEventListener('load', () => {
-                    heroSkeleton.classList.add('hidden');
-                    mainImg.classList.add('loaded');
-                });
-                mainImg.addEventListener('error', () => {
-                    mainImg.src = '/images/fallback-hero.jpg';
-                    mainImg.alt = 'Image unavailable';
-                    heroSkeleton.classList.add('hidden');
-                    mainImg.classList.add('loaded');
-                });
-            }
-
-            renderWindow();
-            const initialCard = allCards[0];
-            if (initialCard) {
-                setActive(initialCard);
-            }
-            startAutoplay();
+            markActive();
+            showPauseState();
+            syncAutoplay();
         })();
 
+        // FAQ accordion (desktop and tablet): one answer open at a time
         (function() {
             const faqCards = document.querySelectorAll('.faq-card');
 
-            faqCards.forEach(card => {
-                const header = card.querySelector('.faq-card__header');
+            faqCards.forEach((card) => {
+                card.querySelector('.faq-card__header').addEventListener('click', () => {
+                    const willOpen = !card.classList.contains('is-open');
 
-                header.addEventListener('click', () => {
-                    const isOpen = card.classList.contains('is-open');
-
-                    faqCards.forEach(otherCard => {
-                        otherCard.classList.remove('is-open');
-                        otherCard.querySelector('.faq-card__header').setAttribute(
-                            'aria-expanded', 'false');
+                    faqCards.forEach((other) => {
+                        const open = other === card && willOpen;
+                        other.classList.toggle('is-open', open);
+                        other.querySelector('.faq-card__header').setAttribute('aria-expanded',
+                            open);
                     });
-
-                    if (!isOpen) {
-                        card.classList.add('is-open');
-                        header.setAttribute('aria-expanded', 'true');
-                    }
                 });
+            });
+        })();
+
+        // FAQ accordion (mobile): one answer open at a time
+        (function() {
+            const items = document.querySelectorAll('.hm-faq-list details');
+
+            items.forEach((item) => {
+                item.addEventListener('toggle', () => {
+                    if (!item.open) return;
+                    items.forEach((other) => {
+                        if (other !== item) other.open = false;
+                    });
+                });
+            });
+        })();
+
+        // Scroll reveal: only hides elements still below the screen, so nothing flashes
+        (function() {
+            if (!('IntersectionObserver' in window)) return;
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.remove('is-waiting');
+                    observer.unobserve(entry.target);
+                });
+            }, {
+                rootMargin: '0px 0px -8% 0px'
+            });
+
+            document.querySelectorAll('.ew-reveal').forEach((el) => {
+                if (el.getBoundingClientRect().top > window.innerHeight) el.classList.add('is-waiting');
+                observer.observe(el);
             });
         })();
     </script>

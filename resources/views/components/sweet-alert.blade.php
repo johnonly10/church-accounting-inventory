@@ -2,7 +2,13 @@
     'entity' => 'null',
 ])
 
+{{-- Staff, leader and profile pages use the small messages in public/js/staff/dialogs.js. Public pages keep the large popup. --}}
 @once
+    @if (request()->routeIs('staff.*', 'leader.*', 'profile.*'))
+    @push('scripts')
+        <script src="{{ asset('js/staff/dialogs.js') }}?v={{ @filemtime(public_path('js/staff/dialogs.js')) }}"></script>
+    @endpush
+    @else
     @push('styles')
         <style>
             .swal2-popup {
@@ -537,6 +543,7 @@
             })();
         </script>
     @endpush
+    @endif
 @endonce
 
 @push('scripts')

@@ -38,13 +38,14 @@ class UserController extends Controller
 
     public function store(StoreUserRequest $request)
     {
-        // dd($request->all());
-        User::create($request->validated());
+        User::create($request->validated() + ['roletype' => 'STAFF']);
         return redirect()->route('staff.users.index')->with('success', 'User Created Successfully');
     }
 
     public function edit(User $user)
     {
+        $this->denyPastorAccount($user);
+
         $departments = Department::orderBy('name')->get();
         $leaders = Leader::orderBy('name')->get();
         $ministries = Ministry::orderBy('name')->get();
@@ -54,8 +55,17 @@ class UserController extends Controller
 
     public function update(UpdateUserRequest $request, User $user)
     {
-        // dd($request->all());
+        $this->denyPastorAccount($user);
+
         $user->update($request->validated());
         return redirect()->route('staff.users.index')->with('success', 'User Updated Successfully');
+    }
+
+    /**
+     * Staff can assign everyone else, but a pastor's account is not theirs to change.
+     */
+    private function denyPastorAccount(User $user): void
+    {
+        abort_if($user->roletype === 'PASTOR', 403, 'Staff cannot edit a pastor account.');
     }
 }

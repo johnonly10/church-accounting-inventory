@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Ministry\StoreMinistryRequest;
+use App\Http\Requests\Ministry\UpdateMinistryRequest;
 use App\Models\Department;
 use App\Models\Ministry;
 use App\Services\MinistryService;
 use Illuminate\Http\Request;
-use Illuminate\Session\Store;
 
 class MinistryController extends Controller
 {
@@ -43,14 +43,6 @@ class MinistryController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show(Ministry $ministry)
-    {
-        //
-    }
-
-    /**
      * Show the form for editing the specified resource.
      */
     public function edit(Ministry $ministry)
@@ -61,18 +53,10 @@ class MinistryController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(StoreMinistryRequest $request, Ministry $ministry)
+    public function update(UpdateMinistryRequest $request, Ministry $ministry)
     {
         $ministry->update($request->validated());
         return redirect()->route('staff.ministries.index')->with('success', 'Ministry Successfully Updated');
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Ministry $ministry)
-    {
-        //
     }
 
     public function archived(Request $request)

@@ -47,18 +47,12 @@
             <div class="footer-column">
                 <h3 class="column-title">Service Times</h3>
                 <div class="service-times">
-                    <div class="service-time">
-                        <span class="service-day">Sunday</span>
-                        <span class="service-hour">9:00 AM</span>
-                    </div>
-                    <div class="service-time">
-                        <span class="service-day">Wednesday</span>
-                        <span class="service-hour">7:00 PM</span>
-                    </div>
-                    <div class="service-time">
-                        <span class="service-day">Friday</span>
-                        <span class="service-hour">7:30 PM</span>
-                    </div>
+                    @foreach (\App\Support\SiteSeo::services() as $service)
+                        <div class="service-time">
+                            <span class="service-day">{{ $service['day'] }}</span>
+                            <span class="service-hour">{{ $service['time'] }}</span>
+                        </div>
+                    @endforeach
                 </div>
             </div>
 
@@ -71,11 +65,21 @@
 
                 <div class="contact-item">
                     <i class="fa-solid fa-phone contact-icon"></i>
-                    <span>(555) 123-4567</span>
+                    @if (config('church.phone'))
+                        <a href="tel:{{ preg_replace('/[^\d+]/', '', config('church.phone')) }}"
+                            style="color: inherit;">{{ config('church.phone') }}</a>
+                    @else
+                        <span>(555) 123-4567</span>
+                    @endif
                 </div>
                 <div class="contact-item">
                     <i class="fa-solid fa-envelope contact-icon"></i>
-                    <span>emwc.com</span>
+                    @if (config('church.email'))
+                        <a href="mailto:{{ config('church.email') }}"
+                            style="color: inherit;">{{ config('church.email') }}</a>
+                    @else
+                        <span>emwc.com</span>
+                    @endif
                 </div>
                 <ul class="footer-links" style="margin-top: 20px;">
                     <li><a href="#">Get Directions</a></li>
@@ -91,10 +95,10 @@
                 © {{ date('Y') }} Emmanuel World Mission Church. All rights reserved.
             </p>
             <div class="footer-bottom-links">
-                <a href="#">Privacy Policy</a>
-                <a href="#">Terms of Use</a>
+                <a href="{{ route('privacy') }}">Privacy Policy</a>
+                <a href="{{ route('terms') }}">Terms of Use</a>
                 <a href="#">Donations</a>
-                <a href="#">Sitemap</a>
+                <a href="{{ route('sitemap') }}">Sitemap</a>
             </div>
         </div>
     </div>
