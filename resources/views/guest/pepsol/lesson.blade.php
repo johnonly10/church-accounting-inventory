@@ -1,764 +1,225 @@
 @extends('layouts.guest')
 
+@push('styles')
+    @include('guest.pepsol.partials.assets')
+@endpush
+
 @section('content')
-    <header>
-        <x-hero-section title="Pepsol <em>Lessons</em>" :breadcrumbs="[['label' => 'Home', 'url' => route('home')], ['label' => 'Pepsol Lessons']]" />
-    </header>
+    @php
+        $allLessons = $lessonsByTopic->flatMap(function ($lessons, $topicName) {
+            return $lessons->map(function ($lesson) use ($topicName) {
+                $lesson->topicName = $topicName;
+                return $lesson;
+            });
+        });
 
-    <div class="container-fluid px-3 px-lg-5 py-4 py-lg-5">
-        <nav class="mb-4 d-flex flex-wrap gap-2 align-items-center justify-content-between" aria-label="Lesson navigation">
-            <a href="{{ route('pepsol.index') }}" class="btn back-btn">
-                <i class="fas fa-arrow-left me-2" aria-hidden="true"></i>Back to Pepsol
-            </a>
+        $completedIds = collect($completedLessonIds ?? []);
+        $isDone = fn($lesson) => $completedIds->contains($lesson->id);
 
-            <div class="d-flex gap-2">
-                <button class="btn btn-outline-primary rounded-pill px-3" id="viewToggle" aria-label="Toggle list view"
+        $totalLessonsAll = $allLessons->count();
+        $completedCountAll = $allLessons->filter($isDone)->count();
+        $progressPct = $totalLessonsAll > 0 ? round(($completedCountAll / $totalLessonsAll) * 100) : 0;
+
+        $search = trim((string) request()->query('search', ''));
+        $sort = request()->query('sort', 'newest');
+        $status = request()->query('status', 'all');
+
+        $filtered = $allLessons
+            ->when(
+                $search !== '',
+                fn($c) => $c->filter(
+                    fn($l) => \Illuminate\Support\Str::contains($l->title . ' ' . $l->topicName, $search, true),
+                ),
+            )
+            ->when($status === 'completed', fn($c) => $c->filter($isDone))
+            ->when($status === 'incomplete', fn($c) => $c->reject($isDone));
+
+        $filtered = match ($sort) {
+            'oldest' => $filtered->sortBy('created_at'),
+            'a-z' => $filtered->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE),
+            'z-a' => $filtered->sortByDesc('title', SORT_NATURAL | SORT_FLAG_CASE),
+            default => $filtered->sortByDesc('created_at'),
+        };
+
+        $perPage = 20;
+        $totalLessons = $filtered->count();
+        $lastPage = max(1, (int) ceil($totalLessons / $perPage));
+        $currentPage = min($lastPage, max(1, (int) request()->query('page', 1)));
+        $paginatedLessons = $filtered->forPage($currentPage, $perPage);
+    @endphp
+
+    <div class="ewmc-pepsol">
+        <x-hero-section
+            :breadcrumbs="[
+                ['label' => 'Home', 'url' => route('home')],
+                ['label' => 'Pepsol', 'url' => route('pepsol.index')],
+                ['label' => 'Pepsol Lessons'],
+            ]"
+            badge="Pepsol Lessons"
+            :title="$pepsolName->name ?? 'Pepsol Lessons'" />
+
+        <div class="pp-wrap pp-body">
+            <nav class="pp-toolbar" aria-label="Lesson navigation">
+                <a href="{{ route('pepsol.index') }}" class="pp-btn pp-btn--quiet">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>Back to Pepsol
+                </a>
+            </nav>
+
+            @if ($totalLessonsAll > 0)
+                <section class="pp-progress" aria-label="Your progress">
+                    <p><strong>{{ $completedCountAll }}</strong> of <strong>{{ $totalLessonsAll }}</strong> lessons
+                        completed</p>
+                    <div class="pp-bar" role="progressbar" aria-valuenow="{{ $progressPct }}" aria-valuemin="0"
+                        aria-valuemax="100" aria-label="{{ $progressPct }}% complete">
+                        <div style="width: {{ $progressPct }}%;"></div>
+                    </div>
+                    <span class="pp-progress__pct">{{ $progressPct }}%</span>
+                </section>
+            @endif
+
+            <form class="pp-lesson-filters" method="GET" action="{{ url()->current() }}" role="search"
+                aria-label="Filter and sort lessons">
+                <div class="pp-search">
+                    <input type="search" name="search" value="{{ $search }}" class="pp-field"
+                        placeholder="Search lessons..." aria-label="Search lessons by title or topic">
+                    <button type="submit" class="pp-search__submit" aria-label="Search">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <select name="sort" class="pp-field" aria-label="Sort lessons" onchange="this.form.submit()">
+                    @foreach (['newest' => 'Newest First', 'oldest' => 'Oldest First', 'a-z' => 'A-Z', 'z-a' => 'Z-A'] as $value => $label)
+                        <option value="{{ $value }}" @selected($sort === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+                <select name="status" class="pp-field" aria-label="Filter by completion"
+                    onchange="this.form.submit()">
+                    @foreach (['all' => 'All Lessons', 'incomplete' => 'Incomplete Only', 'completed' => 'Completed Only'] as $value => $label)
+                        <option value="{{ $value }}" @selected($status === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+                <button type="button" class="pp-view" id="viewToggle" aria-label="Toggle list view"
                     aria-pressed="false">
                     <i class="fas fa-th-large" aria-hidden="true"></i>
                 </button>
-            </div>
-        </nav>
-
-        @php
-            $allLessons = $lessonsByTopic->flatMap(function ($lessons, $topicName) {
-                return $lessons->map(function ($lesson) use ($topicName) {
-                    $lesson->topicName = $topicName;
-                    return $lesson;
-                });
-            });
-
-            $completedIds = collect($completedLessonIds ?? []);
-            $isDone = fn($lesson) => $completedIds->contains($lesson->id);
-
-            $totalLessonsAll = $allLessons->count();
-            $completedCountAll = $allLessons->filter($isDone)->count();
-            $progressPct = $totalLessonsAll > 0 ? round(($completedCountAll / $totalLessonsAll) * 100) : 0;
-
-            $search = trim((string) request()->query('search', ''));
-            $sort = request()->query('sort', 'newest');
-            $status = request()->query('status', 'all');
-
-            $filtered = $allLessons
-                ->when(
-                    $search !== '',
-                    fn($c) => $c->filter(
-                        fn($l) => \Illuminate\Support\Str::contains($l->title . ' ' . $l->topicName, $search, true),
-                    ),
-                )
-                ->when($status === 'completed', fn($c) => $c->filter($isDone))
-                ->when($status === 'incomplete', fn($c) => $c->reject($isDone));
-
-            $filtered = match ($sort) {
-                'oldest' => $filtered->sortBy('created_at'),
-                'a-z' => $filtered->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE),
-                'z-a' => $filtered->sortByDesc('title', SORT_NATURAL | SORT_FLAG_CASE),
-                default => $filtered->sortByDesc('created_at'),
-            };
-
-            $perPage = 20;
-            $totalLessons = $filtered->count();
-            $lastPage = max(1, (int) ceil($totalLessons / $perPage));
-            $currentPage = min($lastPage, max(1, (int) request()->query('page', 1)));
-            $paginatedLessons = $filtered->forPage($currentPage, $perPage);
-        @endphp
-
-        @if ($totalLessonsAll > 0)
-            <section class="progress-summary mb-4" aria-label="Your progress">
-                <div class="progress-summary-inner">
-                    <div class="progress-summary-text">
-                        <i class="fas fa-check-circle" aria-hidden="true"></i>
-                        <span><strong>{{ $completedCountAll }}</strong> of <strong>{{ $totalLessonsAll }}</strong> lessons
-                            completed</span>
-                    </div>
-                    <div class="progress-track" role="progressbar" aria-valuenow="{{ $progressPct }}" aria-valuemin="0"
-                        aria-valuemax="100" aria-label="{{ $progressPct }}% complete">
-                        <div class="progress-fill" style="width: {{ $progressPct }}%;"></div>
-                    </div>
-                    <span class="progress-pct">{{ $progressPct }}%</span>
-                </div>
-            </section>
-        @endif
-
-        <section class="lesson-filters mb-4" aria-label="Lesson filters">
-            <form method="GET" action="{{ url()->current() }}" role="search" aria-label="Filter and sort lessons">
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <div class="input-group">
-                            <input type="search" name="search" value="{{ $search }}" class="form-control"
-                                placeholder="Search lessons..." aria-label="Search lessons by title or topic">
-                            <button type="submit" class="btn btn-outline-primary" aria-label="Search">
-                                <i class="fas fa-search" aria-hidden="true"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <select name="sort" class="form-select" aria-label="Sort lessons" onchange="this.form.submit()">
-                            @foreach (['newest' => 'Newest First', 'oldest' => 'Oldest First', 'a-z' => 'A-Z', 'z-a' => 'Z-A'] as $value => $label)
-                                <option value="{{ $value }}" @selected($sort === $value)>{{ $label }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-4">
-                        <select name="status" class="form-select" aria-label="Filter by completion"
-                            onchange="this.form.submit()">
-                            @foreach (['all' => 'All Lessons', 'incomplete' => 'Incomplete Only', 'completed' => 'Completed Only'] as $value => $label)
-                                <option value="{{ $value }}" @selected($status === $value)>{{ $label }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
             </form>
-        </section>
 
-        <section id="lessonsContainer" aria-label="Lesson cards">
-            @if ($paginatedLessons->isNotEmpty())
-                <h2 class="visually-hidden">Available Lessons</h2>
-                <ul id="lessonList" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xxl-4 g-4 list-unstyled"
-                    aria-label="All Pepsol lessons">
-                    @foreach ($paginatedLessons as $lesson)
-                        @php
-                            $isCompleted = $isDone($lesson);
-                        @endphp
-                        <li class="col lesson-item" data-topic="{{ $lesson->topicName }}"
-                            data-level="{{ $lesson->level ?? 'beginner' }}" data-title="{{ $lesson->title }}"
-                            data-date="{{ $lesson->created_at ?? now() }}"
-                            data-completed="{{ $isCompleted ? 'true' : 'false' }}"
-                            aria-labelledby="lesson-title-{{ $lesson->id }}">
-                            <article class="h-100 lesson-card-wrapper">
+            <section id="lessonsContainer" aria-label="Lesson cards">
+                @if ($paginatedLessons->isNotEmpty())
+                    <h2 class="visually-hidden">Available Lessons</h2>
+                    <ul id="lessonList" class="pp-grid" aria-label="All Pepsol lessons">
+                        @foreach ($paginatedLessons as $lesson)
+                            @php
+                                $isCompleted = $isDone($lesson);
+                            @endphp
+                            <li class="lesson-item" data-topic="{{ $lesson->topicName }}"
+                                data-level="{{ $lesson->level ?? 'beginner' }}" data-title="{{ $lesson->title }}"
+                                data-date="{{ $lesson->created_at ?? now() }}"
+                                data-completed="{{ $isCompleted ? 'true' : 'false' }}">
                                 <a href="{{ route('pepsol.details', ['pepsolName' => $pepsolName, 'lesson' => $lesson]) }}"
-                                    class="text-decoration-none lesson-card-link d-block h-100 {{ $isCompleted ? 'completed-lesson-link' : '' }}"
-                                    aria-label="{{ $isCompleted ? 'Completed. Review lesson: ' : 'View lesson: ' }}{{ $lesson->title }}">
-                                    <x-white-card
-                                        class="h-100 lesson-card {{ $isCompleted ? 'completed-lesson-card' : '' }}">
-                                        <div class="lesson-card-inner d-flex flex-column h-100 position-relative">
-                                            <header class="lesson-card-header">
-                                                <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
-                                                    <span
-                                                        class="badge rounded-pill lesson-badge {{ $isCompleted ? 'completed-badge-topic' : '' }}">
-                                                        <i class="fas fa-graduation-cap me-1" aria-hidden="true"></i>
-                                                        {{ $lesson->topicName }}
-                                                    </span>
-
-                                                    @if ($isCompleted)
-                                                        <span class="completed-pill">
-                                                            <i class="fas fa-check" aria-hidden="true"></i>
-                                                            Completed
-                                                        </span>
-                                                    @endif
-                                                </div>
-
-                                                <figure class="lesson-image-wrap mb-3">
-                                                    @if ($lesson->image)
-                                                        <img src="{{ asset($lesson->image) }}" alt="{{ $lesson->title }}"
-                                                            class="lesson-image" loading="lazy" width="400"
-                                                            height="275">
-                                                    @else
-                                                        <div class="lesson-image-placeholder" role="img"
-                                                            aria-label="Lesson illustration placeholder">
-                                                            <i class="fas fa-book-open" aria-hidden="true"></i>
-                                                        </div>
-                                                    @endif
-
-                                                    @if ($isCompleted)
-                                                        <span class="completed-check-badge" aria-hidden="true">
-                                                            <i class="fas fa-check"></i>
-                                                        </span>
-                                                    @endif
-                                                </figure>
-                                            </header>
-
-                                            <div class="lesson-card-body flex-grow-1">
-                                                <dl class="lesson-meta d-flex gap-3 mb-2" aria-label="Lesson details">
-                                                    @if ($lesson->duration ?? false)
-                                                        <div class="d-flex align-items-center gap-1">
-                                                            <dt class="visually-hidden">Duration</dt>
-                                                            <dd class="mb-0 lesson-duration">
-                                                                <i class="far fa-clock" aria-hidden="true"></i>
-                                                                {{ $lesson->duration }}
-                                                            </dd>
-                                                        </div>
-                                                    @endif
-                                                    @if ($lesson->level ?? false)
-                                                        <div class="d-flex align-items-center gap-1">
-                                                            <dt class="visually-hidden">Level</dt>
-                                                            <dd class="mb-0 lesson-level">
-                                                                <i class="fas fa-signal" aria-hidden="true"></i>
-                                                                {{ ucfirst($lesson->level) }}
-                                                            </dd>
-                                                        </div>
-                                                    @endif
-                                                </dl>
-
-                                                <p class="lesson-topic-tag mb-1"
-                                                    aria-label="Topic: {{ $lesson->topicName }}">
-                                                    {{ $lesson->topicName }}
-                                                </p>
-
-                                                <h3 class="lesson-title mb-1" id="lesson-title-{{ $lesson->id }}">
-                                                    @if ($isCompleted)
-                                                        <i class="fas fa-check-circle completed-title-icon"
-                                                            aria-hidden="true"></i>
-                                                    @endif
-                                                    {{ $lesson->title }}
-                                                </h3>
-
-                                                @if ($lesson->subtitle)
-                                                    <p class="text-muted small mb-2 lesson-subtitle">
-                                                        {{ $lesson->subtitle }}
-                                                    </p>
-                                                @endif
+                                    class="pp-tile {{ $isCompleted ? 'is-done' : '' }}">
+                                    <div class="pp-tile__image">
+                                        @if ($lesson->image)
+                                            <img src="{{ asset($lesson->image) }}" alt="" loading="lazy" width="400"
+                                                height="250">
+                                        @else
+                                            <div class="pp-tile__placeholder" aria-hidden="true">
+                                                <i class="fas fa-book-open"></i>
                                             </div>
+                                        @endif
 
-                                            <footer class="d-flex gap-2 align-items-center mt-auto">
-                                                <span
-                                                    class="btn lesson-action-btn flex-grow-1 {{ $isCompleted ? 'completed-action-btn' : '' }}">
-                                                    @if ($isCompleted)
-                                                        Review Lesson
-                                                        <i class="fas fa-rotate-right ms-1" aria-hidden="true"></i>
-                                                    @else
-                                                        View Lesson
-                                                        <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
-                                                    @endif
-                                                </span>
-                                            </footer>
-                                        </div>
-                                    </x-white-card>
-                                </a>
-                            </article>
-                        </li>
-                    @endforeach
-                </ul>
+                                        @if ($isCompleted)
+                                            <span class="pp-tile__done">
+                                                <i class="fas fa-check" aria-hidden="true"></i><span>Completed</span>
+                                            </span>
+                                        @endif
+                                    </div>
 
-                @if ($totalLessons > $perPage)
-                    <nav class="d-flex justify-content-center mt-5" aria-label="Lesson pagination">
-                        <ul class="pagination">
-                            <li class="page-item {{ $currentPage <= 1 ? 'disabled' : '' }}">
-                                <a class="page-link"
-                                    href="{{ $currentPage > 1 ? request()->fullUrlWithQuery(['page' => $currentPage - 1]) : '#' }}"
-                                    tabindex="{{ $currentPage <= 1 ? '-1' : '0' }}"
-                                    aria-disabled="{{ $currentPage <= 1 ? 'true' : 'false' }}"
-                                    aria-label="Previous page">
-                                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                                    <div class="pp-tile__copy">
+                                        <span class="pp-tile__kicker">{{ $lesson->topicName }}</span>
+                                        <h3 class="pp-tile__title" id="lesson-title-{{ $lesson->id }}">
+                                            {{ $lesson->title }}</h3>
+
+                                        @if ($lesson->subtitle)
+                                            <p class="pp-tile__text">{{ $lesson->subtitle }}</p>
+                                        @endif
+
+                                        @if (($lesson->duration ?? false) || ($lesson->level ?? false))
+                                            <p class="pp-tile__meta">
+                                                @if ($lesson->duration ?? false)
+                                                    <span><span class="visually-hidden">Duration:</span>
+                                                        {{ $lesson->duration }}</span>
+                                                @endif
+                                                @if ($lesson->level ?? false)
+                                                    <span><span class="visually-hidden">Level:</span>
+                                                        {{ ucfirst($lesson->level) }}</span>
+                                                @endif
+                                            </p>
+                                        @endif
+
+                                        <span class="pp-tile__action">
+                                            {{ $isCompleted ? 'Review Lesson' : 'View Lesson' }}
+                                            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                        </span>
+                                    </div>
                                 </a>
                             </li>
+                        @endforeach
+                    </ul>
 
-                            @for ($i = 1; $i <= $lastPage; $i++)
-                                <li class="page-item {{ $i == $currentPage ? 'active' : '' }}"
-                                    @if ($i == $currentPage) aria-current="page" @endif>
-                                    <a class="page-link" href="{{ request()->fullUrlWithQuery(['page' => $i]) }}"
-                                        aria-label="Go to page {{ $i }}">
-                                        {{ $i }}
+                    @if ($totalLessons > $perPage)
+                        <nav aria-label="Lesson pagination">
+                            <ul class="pp-pages">
+                                <li class="{{ $currentPage <= 1 ? 'disabled' : '' }}">
+                                    <a href="{{ $currentPage > 1 ? request()->fullUrlWithQuery(['page' => $currentPage - 1]) : '#' }}"
+                                        tabindex="{{ $currentPage <= 1 ? '-1' : '0' }}"
+                                        aria-disabled="{{ $currentPage <= 1 ? 'true' : 'false' }}"
+                                        aria-label="Previous page">
+                                        <i class="fas fa-chevron-left" aria-hidden="true"></i>
                                     </a>
                                 </li>
-                            @endfor
 
-                            <li class="page-item {{ $currentPage >= $lastPage ? 'disabled' : '' }}">
-                                <a class="page-link"
-                                    href="{{ $currentPage < $lastPage ? request()->fullUrlWithQuery(['page' => $currentPage + 1]) : '#' }}"
-                                    tabindex="{{ $currentPage >= $lastPage ? '-1' : '0' }}"
-                                    aria-disabled="{{ $currentPage >= $lastPage ? 'true' : 'false' }}"
-                                    aria-label="Next page">
-                                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
-                                </a>
-                            </li>
-                        </ul>
-                    </nav>
-                @endif
-            @elseif ($totalLessonsAll > 0)
-                <div class="text-center py-5">
-                    <p class="text-muted mb-3">No lessons match your filters.</p>
-                    <a href="{{ url()->current() }}" class="btn btn-outline-primary rounded-pill px-4">Clear filters</a>
-                </div>
-            @else
-                <section class="empty-state text-center py-5" aria-label="No lessons available">
-                    <div class="empty-state-icon mb-4" aria-hidden="true">
-                        <i class="fas fa-book-open text-muted" style="font-size:4rem;opacity:.2;"></i>
+                                @for ($i = 1; $i <= $lastPage; $i++)
+                                    <li class="{{ $i == $currentPage ? 'active' : '' }}">
+                                        <a href="{{ request()->fullUrlWithQuery(['page' => $i]) }}"
+                                            @if ($i == $currentPage) aria-current="page" @endif
+                                            aria-label="Go to page {{ $i }}">{{ $i }}</a>
+                                    </li>
+                                @endfor
+
+                                <li class="{{ $currentPage >= $lastPage ? 'disabled' : '' }}">
+                                    <a href="{{ $currentPage < $lastPage ? request()->fullUrlWithQuery(['page' => $currentPage + 1]) : '#' }}"
+                                        tabindex="{{ $currentPage >= $lastPage ? '-1' : '0' }}"
+                                        aria-disabled="{{ $currentPage >= $lastPage ? 'true' : 'false' }}"
+                                        aria-label="Next page">
+                                        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    @endif
+                @elseif ($totalLessonsAll > 0)
+                    <div class="pp-empty">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                        <h2>No lessons match your filters.</h2>
+                        <p>Try a different search or show all lessons.</p>
+                        <a href="{{ url()->current() }}" class="pp-btn pp-btn--primary">Clear filters</a>
                     </div>
-                    <h2 class="mb-2">No Lessons Available</h2>
-                    <p class="text-muted mb-4">No lessons available yet for {{ $pepsolName->name ?? 'this Pepsol' }}.</p>
-                    <a href="{{ route('pepsol.index') }}" class="btn btn-primary rounded-pill px-5">
-                        <i class="fas fa-arrow-left me-2" aria-hidden="true"></i>Browse Other Pepsols
-                    </a>
-                </section>
-            @endif
-        </section>
-    </div>
+                @else
+                    <div class="pp-empty">
+                        <i class="fas fa-book-open" aria-hidden="true"></i>
+                        <h2>No Lessons Available</h2>
+                        <p>No lessons available yet for {{ $pepsolName->name ?? 'this Pepsol' }}.</p>
+                        <a href="{{ route('pepsol.index') }}" class="pp-btn pp-btn--primary">Browse Other Pepsols</a>
+                    </div>
+                @endif
+            </section>
+        </div>
 
-    <footer>
         <button id="scrollTopBtn" type="button" class="scroll-top-btn" aria-label="Scroll to top">
             <i class="fas fa-arrow-up" aria-hidden="true"></i>
         </button>
-    </footer>
+    </div>
 @endsection
-
-@push('styles')
-    <style>
-        :root {
-            --pepsol-primary: #6366f1;
-            --pepsol-primary-dark: #4f46e5;
-            --pepsol-primary-light: #eef0fe;
-            --pepsol-success: #10b981;
-            --pepsol-success-dark: #059669;
-            --pepsol-success-light: #ecfdf5;
-            --primary-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-            --card-shadow: 0 4px 20px rgba(99, 102, 241, 0.08);
-            --hover-shadow: 0 12px 40px rgba(99, 102, 241, 0.15);
-            --card-radius: 1.5rem;
-        }
-
-        @keyframes fadeInUp {
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes cardIn {
-            from {
-                opacity: 0;
-                transform: translateY(16px);
-            }
-        }
-
-        @keyframes popIn {
-            0% {
-                transform: scale(0);
-                opacity: 0;
-            }
-
-            70% {
-                transform: scale(1.15);
-            }
-
-            100% {
-                transform: scale(1);
-                opacity: 1;
-            }
-        }
-
-        .back-btn {
-            display: inline-flex;
-            align-items: center;
-            background: #fff;
-            color: var(--pepsol-primary-dark);
-            border: 1px solid #e5e7eb;
-            font-weight: 600;
-            font-size: .95rem;
-            border-radius: .75rem;
-            padding: .6rem 1.25rem;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, .05);
-            transition: background .2s ease, transform .15s ease, box-shadow .2s ease;
-        }
-
-        .back-btn:hover {
-            background: var(--pepsol-primary-light);
-            color: var(--pepsol-primary-dark);
-            transform: translateX(-2px);
-            box-shadow: 0 4px 12px rgba(99, 102, 241, .15);
-        }
-
-        .back-btn:active {
-            transform: translateX(-1px) scale(.98);
-        }
-
-        main {
-            width: 100%;
-            align-self: stretch;
-        }
-
-        .progress-summary-inner {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            background: #fff;
-            border: 1px solid rgba(0, 0, 0, .04);
-            border-radius: 1rem;
-            padding: 1rem 1.5rem;
-            box-shadow: var(--card-shadow);
-            flex-wrap: wrap;
-        }
-
-        .progress-summary-text {
-            display: flex;
-            align-items: center;
-            gap: .5rem;
-            font-size: .95rem;
-            color: #374151;
-            white-space: nowrap;
-        }
-
-        .progress-summary-text i {
-            color: var(--pepsol-success);
-            font-size: 1.1rem;
-        }
-
-        .progress-track {
-            flex: 1;
-            min-width: 140px;
-            height: 10px;
-            border-radius: 999px;
-            background: #eef0fe;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            border-radius: 999px;
-            background: linear-gradient(90deg, var(--pepsol-success), #34d399);
-            transition: width .5s ease;
-        }
-
-        .progress-pct {
-            font-weight: 700;
-            font-size: .9rem;
-            color: var(--pepsol-success-dark);
-            min-width: 3ch;
-            text-align: right;
-        }
-
-        .lesson-card-link {
-            display: block;
-            height: 100%;
-            position: relative;
-        }
-
-        .lesson-card {
-            border-radius: var(--card-radius) !important;
-            overflow: hidden;
-            border: 1px solid rgba(0, 0, 0, .04);
-            box-shadow: var(--card-shadow);
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            animation: cardIn .5s ease backwards;
-            padding: 2rem !important;
-            position: relative;
-        }
-
-        .lesson-card-inner {
-            display: flex;
-            flex-direction: column;
-            height: 100%;
-        }
-
-        .lesson-card-link:hover .lesson-card,
-        .lesson-card-link:focus-visible .lesson-card {
-            transform: translateY(-8px) scale(1.01);
-            box-shadow: var(--hover-shadow);
-        }
-
-        .lesson-card-link:active .lesson-card {
-            transform: translateY(-3px) scale(.99);
-        }
-
-        .lesson-badge {
-            background: var(--pepsol-primary);
-            color: #fff;
-            align-self: flex-start;
-            font-size: .9rem;
-            font-weight: 600;
-            padding: .55rem 1.1rem;
-        }
-
-        .lesson-topic-tag {
-            display: inline-block;
-            font-size: .85rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: .04em;
-            color: var(--pepsol-primary-dark);
-            margin-top: .5rem;
-        }
-
-        .lesson-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: #1f2937;
-            line-height: 1.4;
-            margin-top: 0.25rem;
-        }
-
-        .lesson-image-wrap {
-            width: 100%;
-            aspect-ratio: 16 / 11;
-            border-radius: 1.1rem;
-            overflow: hidden;
-            background: #f3f4f6;
-            margin-top: .5rem;
-            position: relative;
-        }
-
-        .lesson-image {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .lesson-card-link:hover .lesson-image {
-            transform: scale(1.06);
-        }
-
-        .lesson-image-placeholder {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, #eef0fe, #f7f8ff);
-            color: var(--pepsol-primary);
-        }
-
-        .lesson-image-placeholder i {
-            font-size: 3.25rem;
-            opacity: .5;
-        }
-
-        .lesson-meta {
-            font-size: 0.85rem;
-            color: #6b7280;
-        }
-
-        .lesson-meta i {
-            font-size: 0.75rem;
-            margin-right: 4px;
-        }
-
-        .lesson-subtitle {
-            font-size: clamp(0.9rem, 1.5vw, 1.05rem);
-            line-height: 1.5;
-            color: #6b7280;
-        }
-
-        .lesson-action-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: .5rem;
-            background: var(--primary-gradient);
-            color: #fff !important;
-            font-weight: 600;
-            font-size: 1rem;
-            border-radius: .9rem;
-            padding: .9rem 1.25rem;
-            min-height: 48px;
-            white-space: nowrap;
-            transition: all 0.25s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .lesson-action-btn::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-            transform: translateX(-100%);
-            transition: transform 0.6s;
-        }
-
-        .lesson-card-link:hover .lesson-action-btn::after {
-            transform: translateX(100%);
-        }
-
-        .lesson-card-link:hover .lesson-action-btn {
-            box-shadow: 0 10px 22px rgba(99, 102, 241, .35);
-            transform: translateY(-2px);
-        }
-
-        .lesson-action-btn:active {
-            transform: scale(.97);
-        }
-
-        .scroll-top-btn {
-            position: fixed;
-            bottom: 1.75rem;
-            right: 1.75rem;
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            border: none;
-            background: var(--primary-gradient);
-            color: #fff;
-            box-shadow: 0 8px 20px rgba(99, 102, 241, .35);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.1rem;
-            z-index: 1050;
-            transition: all .25s ease;
-        }
-
-        .scroll-top-btn:hover {
-            transform: translateY(-3px) scale(1.05);
-            box-shadow: 0 12px 28px rgba(99, 102, 241, .45);
-        }
-
-        .scroll-top-btn:active {
-            transform: scale(.95);
-        }
-
-        .scroll-top-btn.show {
-            display: flex;
-            animation: fadeInUp 0.3s ease;
-        }
-
-        .empty-state-icon {
-            animation: float 3s ease-in-out infinite;
-        }
-
-        @keyframes float {
-
-            0%,
-            100% {
-                transform: translateY(0);
-            }
-
-            50% {
-                transform: translateY(-10px);
-            }
-        }
-
-        .completed-lesson-card {
-            border: 2px solid var(--pepsol-success) !important;
-            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.12);
-        }
-
-        .completed-lesson-card::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: var(--card-radius);
-            background: linear-gradient(180deg, rgba(16, 185, 129, 0.05), transparent 40%);
-            pointer-events: none;
-        }
-
-        .completed-lesson-link:hover .completed-lesson-card,
-        .completed-lesson-link:focus-visible .completed-lesson-card {
-            box-shadow: 0 12px 32px rgba(16, 185, 129, 0.22);
-        }
-
-        .completed-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: .35rem;
-            background: var(--pepsol-success-light);
-            color: var(--pepsol-success-dark);
-            border: 1px solid rgba(16, 185, 129, .25);
-            font-size: .75rem;
-            font-weight: 700;
-            letter-spacing: .02em;
-            text-transform: uppercase;
-            padding: .4rem .75rem;
-            border-radius: 999px;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-
-        .completed-pill i {
-            font-size: .7rem;
-        }
-
-        .completed-check-badge {
-            position: absolute;
-            bottom: 10px;
-            right: 10px;
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            background: var(--pepsol-success);
-            color: #fff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: .9rem;
-            box-shadow: 0 4px 10px rgba(16, 185, 129, .4), 0 0 0 3px #fff;
-            animation: popIn .4s ease;
-        }
-
-        .completed-title-icon {
-            color: var(--pepsol-success);
-            font-size: .95em;
-            margin-right: .35rem;
-        }
-
-        .completed-badge-topic {
-            opacity: .85;
-        }
-
-        .completed-action-btn {
-            background: #fff !important;
-            color: var(--pepsol-success-dark) !important;
-            border: 1.5px solid var(--pepsol-success);
-            box-shadow: none;
-        }
-
-        .completed-action-btn::after {
-            display: none !important;
-        }
-
-        .completed-lesson-link:hover .completed-action-btn,
-        .completed-lesson-link:focus-visible .completed-action-btn {
-            background: var(--pepsol-success-light) !important;
-            box-shadow: none !important;
-            transform: none !important;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            * {
-                animation: none !important;
-                transition: none !important;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .lesson-card {
-                padding: 1.5rem !important;
-            }
-
-            .lesson-meta {
-                font-size: 0.75rem;
-            }
-
-            .lesson-action-btn {
-                font-size: 0.9rem;
-                padding: 0.7rem 1rem;
-                min-height: 44px;
-            }
-
-            .back-btn {
-                font-size: 0.85rem;
-                padding: 0.5rem 1rem;
-                min-height: 44px;
-            }
-
-            .lesson-filters .row>div {
-                margin-bottom: 10px;
-            }
-
-            .lesson-title {
-                font-size: 1rem;
-            }
-
-            .progress-summary-inner {
-                padding: .85rem 1.1rem;
-            }
-
-            .progress-summary-text {
-                font-size: .85rem;
-            }
-        }
-
-        @media (max-width: 576px) {
-            .lesson-filters .row>div {
-                flex: 0 0 100%;
-                max-width: 100%;
-            }
-        }
-    </style>
-@endpush
-
 
 @push('scripts')
     <script>
@@ -766,12 +227,9 @@
             const scrollTopBtn = document.getElementById('scrollTopBtn');
             const viewToggle = document.getElementById('viewToggle');
             const lessonList = document.getElementById('lessonList');
-            const gridClasses = ['row-cols-md-2', 'row-cols-lg-3', 'row-cols-xxl-4'];
 
             function setView(isList) {
-                gridClasses.forEach(function(name) {
-                    lessonList.classList.toggle(name, !isList);
-                });
+                lessonList.classList.toggle('is-list', isList);
                 viewToggle.setAttribute('aria-pressed', String(isList));
                 viewToggle.querySelector('i').className = isList ? 'fas fa-th' : 'fas fa-th-large';
             }

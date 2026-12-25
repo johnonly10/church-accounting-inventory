@@ -1,0 +1,214 @@
+/* ==========================================================
+   PAGE HERO: <x-hero-section>
+   The single page header for guest and member pages.
+   The gable shape and colors come from the homepage hero.
+   ========================================================== */
+
+.page-hero {
+    width: 100%;
+    overflow: hidden;
+    background: radial-gradient(700px 420px at 92% 0%, rgba(139, 92, 246, .2), rgba(139, 92, 246, 0) 70%), linear-gradient(180deg, #fff 0%, #eef2ff 100%);
+    color: #111827;
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+.page-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    align-items: end;
+    gap: 56px;
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 32px;
+}
+
+.page-hero__copy {
+    align-self: center;
+    min-width: 0;
+    padding: 44px 0 48px;
+}
+
+.page-hero__crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 0 20px;
+    padding: 0;
+    color: #4b5563;
+    font-size: 15px;
+    list-style: none;
+}
+
+.page-hero__crumbs li {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.page-hero__crumbs li:not(:last-child)::after {
+    content: '/';
+    margin: 0 10px;
+    color: #9ca3af;
+}
+
+.page-hero__crumbs a {
+    color: #4338ca;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.page-hero__crumbs a:focus-visible {
+    outline: 3px solid #6366f1;
+    outline-offset: 2px;
+}
+
+.page-hero__badge {
+    display: inline-block;
+    margin-bottom: 14px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: #e0e7ff;
+    color: #4338ca;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.page-hero__title {
+    margin: 0;
+    color: #111827;
+    font-family: inherit;
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -.035em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+.page-hero__subtitle {
+    max-width: 60ch;
+    margin: 14px 0 0;
+    color: #4b5563;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.6;
+}
+
+.page-hero__gable {
+    position: relative;
+    height: 224px;
+    margin: 36px 16px 0 0;
+}
+
+.page-hero__roof,
+.page-hero__photo {
+    clip-path: polygon(0 24%, 49% 0, 100% 24%, 100% 100%, 0 100%);
+}
+
+.page-hero__roof {
+    position: absolute;
+    inset: -16px -16px 0 16px;
+    background: linear-gradient(150deg, #818cf8, #6366f1 45%, #4338ca);
+}
+
+.page-hero__photo {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+}
+
+@media (hover: hover) {
+    .page-hero__crumbs a:hover {
+        text-decoration: underline;
+    }
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+    .page-hero__grid {
+        grid-template-columns: minmax(0, 1fr) 250px;
+        gap: 36px;
+    }
+
+    .page-hero__gable {
+        height: 184px;
+    }
+}
+
+/* Mobile: the gable becomes a small companion beside the title */
+@media (max-width: 767px) {
+    .page-hero__grid {
+        grid-template-columns: minmax(0, 1fr) 112px;
+        gap: 18px;
+        max-width: 600px;
+        padding: 0 20px;
+    }
+
+    .page-hero__copy {
+        padding: 22px 0 26px;
+    }
+
+    .page-hero__crumbs {
+        margin-bottom: 14px;
+        font-size: 14px;
+    }
+
+    .page-hero__badge {
+        margin-bottom: 10px;
+        font-size: 13px;
+    }
+
+    .page-hero__title {
+        font-size: clamp(26px, 7.6vw, 36px);
+    }
+
+    .page-hero__subtitle {
+        margin-top: 10px;
+        font-size: 15px;
+    }
+
+    .page-hero__gable {
+        height: 108px;
+        margin: 24px 8px 0 0;
+    }
+
+    .page-hero__roof {
+        inset: -8px -8px 0 8px;
+    }
+}
+
+@media (max-width: 359px) {
+    .page-hero__grid {
+        grid-template-columns: minmax(0, 1fr) 84px;
+        gap: 14px;
+        padding: 0 16px;
+    }
+
+    .page-hero__gable {
+        height: 84px;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .page-hero__copy {
+        animation: pageHeroRise .6s cubic-bezier(.2, .7, .2, 1) both;
+    }
+
+    .page-hero__gable {
+        animation: pageHeroRise .7s .12s cubic-bezier(.2, .7, .2, 1) both;
+    }
+}
+
+@keyframes pageHeroRise {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+}
