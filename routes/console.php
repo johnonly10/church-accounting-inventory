@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Services\Shared\Ministry\WeeklyEventService;
 use App\Models\User;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -22,3 +23,8 @@ Artisan::command('user:role {email} {role}', function (string $email, string $ro
     $user->update(['roletype' => $role]);
     $this->info("{$user->name} is now " . User::getRoleOptions()[$role] . '.');
 })->purpose('Change the role of a user, for example to make the first pastor');
+
+// Also happens when a page of a ministry is opened, see the MakeWeeklyEvents middleware.
+Artisan::command('ministry:weekly-events', function (WeeklyEventService $weeklyEvents) {
+    $this->info($weeklyEvents->create() . ' made.');
+})->purpose('Make the Sunday services and Saturday events of the coming weeks')->daily();

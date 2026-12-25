@@ -22,7 +22,7 @@
 
         <div class="profile_info_iner">
             <div class="profile_info_details">
-                @if (in_array($user->roletype, ['STAFF', 'LEADER', 'PASTOR'], true))
+                @if (in_array($user->roletype, \App\Models\User::OFFICE_ROLES, true))
                     <a href="{{ route('profile.index') }}"><i class="fas fa-user"></i> My Profile</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf

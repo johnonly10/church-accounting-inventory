@@ -1,4 +1,4 @@
-{{-- The back office shell. Do not extend it from a page: use layouts.staff, layouts.leader or layouts.pastor. --}}
+{{-- The back office shell. Do not extend it from a page: use layouts.staff, layouts.leader, layouts.pastor or layouts.ushering. --}}
 @extends('layouts.app')
 
 @section('head')

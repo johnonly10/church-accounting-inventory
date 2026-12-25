@@ -15,11 +15,15 @@ use Illuminate\Support\Str;
 
 class ProfileService
 {
-    private const TABS = ['overview', 'lessons', 'quizzes', 'certificates', 'events', 'password'];
+    private const TABS = ['overview', 'lessons', 'quizzes', 'certificates', 'events', 'ministry', 'password'];
 
     private const PHOTOS = 'Member/Profile';
 
-    public function __construct(private CertificateService $certificates) {}
+    public function __construct(
+        private CertificateService $certificates,
+        private MinistryApplicationService $applications,
+        private MinistryScheduleService $schedule,
+    ) {}
 
     /**
      * Everything on the profile page: the member's details, lessons, quizzes and events.
@@ -43,7 +47,8 @@ class ProfileService
 
         $quizzes = $this->quizzes($user);
 
-        return $this->certificates->overview($user) + $this->events($user, $year) + [
+        return $this->certificates->overview($user) + $this->events($user, $year) 
+            + $this->applications->overview($user) + $this->schedule->overview($user) + [
             'user' => $user,
             'tab' => in_array($tab, self::TABS, true) ? $tab : 'overview',
             'completedLessons' => $completedLessons,
@@ -61,10 +66,15 @@ class ProfileService
      */
     public function choices(User $user): array
     {
+        $ministries = $this->options(Ministry::class, $user->ministry_id);
+
+        // Members join these ministries with an application. Their own ministry stays in the list.
+        $ministries->forget(Ministry::withApplications()->pluck('id')->diff([$user->ministry_id])->all());
+
         return [
             'department_id' => ['Department', $this->options(Department::class, $user->department_id)],
             'leader_id' => ['Leader', $this->options(Leader::class, $user->leader_id)],
-            'ministry_id' => ['Ministry', $this->options(Ministry::class, $user->ministry_id)],
+            'ministry_id' => ['Ministry', $ministries],
             'pepsol_type_id' => ['PEPSOL type', $this->options(PepsolType::class, $user->pepsol_type_id)],
         ];
     }

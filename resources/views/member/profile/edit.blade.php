@@ -86,6 +86,9 @@
                                     @error($field)
                                         <p class="mp-error">{{ $message }}</p>
                                     @enderror
+                                    @if ($field === 'ministry_id')
+                                        <p class="mp-hint">Some ministries are joined with an application. <a href="{{ route('member.profiles.index', ['tab' => 'ministry']) }}">See the ministries</a>.</p>
+                                    @endif
                                 </div>
                             @endforeach
                         </div>

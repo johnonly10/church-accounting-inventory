@@ -14,13 +14,13 @@ class MinistrySeeder extends Seeder
     public function run(): void
     {
         $ministries = [
-            ['name' => 'Music Ministry'],
-            ['name' => 'Dance Ministry'],
-            ['name' => 'Posterity Ministry'],
-            ['name' => 'Media Ministry'],
+            ['name' => 'Music Ministry', 'roletype' => 'MUSIC'],
+            ['name' => 'Dance Ministry', 'roletype' => 'DANCE'],
+            ['name' => 'Posterity Ministry', 'roletype' => 'POSTERITY'],
+            ['name' => 'Media Ministry', 'roletype' => 'MEDIA'],
             ['name' => 'Finance Ministry'],
-            ['name' => 'Maintenance Ministry'],
-            ['name' => 'Ushering Ministry'],
+            ['name' => 'Maintenance Ministry', 'roletype' => 'MAINTENANCE'],
+            ['name' => 'Ushering Ministry', 'roletype' => 'USHERING'],
         ];
 
 
