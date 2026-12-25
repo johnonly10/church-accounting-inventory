@@ -2,6 +2,7 @@
 
 /public/image
 /public/storage
+/public/hot
 
 /node_modules
 .env

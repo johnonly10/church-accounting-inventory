@@ -37,8 +37,7 @@
             background-color: var(--ink);
             color: var(--white-90);
             min-height: 100vh;
-            min-width: 1200px;
-            overflow-x: auto;
+            overflow-x: hidden;
         }
 
         .lp-bg {
@@ -152,7 +151,8 @@
         }
 
         .lp-card {
-            width: 600px;
+            width: 100%;
+            max-width: 600px;
             background: var(--card-bg);
             border: 1px solid var(--card-border);
             border-radius: var(--radius-lg);
@@ -466,7 +466,8 @@
         }
 
         .lp-verse-banner {
-            width: 680px;
+            width: 100%;
+            max-width: 680px;
             border-radius: var(--radius-md);
             overflow: hidden;
             position: relative;
@@ -513,6 +514,58 @@
             letter-spacing: 2px;
             text-transform: uppercase;
             color: var(--white-60);
+        }
+
+        @media (max-width: 640px) {
+            #lp-page {
+                min-height: calc(100vh - 60px);
+                min-height: calc(100svh - 60px);
+                padding: 24px 16px;
+            }
+
+            .lp-card {
+                padding: 32px 20px;
+                border-radius: 20px;
+            }
+
+            .lp-card-title {
+                font-size: 28px;
+            }
+
+            .lp-card-sub {
+                margin-bottom: 24px;
+            }
+
+            .lp-btn-google {
+                min-height: 52px;
+                padding: 14px 16px;
+            }
+
+            .lp-divider {
+                margin: 20px 0;
+            }
+
+            .lp-field {
+                margin-bottom: 20px;
+            }
+
+            .lp-forgot-row {
+                margin-bottom: 16px;
+            }
+
+            .lp-forgot-link {
+                padding: 10px 0;
+            }
+        }
+
+        @media (max-width: 360px) {
+            #lp-page {
+                padding: 16px 12px;
+            }
+
+            .lp-card {
+                padding: 24px 16px;
+            }
         }
     </style>
 @endpush
