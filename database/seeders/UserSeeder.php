@@ -13,7 +13,7 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        $deptLeaders = Department::where('name', 'leaders')->first();
+        $deptLeaders = Department::where('name', 'Leader')->first();
         $deptYouth   = Department::where('name', 'youth')->first();
 
         $leaderJoshua  = Leader::where('name', 'Joshua Addangna')->first();
@@ -44,6 +44,19 @@ class UserSeeder extends Seeder
                 'department_id' => $deptYouth?->id,
                 'leader_id' => $leaderJhaezel?->id,
                 'ministry_id' => $media?->id,
+                'email_verified_at' => now(),
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'leader@example.com'],
+            [
+                'name' => 'Leader User',
+                'password' => Hash::make('password'),
+                'roletype' => 'LEADER',
+                'department_id' => $deptLeaders?->id,
+                'leader_id' => $leaderJoshua?->id,
+                'ministry_id' => $music?->id,
                 'email_verified_at' => now(),
             ]
         );
