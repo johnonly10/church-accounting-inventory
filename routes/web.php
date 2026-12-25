@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Agent\DiscoveryController;
+use App\Http\Controllers\Agent\McpController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\GoogleLoginController;
 use App\Http\Controllers\Auth\LoginController;
@@ -47,6 +49,7 @@ use App\Http\Controllers\RevenueReportController;
 use App\Http\Controllers\RevenueTypeController;
 use App\Http\Controllers\SignatureController;
 use App\Http\Controllers\UserController;
+use App\Http\Middleware\AgentFriendly;
 use App\Livewire\Auth\ForgotPassword;
 use App\Models\ExpenseCategory;
 use App\Models\Signature;
@@ -56,13 +59,26 @@ use Illuminate\Support\Facades\Route;
 
 
 // Route::get('/', fn() => redirect()->route('login'));
-Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/about', [AboutController::class, 'index'])->name('about');
-Route::resource('/contact', ContactController::class)->names('contact');
-Route::get('/pepsol', [PepsolController::class, 'index'])->name('pepsol.index');
-Route::get('/pepsol/{pepsolName}/lessons', [PepsolController::class, 'lesson'])->name('pepsol.lessons');
-Route::get('/pepsol/{pepsolName}/lessons/{lesson}', [PepsolController::class, 'details'])
-    ->name('pepsol.details');
+// Public pages: also available as Markdown, see the middleware
+Route::middleware(AgentFriendly::class)->group(function () {
+    Route::get('/', [HomeController::class, 'index'])->name('home');
+    Route::get('/about', [AboutController::class, 'index'])->name('about');
+    Route::resource('/contact', ContactController::class)->names('contact');
+    Route::get('/pepsol', [PepsolController::class, 'index'])->name('pepsol.index');
+    Route::get('/pepsol/{pepsolName}/lessons', [PepsolController::class, 'lesson'])->name('pepsol.lessons');
+    Route::get('/pepsol/{pepsolName}/lessons/{lesson}', [PepsolController::class, 'details'])
+        ->name('pepsol.details');
+    Route::view('/terms', 'guest.terms')->name('terms');
+    Route::view('/privacy', 'guest.privacy')->name('privacy');
+});
+
+// Machine-readable resources: no session or cookies needed
+Route::withoutMiddleware('web')->group(function () {
+    Route::get('/sitemap.xml', [DiscoveryController::class, 'sitemap'])->name('sitemap');
+    Route::get('/llms.txt', [DiscoveryController::class, 'llms'])->name('llms');
+    Route::get('/.well-known/mcp/server-card.json', [DiscoveryController::class, 'card'])->name('mcp.card');
+    Route::post('/mcp', McpController::class)->middleware('throttle:60,1')->name('mcp');
+});
 
 
 Route::get('/{pepsolName}/lesson/{lesson}/quiz/{quiz}', [PepsolQuizController::class, 'showQuiz'])->name('pepsol.quiz.show');

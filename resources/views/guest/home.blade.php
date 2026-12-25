@@ -1579,7 +1579,24 @@
             $pepsolNames->contains(function ($p) {
                 return $p->lessons_count > 0;
             });
+
+        $homeFaqSchema = [
+            '@' . 'context' => 'https://schema.org',
+            '@type' => 'FAQPage',
+            'mainEntity' => array_map(
+                fn($faq) => [
+                    '@type' => 'Question',
+                    'name' => $faq['question'],
+                    'acceptedAnswer' => ['@type' => 'Answer', 'text' => $faq['answer']],
+                ],
+                $homeFaqs,
+            ),
+        ];
     @endphp
+
+    @push('styles')
+        <script type="application/ld+json">{!! App\Support\SiteSeo::encode($homeFaqSchema) !!}</script>
+    @endpush
 
     <div class="ewmc-home" id="ewmcHome">
 

@@ -3,6 +3,9 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # The MCP server card is a Laravel route.
+    RewriteRule ^(\.well-known/mcp/.*)$ public/$1 [L]
+
     # Keep ACME validation files available at the document root.
     RewriteRule ^\.well-known(?:/|$) - [L]
 
