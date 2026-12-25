@@ -3,35 +3,26 @@
 namespace App\Http\Controllers\Guest;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\User\StoreContactRequest;
-use App\Models\Contact;
-use Illuminate\Support\Facades\Auth;
+use App\Http\Requests\Guest\Contact\StoreContactRequest;
+use App\Http\Services\Guest\ContactService;
+use Illuminate\Http\Request;
 
 class ContactController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function __construct(private ContactService $contactService) {}
+
+    public function index(Request $request)
     {
-        $user = Auth::user();
+        $user = $request->user();
+
         return view('guest.contact', compact('user'));
     }
 
-    /**
-     * Save a message for the leaders. The name and email are always those of the signed-in person.
-     */
     public function store(StoreContactRequest $request)
     {
-        if (!Contact::ready()) {
+        if (!$this->contactService->send($request->user(), $request->validated('message'))) {
             return back()->withInput()->with('error', 'Messages cannot be sent right now. Please try again later.');
         }
-
-        Contact::create([
-            'name' => $request->user()->name,
-            'email' => $request->user()->email,
-            'message' => $request->validated('message'),
-        ]);
 
         return redirect()->route('contact.index')->with('success', 'Message Successfully Sent');
     }

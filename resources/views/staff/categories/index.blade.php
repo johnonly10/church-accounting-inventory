@@ -9,7 +9,7 @@
             'filter1Label' => 'Type',
             'filter1Name' => 'type',
             'filter1Value' => request('type'),
-            'filter1Options' => \App\Models\Category::getTypeOptions(),
+            'filter1Options' => \App\Models\Staff\Category::getTypeOptions(),
         ]">
             <div id="ajax-results-container">
                 <table class="table">

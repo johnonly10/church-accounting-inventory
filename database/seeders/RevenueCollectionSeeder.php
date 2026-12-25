@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\RevenueCollection;
+use App\Models\Staff\RevenueCollection;
 use Illuminate\Database\Seeder;
 use Carbon\Carbon;
 

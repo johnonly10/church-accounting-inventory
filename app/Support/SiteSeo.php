@@ -2,8 +2,8 @@
 
 namespace App\Support;
 
-use App\Models\PepsolLesson;
-use App\Models\PepsolName;
+use App\Models\Leader\PepsolLesson;
+use App\Models\Leader\PepsolName;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 

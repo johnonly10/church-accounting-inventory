@@ -3,7 +3,15 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
-use App\Models\PepsolCategory;
+use App\Models\Leader\Contact;
+use App\Models\Leader\ContactReply;
+use App\Models\Staff\Department;
+use App\Models\Staff\Leader;
+use App\Models\Staff\Ministry;
+use App\Models\Leader\PepsolLesson;
+use App\Models\Leader\PepsolType;
+use App\Models\Staff\Position;
+use App\Models\Leader\PepsolCategory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;

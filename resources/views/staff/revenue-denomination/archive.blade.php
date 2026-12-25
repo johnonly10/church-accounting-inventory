@@ -34,7 +34,7 @@
                                 <td>{{ $count->date?->format('M j, Y') }}</td>
                                 <td>{{ $count->revenueType?->name ?? 'Not set' }}</td>
                                 <td>
-                                    @foreach (\App\Models\RevenueCashCount::DENOMINATIONS as $field => $denomination)
+                                    @foreach (\App\Models\Staff\RevenueCashCount::DENOMINATIONS as $field => $denomination)
                                         @if ($count->$field)
                                             <span class="staff-tag">{{ $denomination['label'] }} × {{ $count->$field }}</span>
                                         @endif

@@ -10,7 +10,7 @@
     $seoModules = $pepsolNames ?? (Route::is('pepsol.index') ? $names ?? [] : []);
     $seoTools = [
         'endpoint' => route('mcp', absolute: false),
-        'tools' => App\Http\Controllers\Agent\McpController::tools(),
+        'tools' => App\Http\Services\Agent\McpService::tools(),
     ];
 @endphp
 <title>{{ $seoPage['title'] }}</title>

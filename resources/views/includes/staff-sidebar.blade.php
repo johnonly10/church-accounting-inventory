@@ -1,5 +1,5 @@
 @php
-    $logo = \App\Models\Image::query()->where('type', 'logo')->where('is_active', true)->first();
+    $logo = \App\Models\Leader\Image::query()->where('type', 'logo')->where('is_active', true)->first();
     $logoPath = $logo?->path;
     $user = auth()->user();
 @endphp

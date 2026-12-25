@@ -9,7 +9,7 @@
             <x-staff.field name="name" label="Name" required />
             <x-staff.field name="description" label="Description" placeholder="Optional" />
             <x-staff.field name="amount" label="Amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" required />
-            <x-staff.field name="paid" label="Paid by" :options="\App\Models\Expense::getPaidOptions()" placeholder="Select how it was paid" required />
+            <x-staff.field name="paid" label="Paid by" :options="\App\Models\Staff\Expense::getPaidOptions()" placeholder="Select how it was paid" required />
         </x-staff.form-page>
 
         <x-sweet-alert entity="Expense" />
