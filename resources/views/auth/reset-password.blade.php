@@ -29,8 +29,7 @@
             background-color: var(--ink);
             color: var(--white-90);
             min-height: 100vh;
-            min-width: 1200px;
-            overflow-x: auto;
+            overflow-x: hidden;
         }
 
         .lp-bg {
@@ -84,7 +83,8 @@
         }
 
         .lp-card {
-            width: 600px;
+            width: 100%;
+            max-width: 600px;
             background: var(--card-bg);
             border: 1px solid var(--card-border);
             border-radius: var(--radius-lg);
@@ -345,6 +345,50 @@
 
         .lp-alert li {
             margin: 6px 0;
+        }
+
+        @media (max-width: 640px) {
+            #lp-page {
+                min-height: calc(100vh - 60px);
+                min-height: calc(100svh - 60px);
+                padding: 24px 16px;
+            }
+
+            .lp-card {
+                padding: 32px 20px;
+                border-radius: 20px;
+            }
+
+            .lp-card-title {
+                font-size: 28px;
+            }
+
+            .lp-card-sub {
+                margin-bottom: 24px;
+            }
+
+            .lp-field {
+                margin-bottom: 20px;
+            }
+
+            .lp-footer-row {
+                flex-wrap: wrap;
+                gap: 0 8px;
+            }
+
+            .lp-link {
+                padding: 10px 2px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            #lp-page {
+                padding: 16px 12px;
+            }
+
+            .lp-card {
+                padding: 24px 16px;
+            }
         }
     </style>
 @endpush
