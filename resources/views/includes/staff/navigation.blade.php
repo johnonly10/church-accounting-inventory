@@ -18,12 +18,9 @@
     ['Finance Report', 'staff.finance-reports'],
 ]" />
 
-<x-navigation.sidebar-group title="People" icon="fas fa-users" :links="[
-    ['Users', 'staff.users'],
-    ['Leaders', 'staff.leaders'],
-    ['Departments', 'staff.departments'],
-    ['Ministries', 'staff.ministries'],
-    ['Positions', 'staff.positions'],
+<x-navigation.sidebar-group title="Events" icon="fas fa-calendar" :links="[
+    ['Events', 'staff.events'],
+    ['Event Details', 'staff.event-details'],
 ]" />
 
 <x-navigation.sidebar-item title="Signatures" icon="fas fa-signature" :route="route('staff.signatures.index')"

@@ -2,6 +2,7 @@
 
 namespace App\Http\Services\Agent;
 
+use App\Models\Leader\Event;
 use App\Models\Leader\PepsolName;
 use App\Support\SiteSeo;
 
@@ -11,8 +12,12 @@ class DiscoveryService
     public function sitemap(): string
     {
         $urls = [];
-        foreach (['home', 'about', 'contact.index', 'pepsol.index', 'terms', 'privacy'] as $name) {
+        foreach (['home', 'about', 'contact.index', 'pepsol.index', 'events.index', 'terms', 'privacy'] as $name) {
             $urls[] = ['loc' => route($name)];
+        }
+
+        foreach (Event::orderBy('id')->get() as $event) {
+            $urls[] = ['loc' => route('events.show', $event->slug), 'lastmod' => $event->updated_at?->toAtomString()];
         }
 
         foreach ($this->modules() as $module) {
@@ -67,6 +72,7 @@ class DiscoveryService
             '- [About](' . route('about') . '): Story, mission, vision, values, beliefs and leaders',
             '- [Contact](' . route('contact.index') . '): How to reach the church',
             '- [Pepsol modules](' . route('pepsol.index') . '): All discipleship modules',
+            '- [Events](' . route('events.index') . '): Upcoming and past events',
         );
 
         foreach ($this->modules() as $module) {

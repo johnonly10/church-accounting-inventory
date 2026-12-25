@@ -22,7 +22,7 @@ class GoogleLoginController extends Controller
             $user = $this->accountService->findOrCreateFromGoogle(Socialite::driver('google')->user());
             Auth::login($user, true);
 
-            return redirect()->route('home');
+            return redirect()->intended(route('home'));
         } catch (\Exception $e) {
             return redirect()->route('login')->withErrors([
                 'google' => 'Unable to login with Google. Please try again.',

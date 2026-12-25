@@ -15,16 +15,16 @@ use Illuminate\Support\Str;
 
 class ProfileService
 {
-    private const TABS = ['overview', 'lessons', 'quizzes', 'certificates', 'password'];
+    private const TABS = ['overview', 'lessons', 'quizzes', 'certificates', 'events', 'password'];
 
     private const PHOTOS = 'Member/Profile';
 
     public function __construct(private CertificateService $certificates) {}
 
     /**
-     * Everything on the profile page: the member's details, lessons and quizzes.
+     * Everything on the profile page: the member's details, lessons, quizzes and events.
      */
-    public function overview(User $user, ?string $tab): array
+    public function overview(User $user, ?string $tab, int $year = 0): array
     {
         $user->load(['department', 'leader', 'ministry', 'pepsolType']);
 
@@ -43,7 +43,7 @@ class ProfileService
 
         $quizzes = $this->quizzes($user);
 
-        return $this->certificates->overview($user) + [
+        return $this->certificates->overview($user) + $this->events($user, $year) + [
             'user' => $user,
             'tab' => in_array($tab, self::TABS, true) ? $tab : 'overview',
             'completedLessons' => $completedLessons,
@@ -86,6 +86,23 @@ class ProfileService
         $user->update($data);
 
         $this->deletePhoto($oldPhoto);
+    }
+
+    /**
+     * The events the member joined, the latest first. The year is the year the event takes place;
+     * a year without events shows all of them.
+     */
+    private function events(User $user, int $year): array
+    {
+        $events = $user->joinedEvents()->orderByDesc('start_at')->get();
+        $years = $events->countBy(fn($event) => $event->start_at->year);
+        $year = $years->has($year) ? $year : null;
+
+        return [
+            'joinedEvents' => $year ? $events->filter(fn($event) => $event->start_at->year === $year) : $events,
+            'eventYears' => $years,
+            'eventYear' => $year,
+        ];
     }
 
     /**

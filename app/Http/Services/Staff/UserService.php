@@ -31,7 +31,7 @@ class UserService
     }
 
     /**
-     * The lists on the create and edit forms.
+     * The lists on the edit form.
      */
     public function formOptions(): array
     {
@@ -43,14 +43,6 @@ class UserService
         ];
     }
 
-    /**
-     * Accounts added by staff are always staff accounts.
-     */
-    public function create(array $data): User
-    {
-        return User::create($data + ['roletype' => 'STAFF']);
-    }
-
     public function update(User $user, array $data): void
     {
         $this->ensureEditable($user);
@@ -59,10 +51,10 @@ class UserService
     }
 
     /**
-     * Staff can assign everyone else, but a pastor's account is not theirs to change.
+     * Leaders can assign everyone else, but a pastor's account is not theirs to change.
      */
     public function ensureEditable(User $user): void
     {
-        abort_if($user->roletype === 'PASTOR', 403, 'Staff cannot edit a pastor account.');
+        abort_if($user->roletype === 'PASTOR', 403, 'Leaders cannot edit a pastor account.');
     }
 }

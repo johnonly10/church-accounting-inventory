@@ -16,7 +16,7 @@
     "src": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-v4compatibility.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-CVCJ08BH.css",
+    "file": "assets/app-1DjQZqfS.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -52,7 +52,7 @@
     ]
   },
   "resources/css/layouts/guest.css": {
-    "file": "assets/guest-C0pIHhBu.css",
+    "file": "assets/guest-CPF2Kp4_.css",
     "src": "resources/css/layouts/guest.css",
     "isEntry": true,
     "name": "guest",
@@ -123,8 +123,17 @@
       "contact.css"
     ]
   },
+  "resources/css/pages/event.css": {
+    "file": "assets/event-DzxEwPcD.css",
+    "src": "resources/css/pages/event.css",
+    "isEntry": true,
+    "name": "event",
+    "names": [
+      "event.css"
+    ]
+  },
   "resources/css/pages/home.css": {
-    "file": "assets/home-y3Al7ZrP.css",
+    "file": "assets/home-i0639dnO.css",
     "src": "resources/css/pages/home.css",
     "isEntry": true,
     "name": "home",
@@ -169,7 +178,7 @@
     ]
   },
   "resources/css/pages/member-profile.css": {
-    "file": "assets/member-profile-BL3bPK3C.css",
+    "file": "assets/member-profile-CzYWXQ5h.css",
     "src": "resources/css/pages/member-profile.css",
     "isEntry": true,
     "name": "member-profile",
@@ -285,7 +294,7 @@
     "isEntry": true
   },
   "resources/js/pages/home.js": {
-    "file": "assets/home-BIplCMHn.js",
+    "file": "assets/home-Bq6qTvxz.js",
     "name": "home",
     "src": "resources/js/pages/home.js",
     "isEntry": true

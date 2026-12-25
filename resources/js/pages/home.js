@@ -82,17 +82,14 @@
     }
 
     function showDetails(card) {
-        const slug = card.dataset.slug;
-
         mainImg.classList.remove('is-broken');
         mainImg.src = card.dataset.image;
         mainImg.alt = card.dataset.title || 'Featured event';
         locationText.textContent = card.dataset.location || '';
         title.textContent = card.dataset.title || '';
         desc.textContent = card.dataset.desc || '';
-        exploreBtn.hidden = !slug;
         exploreBtn.setAttribute('aria-label', 'Explore ' + (card.dataset.title || 'event'));
-        if (slug) exploreBtn.setAttribute('href', slug);
+        exploreBtn.setAttribute('href', card.dataset.url);
 
         mainImg.classList.remove('loading');
         body.classList.remove('is-swapping');

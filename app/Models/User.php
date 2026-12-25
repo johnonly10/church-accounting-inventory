@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Models\Leader\Contact;
 use App\Models\Leader\ContactReply;
+use App\Models\Leader\Event;
 use App\Models\Staff\Department;
 use App\Models\Staff\Leader;
 use App\Models\Staff\Ministry;
@@ -167,6 +168,14 @@ class User extends Authenticatable
             ->where('pepsol_lesson_id', $lessonId)
             ->wherePivot('completed', true)
             ->exists();
+    }
+
+    /**
+     * Archived events stay in the member's history.
+     */
+    public function joinedEvents()
+    {
+        return $this->belongsToMany(Event::class, 'event_registrations')->withTrashed()->withTimestamps();
     }
 
     public function contactReplies()

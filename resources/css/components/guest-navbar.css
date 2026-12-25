@@ -615,6 +615,16 @@ body.menu-open {
     .brand-name {
         display: block;
     }
+
+    /* Room for every link beside the search and account buttons */
+    .nav-center {
+        gap: 0;
+    }
+
+    .nav-link {
+        padding-right: 0.75rem;
+        padding-left: 0.5rem;
+    }
 }
 
 @media (max-width: 900px) {

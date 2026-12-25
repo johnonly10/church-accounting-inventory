@@ -29,7 +29,7 @@ class DepartmentController extends Controller
     {
         $this->departmentService->create($request->validated());
 
-        return redirect()->route('staff.departments.index')->with('success', 'Department Successfully Created');
+        return redirect()->route('leader.departments.index')->with('success', 'Department Successfully Created');
     }
 
     public function edit(Department $department)
@@ -41,7 +41,7 @@ class DepartmentController extends Controller
     {
         $this->departmentService->update($department, $request->validated());
 
-        return redirect()->route('staff.departments.index')->with('success', 'Department Successfully Updated');
+        return redirect()->route('leader.departments.index')->with('success', 'Department Successfully Updated');
     }
 
     public function archived(Request $request)
@@ -55,20 +55,20 @@ class DepartmentController extends Controller
     {
         $this->departmentService->archive($department);
 
-        return redirect()->route('staff.departments.index')->with('success', 'Department Successfully Archived');
+        return redirect()->route('leader.departments.index')->with('success', 'Department Successfully Archived');
     }
 
     public function restore($id)
     {
         $this->departmentService->restore($id);
 
-        return redirect()->route('staff.departments.archived')->with('success', 'Department Successfully Restored');
+        return redirect()->route('leader.departments.archived')->with('success', 'Department Successfully Restored');
     }
 
     public function forceDelete($id)
     {
         $this->departmentService->forceDelete($id);
 
-        return redirect()->route('staff.departments.archived')->with('success', 'Department Successfully Deleted');
+        return redirect()->route('leader.departments.archived')->with('success', 'Department Successfully Deleted');
     }
 }

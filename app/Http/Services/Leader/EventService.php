@@ -34,12 +34,41 @@ class EventService
 
     public function getPaginatedEvents(Request $request)
     {
-        return $this->applyFilters(Event::query(), $request)->orderBy('id')->paginate(10)->withQueryString();
+        return $this->applyFilters(Event::withCount('members'), $request)->orderBy('id')->paginate(10)->withQueryString();
     }
 
     public function getArchivedEvents(Request $request)
     {
-        return $this->applyFilters(Event::onlyTrashed(), $request)->orderBy('deleted_at', 'desc')->paginate(10)->withQueryString();
+        return $this->applyFilters(Event::onlyTrashed()->withCount('members'), $request)->orderBy('deleted_at', 'desc')->paginate(10)->withQueryString();
+    }
+
+    /**
+     * The members who joined, the latest first.
+     */
+    public function getMembers(Event $event, Request $request)
+    {
+        return $event->members()
+            ->with(['department', 'ministry'])
+            ->when($request->filled('search'), fn($query) => $query->where('users.name', 'like', "%{$request->search}%"))
+            ->orderByPivot('created_at', 'desc')
+            ->orderByPivot('id', 'desc')
+            ->paginate(20)
+            ->withQueryString();
+    }
+
+    /**
+     * The address of an event's page. A number is added when another event already has it.
+     */
+    private function slug(string $name, ?int $ignore = null): string
+    {
+        $base = Str::limit(Str::slug($name) ?: 'event', 240, '');
+        $slug = $base;
+
+        for ($number = 2; Event::withTrashed()->where('slug', $slug)->whereKeyNot($ignore)->exists(); $number++) {
+            $slug = "{$base}-{$number}";
+        }
+
+        return $slug;
     }
 
     private function upload($image): string
@@ -60,7 +89,7 @@ class EventService
     public function create(array $data): Model
     {
         $data['image_path'] = $this->upload($data['image_path']);
-        $data['slug'] = Str::slug($data['name']);
+        $data['slug'] = $this->slug($data['name']);
 
         return Event::create($data);
     }
@@ -77,7 +106,11 @@ class EventService
             $data['image_path'] = $this->upload($image);
         }
 
-        $data['slug'] = Str::slug($data['name']);
+        // The address only changes with the name, so shared links keep working.
+        if ($data['name'] !== $record->name) {
+            $data['slug'] = $this->slug($data['name'], $record->id);
+        }
+
         $record->update($data);
 
         $this->delete($oldImage);
@@ -85,13 +118,31 @@ class EventService
         return $record;
     }
 
+    /**
+     * Save only the details for members, and leave the rest of the event as it is.
+     */
+    public function updateDetails(Event $event, array $data): void
+    {
+        $event->update($data);
+    }
+
     public function forceDelete($id): bool
     {
         $event = $this->findArchived($id);
+
+        if ($this->isInUse($event)) {
+            return false;
+        }
+
         $event->forceDelete();
 
         $this->delete($event->image_path);
 
         return true;
+    }
+
+    protected function isInUse(Model $record): bool
+    {
+        return $record->members()->exists();
     }
 }

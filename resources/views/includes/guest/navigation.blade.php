@@ -3,6 +3,7 @@
     $links = [
         ['label' => 'Home', 'route' => 'home', 'icon' => 'fa-home', 'current' => request()->routeIs('home')],
         ['label' => 'Pepsol', 'route' => 'pepsol.index', 'icon' => 'fa-info-circle', 'current' => request()->routeIs('pepsol.*')],
+        ['label' => 'Events', 'route' => 'events.index', 'icon' => 'fa-users', 'current' => request()->routeIs('events.*')],
         ['label' => 'About', 'route' => 'about', 'icon' => 'fa-info-circle', 'current' => request()->routeIs('about')],
         ['label' => 'Contact', 'route' => 'contact.index', 'icon' => 'fa-envelope', 'current' => request()->routeIs('contact.index')],
     ];

@@ -1,8 +1,18 @@
 <x-navigation.sidebar-item title="Dashboard" icon="fas fa-chart-line" :route="route('leader.dashboard.index')"
     :current="request()->routeIs('leader.dashboard.*')" />
 
-<x-navigation.sidebar-item title="Events" icon="fas fa-calendar" :route="route('leader.events.index')"
-    :current="request()->routeIs('leader.events.*')" />
+<x-navigation.sidebar-group title="Events" icon="fas fa-calendar" :links="[
+    ['Events', 'leader.events'],
+    ['Event Details', 'leader.event-details'],
+]" />
+
+<x-navigation.sidebar-group title="People" icon="fas fa-users" :links="[
+    ['Users', 'leader.users'],
+    ['Leaders', 'leader.leaders'],
+    ['Departments', 'leader.departments'],
+    ['Ministries', 'leader.ministries'],
+    ['Positions', 'leader.positions'],
+]" />
 
 <x-navigation.sidebar-group title="Pepsol" icon="fas fa-book-open" :links="[
     ['Pepsol', 'leader.pepsol'],

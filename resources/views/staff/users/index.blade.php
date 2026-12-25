@@ -1,10 +1,10 @@
-@extends('layouts.staff')
+@extends('layouts.leader')
 
 @section('content')
     <div class="container-fluid p-0">
         <x-page-title title="Users" />
 
-        <x-white-card title="User" :create-route="route('staff.users.create')" :showFilters="true" :filterProps="[
+        <x-white-card title="User" :showFilters="true" :filterProps="[
             'searchPlaceholder' => 'Name or email',
         ]">
             <x-ui.table :rows="$users" empty="No users found."
@@ -16,7 +16,7 @@
                         <td><span class="staff-tag">{{ ucfirst(strtolower($user->roletype)) }}</span></td>
                         <td>{{ $user->ministry?->name }}</td>
                         <td>{{ $user->leader?->name }}</td>
-                        <x-staff.row-actions :edit="$user->roletype === 'PASTOR' ? null : route('staff.users.edit', $user)" />
+                        <x-staff.row-actions :edit="$user->roletype === 'PASTOR' ? null : route('leader.users.edit', $user)" />
                     </tr>
                 @endforeach
             </x-ui.table>

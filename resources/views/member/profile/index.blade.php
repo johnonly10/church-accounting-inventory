@@ -179,6 +179,8 @@
                     </section>
                 @elseif ($tab === 'certificates')
                     @include('member.profile.partials.certificates')
+                @elseif ($tab === 'events')
+                    @include('member.profile.partials.events')
                 @else
                     <section class="pp-card" aria-labelledby="password-title">
                         <div class="mp-head">
