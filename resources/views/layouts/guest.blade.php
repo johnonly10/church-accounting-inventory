@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ config('app.name') }}</title>
+    @include('includes.guest.seo')
 
-    @include('includes.staff-head')
+    @include('includes.staff-head', ['withTitle' => false])
 
     <link rel="stylesheet" href="{{ asset('css/navbar/index.css') }}">
 
