@@ -2,7 +2,7 @@
 
 @section('content')
     <div class="container-fluid p-0">
-        <x-page-title title="Create New Type " active="Create New Type" home="Type " :home-route="route('leader.pepsol-types.index')" />
+        <x-page-title title="Edit Type" active="Edit Type" home="Types" :home-route="route('leader.pepsol-types.index')" />
 
         <div class="row">
             <div class="col-lg-12">

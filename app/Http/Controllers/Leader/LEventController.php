@@ -19,9 +19,9 @@ class LEventController extends Controller
         $this->eventService = $eventService;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $events = Event::orderBy('id')->paginate(10);
+        $events = $this->eventService->getPaginatedEvents($request);
         return view('leader.events.index', compact('events'));
     }
 
@@ -40,7 +40,7 @@ class LEventController extends Controller
         $validated['slug'] = Str::slug($request->name);
         Event::create($validated);
 
-        return redirect()->route('leader.events.index')->with('success', 'Events Successfully Created');
+        return redirect()->route('leader.events.index')->with('success', 'Event Successfully Created');
     }
 
     public function edit(Event $event)
@@ -50,20 +50,46 @@ class LEventController extends Controller
 
     public function update(UpdateEventsRequest $request, Event $event)
     {
-        $validated = $request->validated();
+        $validated = $request->safe()->except(['image_path', 'remove_image']);
+        $oldImage = null;
 
         if ($request->hasFile('image_path')) {
-            $validated['image_path'] = $this->eventService->replace($request->file('image_path'), $event->image_path);
-        } elseif ($request->boolean('remove_image')) {
-            $this->eventService->delete($event->image_path);
-            $validated['image_path'] = null;
-        } else {
-            unset($validated['image_path']);
+            $oldImage = $event->image_path;
+            $validated['image_path'] = $this->eventService->upload($request->file('image_path'));
         }
 
         $validated['slug'] = Str::slug($validated['name']);
+
         $event->update($validated);
+        $this->eventService->delete($oldImage);
 
         return redirect()->route('leader.events.index')->with('success', 'Event Successfully Updated');
+    }
+
+    public function archived(Request $request)
+    {
+        $events = $this->eventService->getArchivedEvents($request);
+        return view('leader.events.archive', compact('events'));
+    }
+
+    public function archive(Event $event)
+    {
+        $event->delete();
+        return redirect()->route('leader.events.index')->with('success', 'Event Successfully Archived');
+    }
+
+    public function restore($id)
+    {
+        Event::onlyTrashed()->findOrFail($id)->restore();
+        return redirect()->route('leader.events.archived')->with('success', 'Event Successfully Restored');
+    }
+
+    public function forceDelete($id)
+    {
+        $event = Event::onlyTrashed()->findOrFail($id);
+        $event->forceDelete();
+        $this->eventService->delete($event->image_path);
+
+        return redirect()->route('leader.events.archived')->with('success', 'Event Successfully Deleted');
     }
 }

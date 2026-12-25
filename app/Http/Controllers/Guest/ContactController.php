@@ -5,9 +5,7 @@ namespace App\Http\Controllers\Guest;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\User\StoreContactRequest;
 use App\Models\Contact;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-
 
 class ContactController extends Controller
 {
@@ -21,54 +19,20 @@ class ContactController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Save a message for the leaders. The name and email are always those of the signed-in person.
      */
-    public function create()
+    public function store(StoreContactRequest $request)
     {
-        //
-    }
+        if (!Contact::ready()) {
+            return back()->withInput()->with('error', 'Messages cannot be sent right now. Please try again later.');
+        }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    // public function store(StoreContactRequest $request)
-    // {
-    //     if (!Auth::check()) {
-    //         return redirect()->route('contact.index')->with('error', 'Please login to continue');
-    //     }
-    //     Contact::create($request->validated());
-    //     return redirect()->route('contact.index')->with('success', 'Message Successfully Sent');
-    // }
+        Contact::create([
+            'name' => $request->user()->name,
+            'email' => $request->user()->email,
+            'message' => $request->validated('message'),
+        ]);
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return redirect()->route('contact.index')->with('success', 'Message Successfully Sent');
     }
 }

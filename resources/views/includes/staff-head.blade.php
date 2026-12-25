@@ -9,7 +9,6 @@
 <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
 <link rel="stylesheet" href="{{ asset('vendors/themefy_icon/themify-icons.css') }}">
 <link rel="stylesheet" href="{{ asset('vendors/niceselect/css/nice-select.css') }}">
-{{-- <link rel="stylesheet" href="{{ asset('vendors/font_awesome/css/all.min.css') }}"> --}}
 <link rel="stylesheet" href="{{ asset('vendors/datepicker/date-picker.css') }}">
 <link rel="stylesheet" href="{{ asset('vendors/scroll/scrollable.css') }}">
 <link rel="stylesheet" href="{{ asset('css/metisMenu.css') }}">

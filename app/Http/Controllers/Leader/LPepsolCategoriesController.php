@@ -45,7 +45,7 @@ class LPepsolCategoriesController extends Controller
     public function update(UpdateCategoryRequest $request, PepsolCategory $pepsolCategory)
     {
         $pepsolCategory->update($request->validated());
-        return redirect()->route('leader.pepsol-categories.index')->with('success', 'Categories Successfully Updated');
+        return redirect()->route('leader.pepsol-categories.index')->with('success', 'Category Successfully Updated');
     }
 
     public function archived(Request $request)
@@ -64,7 +64,7 @@ class LPepsolCategoriesController extends Controller
     {
         $categories = PepsolCategory::onlyTrashed()->findOrFail($id);
         $categories->restore();
-        return redirect()->route('leader.pepsol-categories.archived')->with('success', 'Category Successfully Restore');
+        return redirect()->route('leader.pepsol-categories.archived')->with('success', 'Category Successfully Restored');
     }
 
     public function forceDelete($id)

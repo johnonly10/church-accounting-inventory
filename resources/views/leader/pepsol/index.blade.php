@@ -2,101 +2,70 @@
 
 @section('content')
     <div class="container-fluid p-0">
-        <x-page-title title="Pepsols" active="Pepsols" />
-        <x-white-card title="Pepsols" :create-route="route('leader.pepsol.create')" :archive-route="null" :showFilters="true" :filterProps="[
-            'searchPlaceholder' => 'Search title, subtitle...',
-        
-            'filter1Label' => 'Filter by Status',
+        <x-page-title title="Pepsol" />
+
+        <x-white-card title="Pepsol" :create-route="route('leader.pepsol.create')" :showFilters="true" :filterProps="[
+            'searchPlaceholder' => 'Lesson title or subtitle',
+
+            'filter1Label' => 'Status',
             'filter1Name' => 'status',
             'filter1Value' => request('status'),
             'filter1Options' => \App\Models\Pepsol::getStatusOptions(),
-        
-            'filter2Label' => 'Filter by Category',
+
+            'filter2Label' => 'Category',
             'filter2Name' => 'category',
             'filter2Value' => request('category'),
             'filter2Options' => $categories->pluck('name', 'id')->toArray(),
         ]">
-
             <div id="ajax-results-container">
-                <div class="table-responsive m-b-30">
-                    <table class="table table-striped table-bordered">
-                        <thead>
-                            <tr>
-                                <th>Category</th>
-                                <th>Lesson Title</th>
-                                <th>Pepsol Name</th>
-                                <th>Pepsol Topic</th>
-                                <th class="text-center">Status</th>
-                                <th class="text-center">Action</th>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Lesson</th>
+                            <th>Name</th>
+                            <th>Topic</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th class="staff-actions">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($pepsols as $pepsol)
+                            <tr data-label="{{ $pepsol->label() }}">
+                                @php
+                                    $first = $pepsol->lessons->first();
+                                    $more = $pepsol->lessons->count() - 1;
+                                @endphp
+                                <td>
+                                    @if ($first)
+                                        <span class="name">{{ $first->title }}</span>
+                                        @if ($first->subtitle)
+                                            <div class="staff-muted small">{{ $first->subtitle }}</div>
+                                        @endif
+                                        @if ($more > 0)
+                                            <div class="staff-muted small">and {{ $more }} more {{ Str::plural('lesson', $more) }}</div>
+                                        @endif
+                                    @else
+                                        <span class="staff-muted">No lessons</span>
+                                    @endif
+                                </td>
+                                <td>{{ $first->name->name ?? '' }}</td>
+                                <td>{{ $first->topic->name ?? '' }}</td>
+                                <td>{{ $pepsol->category->name ?? '' }}</td>
+                                <td><span @class(['staff-tag', 'staff-tag--good' => $pepsol->status === 'published'])>{{ ucfirst($pepsol->status) }}</span></td>
+                                <x-staff.row-actions :edit="route('leader.pepsol.edit', $pepsol->id)" :delete="route('leader.pepsol.destroy', $pepsol->id)" />
                             </tr>
-                        </thead>
-
-                        <tbody>
-                            @forelse ($pepsols as $i => $pepsol)
-                                @php $first = $pepsol->lessons->first(); @endphp
-                                <tr>
-                                    <td>
-                                        @if ($pepsol->category)
-                                            <span class="badge bg-secondary">{{ $pepsol->category->name }}</span>
-                                        @else
-                                            <span class="text-muted">—</span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        @if ($first)
-                                            <div class="name">{{ $first->title }}</div>
-                                            @if ($first->subtitle)
-                                                <div class="small text-muted">{{ $first->subtitle }}</div>
-                                            @endif
-                                            @if ($pepsol->lessons->count() > 1)
-                                                <div class="small text-muted mt-1">
-                                                    +{{ $pepsol->lessons->count() - 1 }} more lesson(s)
-                                                </div>
-                                            @endif
-                                        @else
-                                            <span class="text-muted fst-italic">No lessons</span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        @if ($first && $first->name)
-                                            <span>{{ $first->name->name }}</span>
-                                        @else
-                                            <span class="text-muted">—</span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        @if ($first && $first->topic)
-                                            <span>{{ $first->topic->name }}</span>
-                                        @else
-                                            <span class="text-muted">—</span>
-                                        @endif
-                                    </td>
-                                    <td class="text-center">
-                                        @if ($pepsol->status === 'published')
-                                            <span class="badge bg-success">Published</span>
-                                        @else
-                                            <span class="badge bg-warning text-dark">Draft</span>
-                                        @endif
-                                    </td>
-                                    <td class="text-center">
-                                        <x-icons.action-edit :route="route('leader.pepsol.edit', $pepsol->id)" />
-                                        <x-icons.action-form :route="route('leader.pepsol.destroy', $pepsol->id)" method="DELETE" name="force-delete"
-                                            title="Delete" aClass="btn btn-sm btn-outline-danger border-0"
-                                            icon="fas fa-trash" />
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6" class="text-center">No Pepsols found.</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-
-                    {{ $pepsols->appends(request()->query())->links() }}
-                    <x-sweet-alert entity="Pepsols" />
-                </div>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="staff-empty">No Pepsol found.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+                {{ $pepsols->links() }}
             </div>
         </x-white-card>
+
+        <x-sweet-alert entity="Pepsol" />
     </div>
 @endsection

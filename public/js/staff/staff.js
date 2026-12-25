@@ -33,7 +33,7 @@
     document.addEventListener('submit', function (event) {
         var form = event.target;
 
-        if (event.defaultPrevented || !form.closest('.staff-form-card')) return;
+        if (event.defaultPrevented || form.method !== 'post' || !form.closest('.main_content_iner')) return;
 
         if (form.dataset.sending) {
             event.preventDefault();

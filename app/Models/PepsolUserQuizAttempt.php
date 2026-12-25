@@ -52,4 +52,13 @@ class PepsolUserQuizAttempt extends Model
             'abandoned' => 'Abandoned',
         ];
     }
+
+    public function resultLabel(): string
+    {
+        return match ($this->status) {
+            'completed' => $this->passed ? 'Passed' : 'Failed',
+            'in_progress' => 'In progress',
+            default => 'Abandoned',
+        };
+    }
 }

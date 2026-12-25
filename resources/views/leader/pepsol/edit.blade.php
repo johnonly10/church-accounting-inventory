@@ -2,6 +2,29 @@
 
 @push('styles')
     <style>
+        .lesson-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .lesson-tabs a {
+            padding: 7px 14px;
+            border: 1px solid #d8dfeb;
+            border-radius: 8px;
+            background: #fff;
+            color: #374151;
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .lesson-tabs a.is-current {
+            border-color: #4f46e5;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+
         body {
             background: #f5f7fb;
         }
@@ -497,6 +520,18 @@
             enctype="multipart/form-data" novalidate>
             @csrf
             @method('PUT')
+            <input type="hidden" name="lesson_id" value="{{ $firstLesson?->id }}">
+
+            @if ($pepsol->lessons->count() > 1)
+                <nav class="lesson-tabs" aria-label="Sessions in this module">
+                    @foreach ($pepsol->lessons as $lesson)
+                        <a href="{{ route('leader.pepsol.edit', ['pepsol' => $pepsol->id, 'lesson' => $lesson->id]) }}"
+                            @class(['is-current' => $lesson->is($firstLesson)]) @if ($lesson->is($firstLesson)) aria-current="page" @endif>
+                            {{ $loop->iteration }}. {{ $lesson->title }}
+                        </a>
+                    @endforeach
+                </nav>
+            @endif
 
             <section class="ewm-card" aria-labelledby="module-info-heading">
                 <header class="ewm-card-header d-flex align-items-center justify-content-between"
@@ -576,7 +611,7 @@
                                 Guidelines <span class="text-optional">— optional</span>
                             </label>
                             <textarea id="ta-guidelines" name="guidelines" class="form-control content-textarea"
-                                placeholder="Community guidelines or fellowship participation expectations...">{{ old('guidelines', $pepsol->rules) }}</textarea>
+                                placeholder="Community guidelines or fellowship participation expectations...">{{ old('guidelines', $pepsol->guidelines) }}</textarea>
                         </div>
 
                         <div class="col-md-6 mb-4">
@@ -589,10 +624,6 @@
                     </div>
                 </div>
             </section>
-
-            @php
-                $firstLesson = $pepsol->lessons->first();
-            @endphp
 
             <section class="ewm-card" aria-labelledby="teaching-session-heading">
                 <header class="ewm-card-header d-flex align-items-center justify-content-between"
@@ -608,16 +639,16 @@
 
                 <div class="ewm-card-body" id="body-lessons">
                     <header class="d-flex align-items-center mb-4">
-                        <span class="lesson-badge mr-2" aria-hidden="true">1</span>
+                        <span class="lesson-badge mr-2" aria-hidden="true">{{ $firstLesson ? $pepsol->lessons->search(fn($lesson) => $lesson->is($firstLesson)) + 1 : 1 }}</span>
                         <h3 class="mb-0 font-weight-bold" id="ld-1">{{ $firstLesson->title ?? 'Session 1' }}</h3>
                     </header>
 
                     <div class="row">
                         <div class="col-md-6 mb-4">
                             <label for="pepsol-name" class="form-label">
-                                Name <span class="text-optional">— optional</span>
+                                Name <span class="text-danger" aria-label="required">*</span>
                             </label>
-                            <select id="pepsol-name" name="pepsol_name_id" class="form-select">
+                            <select id="pepsol-name" name="pepsol_name_id" class="form-select" required>
                                 <option value="">Select a Name</option>
                                 @foreach ($names as $name)
                                     <option value="{{ $name->id }}"
@@ -630,9 +661,9 @@
 
                         <div class="col-md-6 mb-4">
                             <label for="pepsol-topic" class="form-label">
-                                Topic <span class="text-optional">— optional</span>
+                                Topic <span class="text-danger" aria-label="required">*</span>
                             </label>
-                            <select id="pepsol-topic" name="pepsol_topic_id" class="form-select">
+                            <select id="pepsol-topic" name="pepsol_topic_id" class="form-select" required>
                                 <option value="">Select a Topic</option>
                                 @foreach ($topics as $topic)
                                     <option value="{{ $topic->id }}"
@@ -793,7 +824,23 @@
         ];
 
         document.addEventListener('DOMContentLoaded', function() {
-            @if ($firstLesson && $firstLesson->parts->count() > 0)
+            @if ($errors->any())
+                // The page came back with an error: show what was typed, not what is saved.
+                const typed = @json(old('existing_parts', []));
+
+                Object.entries(typed).forEach(([id, part]) => {
+                    loadExistingPart({
+                        id: id,
+                        part_key: part.part_key,
+                        blocks: Object.entries(part.blocks || {}).map(([blockId, block]) => ({
+                            ...block,
+                            id: blockId
+                        }))
+                    });
+                    restoreBlocks(`existing_part_${id}`, part.new_blocks);
+                });
+                restoreParts(@json(old('new_parts', [])));
+            @elseif ($firstLesson)
                 @foreach ($firstLesson->parts as $part)
                     loadExistingPart(@json($part));
                 @endforeach
@@ -989,7 +1036,7 @@
             if (!text) return '';
             const div = document.createElement('div');
             div.textContent = text;
-            return div.innerHTML;
+            return div.innerHTML.replace(/"/g, '&quot;');
         }
 
         function toggleSection(headerEl) {
@@ -1373,19 +1420,69 @@
         }
 
         document.getElementById('pepsolForm').addEventListener('submit', function(e) {
-            const lessonTitle = document.getElementById('lesson-title-1')?.value?.trim();
-            if (!lessonTitle) {
-                e.preventDefault();
-                document.getElementById('lesson-title-1').classList.add('is-invalid');
-                document.getElementById('err-lesson-title').style.display = 'block';
-                toast('Please enter a session title.', 'bad');
-                const lessonsBody = document.getElementById('body-lessons');
-                if (lessonsBody && lessonsBody.style.display === 'none') {
-                    lessonsBody.previousElementSibling?.click();
-                }
-                return false;
-            }
-            return true;
+            const title = document.getElementById('lesson-title-1');
+            const checks = [
+                [title, 'Please enter a session title.'],
+                [document.getElementById('pepsol-name'), 'Please select a name for this session.'],
+                [document.getElementById('pepsol-topic'), 'Please select a topic for this session.']
+            ];
+            let firstInvalid = null;
+
+            document.getElementById('err-lesson-title').style.setProperty('display', title.value.trim() ? 'none' : 'block', 'important');
+
+            checks.forEach(([field, message]) => {
+                const missing = !field.value.trim();
+                field.classList.toggle('is-invalid', missing);
+                if (!missing) return;
+                toast(message, 'bad');
+                firstInvalid = firstInvalid || field;
+            });
+
+            // A section without a type cannot be saved.
+            document.querySelectorAll('#parts-1 .part-card').forEach(card => {
+                if (card.querySelector('.part-type-pills input:checked')) return;
+                toast('Please choose a type for ' + card.querySelector('[id^="pname-"]').textContent + '.', 'bad');
+                const collapse = card.querySelector('.card-body-collapse');
+                if (collapse.classList.contains('collapsed')) card.querySelector('.part-card-header').click();
+                firstInvalid = firstInvalid || card;
+            });
+
+            if (!firstInvalid) return;
+
+            e.preventDefault();
+
+            const lessonsBody = document.getElementById('body-lessons');
+            if (lessonsBody.style.display === 'none') lessonsBody.previousElementSibling.click();
+            firstInvalid.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
         });
+
+        // Put back sections typed before the page came back with an error.
+        function restoreBlocks(partId, blocks) {
+            Object.values(blocks || {}).forEach(block => {
+                if (!BLOCK_TYPES.some(type => type.key === block.block_type)) return;
+                addBlock(partId, block.block_type);
+                const card = document.getElementById('blocks-' + partId).lastElementChild;
+                const content = card.querySelector('[name$="[content]"]');
+                const reference = card.querySelector('[name$="[reference]"]');
+                if (content) content.value = block.content || '';
+                if (reference) reference.value = block.reference || '';
+            });
+        }
+
+        function restoreParts(parts) {
+            Object.values(parts || {}).forEach(part => {
+                addPart(1);
+                const partId = `new_part_${partCounter}`;
+                const type = document.getElementById(`pt-${partId}-${part.part_key}`);
+                if (type) {
+                    type.checked = true;
+                    type.dispatchEvent(new Event('change'));
+                }
+                restoreBlocks(partId, part.blocks);
+            });
+        }
     </script>
 @endpush

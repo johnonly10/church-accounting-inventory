@@ -455,7 +455,7 @@
                             <label for="quiz-description" class="form-label">
                                 Description <span class="text-optional">— optional</span>
                             </label>
-                            <textarea id="quiz-description" name="description" class="form-control" rows="3"
+                            <textarea id="quiz-description" name="description" class="form-control" maxlength="255" rows="3"
                                 placeholder="Brief description of this quiz...">{{ old('description') }}</textarea>
                         </div>
 
@@ -463,7 +463,7 @@
                             <label for="quiz-instructions" class="form-label">
                                 Instructions <span class="text-optional">— optional</span>
                             </label>
-                            <textarea id="quiz-instructions" name="instructions" class="form-control" rows="3"
+                            <textarea id="quiz-instructions" name="instructions" class="form-control" maxlength="255" rows="3"
                                 placeholder="Instructions for taking this quiz...">{{ old('instructions') }}</textarea>
                         </div>
 
@@ -676,7 +676,7 @@
                                     <label for="question-reference-${questionId}" class="form-label">
                                         Scripture Reference <span class="text-optional">— optional</span>
                                     </label>
-                                    <input type="text" id="question-reference-${questionId}" name="questions[${questionCounter}][reference]" class="form-control" placeholder="e.g. John 3:16">
+                                    <input type="text" id="question-reference-${questionId}" name="questions[${questionCounter}][reference]" class="form-control" maxlength="255" placeholder="e.g. John 3:16">
                                 </div>
 
                                 <div class="col-md-2 mb-3">
@@ -1045,6 +1045,32 @@
             }
 
             return true;
+        });
+
+        // Put back questions typed before the page came back with an error.
+        Object.values(@json(old('questions', []))).forEach(question => {
+            addQuestion();
+            const card = questionsContainer.lastElementChild;
+            const options = Object.values(question.options || {});
+
+            for (let i = 2; i < options.length; i++) addOption(card.id, card.dataset.questionNum);
+
+            ['question_text', 'explanation', 'reference', 'points'].forEach(field => {
+                card.querySelector(`[name$="[${field}]"]`).value = question[field] || '';
+            });
+            updateQuestionPreview(card.id, question.question_text || '');
+
+            card.querySelectorAll('.option-item').forEach((item, index) => {
+                const option = options[index] || {};
+                item.querySelector('input[type="text"]').value = option.option_text || '';
+                if (option.is_correct == 1) {
+                    const radio = item.querySelector('.correct-radio');
+                    radio.checked = true;
+                    radio.dispatchEvent(new Event('change', {
+                        bubbles: true
+                    }));
+                }
+            });
         });
 
         refreshEmptyState();

@@ -13,9 +13,9 @@ class LPepsolTypesController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $types = PepsolType::orderBy('id')->paginate(10);
+        $types = $this->search(PepsolType::query(), $request)->orderBy('id')->paginate(10)->withQueryString();
         return view('leader.pepsol.type.index', compact('types'));
     }
 
@@ -33,15 +33,7 @@ class LPepsolTypesController extends Controller
     public function store(StoreTypeRequest $request)
     {
         PepsolType::create($request->validated());
-        return redirect()->route('leader.pepsol-types.index')->with('success', 'Pepsol Types Successfully Created');
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(PepsolType $pepsolType)
-    {
-        //
+        return redirect()->route('leader.pepsol-types.index')->with('success', 'Pepsol Type Successfully Created');
     }
 
     /**
@@ -58,18 +50,18 @@ class LPepsolTypesController extends Controller
     public function update(UpdateTypeRequest $request, PepsolType $pepsolType)
     {
         $pepsolType->update($request->validated());
-        return redirect()->route('leader.pepsol-types.index')->with('success', 'Pepsol Types Successfully Updated');
+        return redirect()->route('leader.pepsol-types.index')->with('success', 'Pepsol Type Successfully Updated');
     }
 
-    public function archived()
+    public function archived(Request $request)
     {
-        $types = PepsolType::onlyTrashed()->orderBy('deleted_at', 'desc')->paginate(10);
+        $types = $this->search(PepsolType::onlyTrashed(), $request)->orderBy('deleted_at', 'desc')->paginate(10)->withQueryString();
         return view('leader.pepsol.type.archive', compact('types'));
     }
     public function archive(PepsolType $pepsolType)
     {
         $pepsolType->delete();
-        return redirect()->route('leader.pepsol-types.index')->with('success', 'Pepsol Types Successfully Archived');
+        return redirect()->route('leader.pepsol-types.index')->with('success', 'Pepsol Type Successfully Archived');
     }
 
     public function restore($id)
@@ -84,5 +76,13 @@ class LPepsolTypesController extends Controller
         $types = PepsolType::onlyTrashed()->findOrFail($id);
         $types->forceDelete();
         return redirect()->route('leader.pepsol-types.archived')->with('success', 'Pepsol Type Successfully Deleted');
+    }
+
+    private function search($query, Request $request)
+    {
+        return $query->when($request->filled('search'), function ($query) use ($request) {
+            $search = '%' . $request->input('search') . '%';
+            $query->where(fn($q) => $q->where('name', 'like', $search)->orWhere('code', 'like', $search));
+        });
     }
 }

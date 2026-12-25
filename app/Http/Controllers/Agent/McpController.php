@@ -125,7 +125,7 @@ class McpController extends Controller
 
             case 'list_pepsol_modules':
                 return $this->toolResult($id, [
-                    'modules' => PepsolName::has('lessons')->withCount('lessons')->orderBy('id')->get()
+                    'modules' => PepsolName::whereHas('lessons', fn($query) => $query->published())->withCount(['lessons' => fn($query) => $query->published()])->orderBy('id')->get()
                         ->map(fn ($module) => [
                             'id' => $module->id,
                             'name' => $module->name,
@@ -146,7 +146,7 @@ class McpController extends Controller
                 }
 
                 $like = '%' . addcslashes($query, '%_\\') . '%';
-                $lessons = PepsolLesson::with('name')
+                $lessons = PepsolLesson::published()->with('name')
                     ->has('name')
                     ->when($moduleId !== null, fn ($q) => $q->where('pepsol_name_id', $moduleId))
                     ->where(fn ($q) => $q->where('title', 'like', $like)

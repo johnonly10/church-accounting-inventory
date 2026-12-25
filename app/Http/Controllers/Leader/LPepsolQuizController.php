@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Leader;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Pepsol\Quiz\SaveQuizRequest;
 use App\Models\PepsolLesson;
-use App\Models\PepsolQuiz;
 use App\Models\PepsolQuestion;
 use App\Models\PepsolQuestionOption;
+use App\Models\PepsolQuiz;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class LPepsolQuizController extends Controller
 {
@@ -16,12 +19,15 @@ class LPepsolQuizController extends Controller
      */
     public function index(Request $request)
     {
-        $quizzes = PepsolQuiz::with(['lesson.pepsol', 'questions'])
+        $quizzes = PepsolQuiz::with('lesson.pepsol')
+            ->withCount('questions')
             ->when($request->search, function ($query, $search) {
-                $query->where('title', 'like', "%{$search}%")
-                    ->orWhereHas('lesson', function ($q) use ($search) {
-                        $q->where('title', 'like', "%{$search}%");
-                    });
+                $query->where(function ($query) use ($search) {
+                    $query->where('title', 'like', "%{$search}%")
+                        ->orWhereHas('lesson', function ($q) use ($search) {
+                            $q->where('title', 'like', "%{$search}%");
+                        });
+                });
             })
             ->when($request->status, function ($query, $status) {
                 $query->where('status', $status);
@@ -30,9 +36,11 @@ class LPepsolQuizController extends Controller
                 $query->where('pepsol_lesson_id', $lesson);
             })
             ->orderBy('created_at', 'desc')
-            ->paginate(10);
+            ->orderBy('id', 'desc')
+            ->paginate(10)
+            ->withQueryString();
 
-        $lessons = PepsolLesson::with('pepsol')->get();
+        $lessons = PepsolLesson::orderBy('title')->get(['id', 'title']);
 
         return view('leader.pepsol.quiz.index', compact('quizzes', 'lessons'));
     }
@@ -49,59 +57,13 @@ class LPepsolQuizController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(SaveQuizRequest $request)
     {
-        $validated = $request->validate([
-            'pepsol_lesson_id' => 'required|exists:pepsol_lessons,id',
-            'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'instructions' => 'nullable|string',
-            'passing_score' => 'required|integer|min:0|max:100',
-            // 'time_limit' => 'nullable|integer|min:1',
-            'allow_retake' => 'boolean',
-            'max_attempts' => 'nullable|integer|min:1',
-            'status' => 'required|in:draft,published',
-            'questions' => 'required|array|min:1',
-            'questions.*.question_text' => 'required|string',
-            'questions.*.explanation' => 'nullable|string',
-            'questions.*.reference' => 'nullable|string',
-            'questions.*.points' => 'required|integer|min:1',
-            'questions.*.sort_order' => 'required|integer',
-            'questions.*.options' => 'required|array|min:2',
-            'questions.*.options.*.option_text' => 'required|string',
-            'questions.*.options.*.is_correct' => 'required|boolean',
-            'questions.*.options.*.sort_order' => 'required|integer',
-        ]);
+        DB::transaction(function () use ($request) {
+            $quiz = PepsolQuiz::create($request->quizData());
 
-        $quiz = PepsolQuiz::create([
-            'pepsol_lesson_id' => $validated['pepsol_lesson_id'],
-            'title' => $validated['title'],
-            'description' => $validated['description'],
-            'instructions' => $validated['instructions'],
-            'passing_score' => $validated['passing_score'],
-            // 'time_limit' => $validated['time_limit'],
-            'allow_retake' => $request->boolean('allow_retake'),
-            'max_attempts' => $validated['max_attempts'],
-            'status' => $validated['status'],
-        ]);
-
-        foreach ($validated['questions'] as $questionData) {
-            $question = $quiz->questions()->create([
-                'question_text' => $questionData['question_text'],
-                'explanation' => $questionData['explanation'] ?? null,
-                'reference' => $questionData['reference'] ?? null,
-                'points' => $questionData['points'],
-                'sort_order' => $questionData['sort_order'],
-            ]);
-
-            foreach ($questionData['options'] as $optionData) {
-                $question->options()->create([
-                    'option_text' => $optionData['option_text'],
-                    'is_correct' => $optionData['is_correct'],
-                    'sort_order' => $optionData['sort_order'],
-                ]);
-            }
-        }
+            $this->saveQuestions($quiz, $request->validated('questions'));
+        });
 
         return redirect()->route('leader.pepsol-quiz.index')
             ->with('success', 'Quiz created successfully.');
@@ -109,104 +71,29 @@ class LPepsolQuizController extends Controller
 
     public function edit(PepsolQuiz $pepsol_quiz)
     {
-        $pepsol_quiz->load(['questions.options', 'lesson.pepsol']);
+        $pepsol_quiz->load([
+            'questions' => fn($query) => $query->orderBy('sort_order')->orderBy('id'),
+            'questions.options',
+            'lesson.pepsol',
+        ]);
         $lessons = PepsolLesson::with('pepsol')->get();
-        return view('leader.pepsol.quiz.edit', compact('pepsol_quiz', 'lessons'));
+
+        // Members' answers are deleted together with a question or option, so these cannot be removed.
+        $answeredQuestionIds = $pepsol_quiz->questions()->has('userAnswers')->pluck('id');
+        $answeredOptionIds = PepsolQuestionOption::whereIn('pepsol_question_id', $answeredQuestionIds)
+            ->has('userAnswers')
+            ->pluck('id');
+
+        return view('leader.pepsol.quiz.edit', compact('pepsol_quiz', 'lessons', 'answeredQuestionIds', 'answeredOptionIds'));
     }
 
-    public function update(Request $request, PepsolQuiz $pepsol_quiz)
+    public function update(SaveQuizRequest $request, PepsolQuiz $pepsol_quiz)
     {
-        $validated = $request->validate([
-            'pepsol_lesson_id' => 'required|exists:pepsol_lessons,id',
-            'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'instructions' => 'nullable|string',
-            'passing_score' => 'required|integer|min:0|max:100',
-            'allow_retake' => 'boolean',
-            'max_attempts' => 'nullable|integer|min:1',
-            'status' => 'required|in:draft,published',
-            'questions' => 'required|array|min:1',
-            'questions.*.id' => 'nullable|exists:pepsol_questions,id',
-            'questions.*.question_text' => 'required|string',
-            'questions.*.explanation' => 'nullable|string',
-            'questions.*.reference' => 'nullable|string',
-            'questions.*.points' => 'required|integer|min:1',
-            'questions.*.sort_order' => 'required|integer',
-            'questions.*.options' => 'required|array|min:2',
-            'questions.*.options.*.id' => 'nullable|exists:pepsol_question_options,id',
-            'questions.*.options.*.option_text' => 'required|string',
-            'questions.*.options.*.is_correct' => 'required|boolean',
-            'questions.*.options.*.sort_order' => 'required|integer',
-        ]);
+        DB::transaction(function () use ($request, $pepsol_quiz) {
+            $pepsol_quiz->update($request->quizData());
 
-        $pepsol_quiz->update([
-            'pepsol_lesson_id' => $validated['pepsol_lesson_id'],
-            'title' => $validated['title'],
-            'description' => $validated['description'],
-            'instructions' => $validated['instructions'],
-            'passing_score' => $validated['passing_score'],
-            'allow_retake' => $request->boolean('allow_retake'),
-            'max_attempts' => $validated['max_attempts'],
-            'status' => $validated['status'],
-        ]);
-
-        $existingQuestionIds = $pepsol_quiz->questions()->pluck('id')->toArray();
-        $updatedQuestionIds = [];
-
-        foreach ($validated['questions'] as $questionData) {
-            if (isset($questionData['id'])) {
-                $question = PepsolQuestion::find($questionData['id']);
-                $question->update([
-                    'question_text' => $questionData['question_text'],
-                    'explanation' => $questionData['explanation'] ?? null,
-                    'reference' => $questionData['reference'] ?? null,
-                    'points' => $questionData['points'],
-                    'sort_order' => $questionData['sort_order'],
-                ]);
-                $updatedQuestionIds[] = $question->id;
-            } else {
-                $question = $pepsol_quiz->questions()->create([
-                    'question_text' => $questionData['question_text'],
-                    'explanation' => $questionData['explanation'] ?? null,
-                    'reference' => $questionData['reference'] ?? null,
-                    'points' => $questionData['points'],
-                    'sort_order' => $questionData['sort_order'],
-                ]);
-                $updatedQuestionIds[] = $question->id;
-            }
-
-            $existingOptionIds = $question->options()->pluck('id')->toArray();
-            $updatedOptionIds = [];
-
-            foreach ($questionData['options'] as $optionData) {
-                if (isset($optionData['id'])) {
-                    $option = PepsolQuestionOption::find($optionData['id']);
-                    $option->update([
-                        'option_text' => $optionData['option_text'],
-                        'is_correct' => $optionData['is_correct'],
-                        'sort_order' => $optionData['sort_order'],
-                    ]);
-                    $updatedOptionIds[] = $option->id;
-                } else {
-                    $option = $question->options()->create([
-                        'option_text' => $optionData['option_text'],
-                        'is_correct' => $optionData['is_correct'],
-                        'sort_order' => $optionData['sort_order'],
-                    ]);
-                    $updatedOptionIds[] = $option->id;
-                }
-            }
-
-            $optionsToDelete = array_diff($existingOptionIds, $updatedOptionIds);
-            if (!empty($optionsToDelete)) {
-                PepsolQuestionOption::whereIn('id', $optionsToDelete)->delete();
-            }
-        }
-
-        $questionsToDelete = array_diff($existingQuestionIds, $updatedQuestionIds);
-        if (!empty($questionsToDelete)) {
-            PepsolQuestion::whereIn('id', $questionsToDelete)->delete();
-        }
+            $this->saveQuestions($pepsol_quiz, $request->validated('questions'));
+        });
 
         return redirect()->route('leader.pepsol-quiz.index')
             ->with('success', 'Quiz updated successfully.');
@@ -215,9 +102,16 @@ class LPepsolQuizController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(PepsolQuiz $quiz)
+    public function destroy(PepsolQuiz $pepsol_quiz)
     {
-        $quiz->delete();
+        // The database deletes the members' results together with the quiz.
+        if ($pepsol_quiz->attempts()->exists()) {
+            return redirect()->route('leader.pepsol-quiz.index')
+                ->with('error', 'Members have already taken this quiz, so deleting it would erase their results. Set it to Draft to hide it instead.');
+        }
+
+        $pepsol_quiz->delete();
+
         return redirect()->route('leader.pepsol-quiz.index')
             ->with('success', 'Quiz deleted successfully.');
     }
@@ -231,5 +125,60 @@ class LPepsolQuizController extends Controller
             'draft' => 'Draft',
             'published' => 'Published',
         ];
+    }
+
+    /**
+     * Update the questions and options that were kept, add the new ones and delete the removed ones.
+     */
+    private function saveQuestions(PepsolQuiz $quiz, array $questions): void
+    {
+        $keptQuestions = [];
+
+        foreach ($questions as $questionData) {
+            /** @var PepsolQuestion $question */
+            $question = $quiz->questions()->findOrNew($questionData['id'] ?? null);
+            $question->fill([
+                'question_text' => $questionData['question_text'],
+                'explanation' => $questionData['explanation'] ?? null,
+                'reference' => $questionData['reference'] ?? null,
+                'points' => $questionData['points'],
+                'sort_order' => $questionData['sort_order'],
+            ]);
+            $quiz->questions()->save($question);
+            $keptQuestions[] = $question->id;
+
+            $keptOptions = [];
+
+            foreach ($questionData['options'] as $optionData) {
+                $option = $question->options()->findOrNew($optionData['id'] ?? null);
+                $option->fill([
+                    'option_text' => $optionData['option_text'],
+                    'is_correct' => $optionData['is_correct'],
+                    'sort_order' => $optionData['sort_order'],
+                ]);
+                $question->options()->save($option);
+                $keptOptions[] = $option->id;
+            }
+
+            $removedOptions = $question->options()->whereNotIn('id', $keptOptions);
+            $this->refuseIfAnswered($removedOptions, "An option of the question \"{$question->question_text}\"");
+            $removedOptions->delete();
+        }
+
+        $removedQuestions = $quiz->questions()->whereNotIn('id', $keptQuestions);
+        $this->refuseIfAnswered($removedQuestions, 'A question');
+        $removedQuestions->delete();
+    }
+
+    /**
+     * Stop the save when members already answered what is being removed. The transaction undoes the rest.
+     */
+    private function refuseIfAnswered($removed, string $what): void
+    {
+        if ((clone $removed)->has('userAnswers')->exists()) {
+            throw ValidationException::withMessages([
+                'questions' => "{$what} was removed, but members have already answered it, so removing it would erase their answers. Nothing was saved. Open the quiz again to bring it back.",
+            ]);
+        }
     }
 }

@@ -19,6 +19,11 @@
 @endphp
 
 @section('content')
+    @php
+        $finishedAttempts = $userAttempts?->where('status', 'completed') ?? collect();
+        $unfinishedAttempt = $userAttempts?->where('status', 'in_progress')->sortBy('id')->first();
+    @endphp
+
     <div class="ewmc-pepsol">
         <x-hero-section
             :breadcrumbs="[
@@ -79,10 +84,9 @@
                         </div>
 
                         @auth
-                            @if ($userAttempts && $userAttempts->count() > 0)
+                            @if ($finishedAttempts->isNotEmpty())
                                 @php
-                                    $bestScore = $userAttempts->max('percentage');
-                                    $lastAttempt = $userAttempts->last();
+                                    $bestScore = $finishedAttempts->max('percentage');
                                     $attemptCount = $userAttempts->count();
                                 @endphp
                                 <div class="pp-block">
@@ -124,13 +128,17 @@
                                                         {{ $prevAttempt->completed_at ? $prevAttempt->completed_at->diffForHumans() : 'In Progress' }}
                                                     </small>
                                                 </div>
-                                                <div class="attempt-card__score">
-                                                    <strong
-                                                        class="{{ $prevAttempt->passed ? 'pp-pass' : 'pp-fail' }}">{{ number_format($prevAttempt->percentage, 1) }}%</strong>
-                                                    <small>{{ $prevAttempt->score }}/{{ $prevAttempt->total_points }}</small>
-                                                </div>
-                                                <span
-                                                    class="pp-badge {{ $prevAttempt->passed ? 'pp-badge--green' : 'pp-badge--red' }}">{{ $prevAttempt->passed ? 'Passed' : 'Failed' }}</span>
+                                                @if ($prevAttempt->status === 'completed')
+                                                    <div class="attempt-card__score">
+                                                        <strong
+                                                            class="{{ $prevAttempt->passed ? 'pp-pass' : 'pp-fail' }}">{{ number_format($prevAttempt->percentage, 1) }}%</strong>
+                                                        <small>{{ $prevAttempt->score }}/{{ $prevAttempt->total_points }}</small>
+                                                    </div>
+                                                    <span
+                                                        class="pp-badge {{ $prevAttempt->passed ? 'pp-badge--green' : 'pp-badge--red' }}">{{ $prevAttempt->passed ? 'Passed' : 'Failed' }}</span>
+                                                @else
+                                                    <span class="pp-badge pp-badge--grey">Not submitted</span>
+                                                @endif
                                             </li>
                                         @endforeach
                                     </ul>
@@ -138,7 +146,7 @@
                             @endif
 
                             @php
-                                $canTake = true;
+                                $canTake = !$unfinishedAttempt;
                                 $attemptCount = $userAttempts ? $userAttempts->count() : 0;
 
                                 if (!$quiz->allow_retake && $attemptCount > 0) {
@@ -149,7 +157,19 @@
                                 }
                             @endphp
 
-                            @if ($canTake)
+                            @if ($unfinishedAttempt)
+                                <div class="pp-note" role="status">
+                                    <i class="fas fa-info-circle" aria-hidden="true"></i>
+                                    <div>
+                                        <strong>You have an unfinished attempt</strong>
+                                        <p>Continue attempt #{{ $unfinishedAttempt->attempt_number }} and submit it to get your score.</p>
+                                    </div>
+                                </div>
+                                <div class="pp-actions">
+                                    <a href="{{ route('pepsol.quiz.take', ['pepsolName' => $pepsolName, 'lesson' => $lesson, 'quiz' => $quiz, 'attempt' => $unfinishedAttempt]) }}"
+                                        class="pp-btn pp-btn--primary pp-btn--large">Continue Quiz</a>
+                                </div>
+                            @elseif ($canTake)
                                 <div class="pp-actions">
                                     <button type="button" class="pp-btn pp-btn--primary pp-btn--large start-quiz-btn"
                                         data-bs-toggle="modal" data-bs-target="#startQuizModal"

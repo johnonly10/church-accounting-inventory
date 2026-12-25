@@ -24,6 +24,13 @@
             :title="$quiz->title" />
 
         <div class="pp-wrap pp-wrap--narrow pp-body">
+            @if ($errors->any())
+                <div class="pp-note pp-note--amber" role="alert">
+                    <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                    <div>{{ $errors->first() }}</div>
+                </div>
+            @endif
+
             <form id="quizForm"
                 action="{{ route('pepsol.quiz.submit', ['pepsolName' => $pepsolName, 'lesson' => $lesson, 'quiz' => $quiz, 'attempt' => $attempt]) }}"
                 method="POST">
@@ -64,7 +71,8 @@
                                 <label class="option-card" for="option-{{ $question->id }}-{{ $option->id }}">
                                     <input type="radio" id="option-{{ $question->id }}-{{ $option->id }}"
                                         name="answers[{{ $question->id }}]" value="{{ $option->id }}"
-                                        class="option-radio" data-question="{{ $index }}">
+                                        class="option-radio" data-question="{{ $index }}"
+                                        @checked(old('answers.' . $question->id) == $option->id)>
                                     <span class="option-marker"></span>
                                     <span class="option-text">{{ $option->option_text }}</span>
                                 </label>
@@ -368,8 +376,39 @@
             }, 50);
         }
 
+        // Answers are kept in this browser until the quiz is submitted, so a closed page can be continued.
+        const answersKey = 'pepsol-attempt-{{ $attempt->id }}';
+
+        function keepAnswers() {
+            const chosen = Array.from(document.querySelectorAll('.option-radio:checked')).map(radio => radio.id);
+            try {
+                localStorage.setItem(answersKey, JSON.stringify(chosen));
+            } catch (error) {
+                // Storage is blocked. The quiz still works.
+            }
+        }
+
+        function restoreAnswers() {
+            // After an error the page already shows what was sent.
+            if (!document.querySelector('.option-radio:checked')) {
+                try {
+                    JSON.parse(localStorage.getItem(answersKey) || '[]').forEach(id => {
+                        const radio = document.getElementById(id);
+                        if (radio) radio.checked = true;
+                    });
+                } catch (error) {
+                    // Nothing usable was kept.
+                }
+            }
+
+            document.querySelectorAll('.option-radio:checked').forEach(radio => {
+                answeredQuestions.add(parseInt(radio.dataset.question));
+            });
+        }
+
         document.querySelectorAll('.option-radio').forEach(radio => {
             radio.addEventListener('change', function() {
+                keepAnswers();
                 const questionIndex = parseInt(this.dataset.question);
                 const wasAnswered = answeredQuestions.has(questionIndex);
 
@@ -402,6 +441,7 @@
             window.removeEventListener('beforeunload', arguments.callee);
         });
 
+        restoreAnswers();
         updateNavigation();
         updateProgress();
         updateDots();

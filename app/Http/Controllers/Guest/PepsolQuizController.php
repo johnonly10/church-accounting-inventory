@@ -5,19 +5,19 @@ namespace App\Http\Controllers\Guest;
 use App\Http\Controllers\Controller;
 use App\Models\PepsolLesson;
 use App\Models\PepsolName;
-use App\Models\PepsolQuestion;
-use App\Models\PepsolQuestionOption;
 use App\Models\PepsolQuiz;
 use App\Models\PepsolUserAnswer;
 use App\Models\PepsolUserQuizAttempt;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class PepsolQuizController extends Controller
 {
     public function showQuiz(PepsolName $pepsolName, PepsolLesson $lesson, PepsolQuiz $quiz)
     {
-        abort_unless($lesson->pepsol_name_id === $pepsolName->id, 404);
+        abort_unless($lesson->pepsol_name_id === $pepsolName->id && $lesson->isPublished(), 404);
         abort_unless($quiz->pepsol_lesson_id === $lesson->id, 404);
         abort_if($quiz->status !== 'published', 404);
 
@@ -33,7 +33,7 @@ class PepsolQuizController extends Controller
 
         $pepsolName->load([
             'lessons' => function ($query) {
-                $query->with(['topic', 'quizzes' => function ($q) {
+                $query->published()->with(['topic', 'quizzes' => function ($q) {
                     $q->where('status', 'published');
                 }])
                     ->orderBy('pepsol_topic_id')
@@ -59,12 +59,24 @@ class PepsolQuizController extends Controller
 
     public function startQuiz(PepsolName $pepsolName, PepsolLesson $lesson, PepsolQuiz $quiz)
     {
-        abort_unless($lesson->pepsol_name_id === $pepsolName->id, 404);
+        abort_unless($lesson->pepsol_name_id === $pepsolName->id && $lesson->isPublished(), 404);
         abort_unless($quiz->pepsol_lesson_id === $lesson->id, 404);
         abort_if($quiz->status !== 'published', 404);
 
         if (!Auth::check()) {
             return redirect()->route('login');
+        }
+
+        // An attempt that was started but not submitted is continued, so leaving the page does not use it up.
+        $unfinished = $this->unfinishedAttempt($quiz);
+
+        if ($unfinished) {
+            return redirect()->route('pepsol.quiz.take', [
+                'pepsolName' => $pepsolName,
+                'lesson' => $lesson,
+                'quiz' => $quiz,
+                'attempt' => $unfinished->id
+            ]);
         }
 
         $attemptCount = PepsolUserQuizAttempt::where('user_id', Auth::id())
@@ -134,43 +146,54 @@ class PepsolQuizController extends Controller
         abort_if($attempt->status !== 'in_progress', 404);
 
         $request->validate([
-            'answers' => 'required|array',
-            'answers.*' => 'required|exists:pepsol_question_options,id',
+            'answers' => 'nullable|array',
+            'answers.*' => 'nullable|integer',
         ]);
 
-        $totalPoints = 0;
-        $earnedPoints = 0;
+        $answers = $request->input('answers') ?? [];
 
-        foreach ($request->answers as $questionId => $optionId) {
-            $question = PepsolQuestion::findOrFail($questionId);
-            $option = PepsolQuestionOption::findOrFail($optionId);
+        DB::transaction(function () use ($quiz, $attempt, $answers) {
+            // Two submits at the same time must not both be saved.
+            $attempt = PepsolUserQuizAttempt::lockForUpdate()->findOrFail($attempt->id);
+            abort_if($attempt->status !== 'in_progress', 404);
 
-            $isCorrect = $option->is_correct;
+            $totalPoints = 0;
+            $earnedPoints = 0;
 
-            PepsolUserAnswer::create([
-                'pepsol_user_quiz_attempt_id' => $attempt->id,
-                'pepsol_question_id' => $questionId,
-                'selected_option_id' => $optionId,
-                'is_correct' => $isCorrect,
-            ]);
+            // Every question of the quiz counts. One without an answer is wrong.
+            foreach ($quiz->questions()->with('options')->orderBy('sort_order')->orderBy('id')->get() as $question) {
+                $optionId = $answers[$question->id] ?? null;
+                $option = $optionId ? $question->options->firstWhere('id', (int) $optionId) : null;
 
-            $totalPoints += $question->points;
-            if ($isCorrect) {
-                $earnedPoints += $question->points;
+                if ($optionId && !$option) {
+                    throw ValidationException::withMessages([
+                        'answers' => 'This quiz was changed while you were taking it. Please check your answers and submit again.',
+                    ]);
+                }
+
+                $isCorrect = (bool) $option?->is_correct;
+
+                $attempt->answers()->create([
+                    'pepsol_question_id' => $question->id,
+                    'selected_option_id' => $option?->id,
+                    'is_correct' => $isCorrect,
+                ]);
+
+                $totalPoints += $question->points;
+                $earnedPoints += $isCorrect ? $question->points : 0;
             }
-        }
 
-        $percentage = $totalPoints > 0 ? ($earnedPoints / $totalPoints) * 100 : 0;
-        $passed = $percentage >= $quiz->passing_score;
+            $percentage = $totalPoints > 0 ? ($earnedPoints / $totalPoints) * 100 : 0;
 
-        $attempt->update([
-            'score' => $earnedPoints,
-            'total_points' => $totalPoints,
-            'percentage' => $percentage,
-            'passed' => $passed,
-            'completed_at' => now(),
-            'status' => 'completed',
-        ]);
+            $attempt->update([
+                'score' => $earnedPoints,
+                'total_points' => $totalPoints,
+                'percentage' => $percentage,
+                'passed' => $percentage >= $quiz->passing_score,
+                'completed_at' => now(),
+                'status' => 'completed',
+            ]);
+        });
 
         return redirect()->route('pepsol.quiz.result', [
             'pepsolName' => $pepsolName,
@@ -189,12 +212,22 @@ class PepsolQuizController extends Controller
         abort_if($attempt->status !== 'completed', 404);
 
         $attempt->load(['answers.question', 'answers.selectedOption']);
+        $hasUnfinished = $this->unfinishedAttempt($quiz) !== null;
 
         return view('guest.pepsol.quiz-result', compact(
             'pepsolName',
             'lesson',
             'quiz',
-            'attempt'
+            'attempt',
+            'hasUnfinished'
         ));
+    }
+
+    /**
+     * The signed-in member's oldest attempt that was started but not submitted.
+     */
+    private function unfinishedAttempt(PepsolQuiz $quiz): ?PepsolUserQuizAttempt
+    {
+        return $quiz->userAttempts()->where('status', 'in_progress')->oldest('id')->first();
     }
 }

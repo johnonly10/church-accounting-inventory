@@ -22,7 +22,7 @@ class PepsolQuestion extends Model
 
     public function quiz()
     {
-        return $this->belongTo(PepsolQuiz::class, 'pepsol_quiz_id');
+        return $this->belongsTo(PepsolQuiz::class, 'pepsol_quiz_id');
     }
 
     public function options()

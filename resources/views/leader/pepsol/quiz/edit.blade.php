@@ -457,7 +457,7 @@
                             <label for="quiz-description" class="form-label">
                                 Description <span class="text-optional">— optional</span>
                             </label>
-                            <textarea id="quiz-description" name="description" class="form-control" rows="3"
+                            <textarea id="quiz-description" name="description" class="form-control" maxlength="255" rows="3"
                                 placeholder="Brief description of this quiz...">{{ old('description', $pepsol_quiz->description) }}</textarea>
                         </div>
 
@@ -465,7 +465,7 @@
                             <label for="quiz-instructions" class="form-label">
                                 Instructions <span class="text-optional">— optional</span>
                             </label>
-                            <textarea id="quiz-instructions" name="instructions" class="form-control" rows="3"
+                            <textarea id="quiz-instructions" name="instructions" class="form-control" maxlength="255" rows="3"
                                 placeholder="Instructions for taking this quiz...">{{ old('instructions', $pepsol_quiz->instructions) }}</textarea>
                         </div>
 
@@ -629,15 +629,28 @@
             if (el) el.classList.add('is-invalid');
         }
 
+        // Quotes and signs such as < must not break the fields they are placed in.
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text === null || text === undefined ? '' : text;
+            return div.innerHTML.replace(/"/g, '&quot;');
+        }
+
+        // Members have answered these, so removing them would erase those answers.
+        const answeredQuestionIds = new Set(@json($answeredQuestionIds));
+        const answeredOptionIds = new Set(@json($answeredOptionIds));
+        const lockedButton =
+            '<button type="button" class="btn btn-outline-secondary btn-sm" disabled title="Members have answered this, so it cannot be removed"><i class="fas fa-lock mr-1" aria-hidden="true"></i> Answered</button>';
+
         function addQuestion(questionData = null) {
             questionCounter++;
             const questionNum = questionData ? questionData.num : questionCounter;
             const questionId = `question_${questionNum}`;
             const container = document.getElementById('questions-container');
 
-            const questionText = questionData ? questionData.question_text : '';
-            const explanation = questionData ? (questionData.explanation || '') : '';
-            const reference = questionData ? (questionData.reference || '') : '';
+            const questionText = questionData ? escapeHtml(questionData.question_text) : '';
+            const explanation = questionData ? escapeHtml(questionData.explanation) : '';
+            const reference = questionData ? escapeHtml(questionData.reference) : '';
             const points = questionData ? questionData.points : 1;
             const sortOrder = questionData ? questionData.sort_order : (container.children.length);
             const existingId = questionData ? questionData.id : '';
@@ -655,9 +668,9 @@
                             <span class="ewm-toggle-icon" style="width:30px;height:30px;" aria-hidden="true">
                                 <i class="fas fa-angle-down"></i>
                             </span>
-                            <button type="button" class="btn btn-outline-danger btn-sm" data-action="remove-question" aria-label="Remove question ${questionNum}">
+                            ${answeredQuestionIds.has(Number(existingId)) ? lockedButton : `<button type="button" class="btn btn-outline-danger btn-sm" data-action="remove-question" aria-label="Remove question ${questionNum}">
                                 <i class="fas fa-trash mr-1"></i> Remove
-                            </button>
+                            </button>`}
                         </div>
                     </header>
                     <div class="card-body-collapse">
@@ -682,7 +695,7 @@
                                     <label for="question-reference-${questionId}" class="form-label">
                                         Scripture Reference <span class="text-optional">— optional</span>
                                     </label>
-                                    <input type="text" id="question-reference-${questionId}" name="questions[${questionNum}][reference]" class="form-control" placeholder="e.g. John 3:16" value="${reference}">
+                                    <input type="text" id="question-reference-${questionId}" name="questions[${questionNum}][reference]" class="form-control" maxlength="255" placeholder="e.g. John 3:16" value="${reference}">
                                 </div>
 
                                 <div class="col-md-2 mb-3">
@@ -741,7 +754,7 @@
             const container = document.getElementById(`options-${questionId}`);
             const optionCount = container.children.length;
 
-            const optionText = optionData ? optionData.option_text : '';
+            const optionText = optionData ? escapeHtml(optionData.option_text) : '';
             const isCorrect = optionData ? optionData.is_correct : false;
             const sortOrder = optionData ? optionData.sort_order : optionCount;
             const existingId = optionData ? optionData.id : '';
@@ -764,9 +777,9 @@
                             </div>
                         </div>
                         <div class="col-md-2">
-                            <button type="button" class="btn btn-outline-danger btn-sm w-100" data-action="remove-option">
+                            ${answeredOptionIds.has(Number(existingId)) ? lockedButton : `<button type="button" class="btn btn-outline-danger btn-sm w-100" data-action="remove-option">
                                 <i class="fas fa-trash"></i> Remove
-                            </button>
+                            </button>`}
                         </div>
                     </div>
                     <input type="hidden" name="questions[${questionNum}][options][${optionNum}][is_correct]" value="${isCorrect ? '1' : '0'}" class="correct-hidden">
@@ -868,11 +881,24 @@
 
         // Populate existing questions
         function populateExistingQuestions() {
-            const questions = @json($pepsol_quiz->questions);
+            @if ($errors->any())
+                // The page came back with an error: show what was typed, not what is saved.
+                const questions = Object.values(@json(old('questions', []))).map(question => ({
+                    ...question,
+                    options: Object.values(question.options || {}).map(option => ({
+                        ...option,
+                        is_correct: option.is_correct == 1
+                    }))
+                }));
+                questionCounter = questions.length;
+                optionCounter = questions.reduce((total, question) => total + question.options.length, 0);
+            @else
+                const questions = @json($pepsol_quiz->questions);
+            @endif
             questions.forEach((question, index) => {
                 const questionData = {
                     num: index + 1,
-                    id: question.id,
+                    id: question.id || '',
                     question_text: question.question_text,
                     explanation: question.explanation,
                     reference: question.reference,
@@ -880,7 +906,7 @@
                     sort_order: question.sort_order,
                     options: question.options.map((option, optIndex) => ({
                         num: optIndex + 1 + optionCounter,
-                        id: option.id,
+                        id: option.id || '',
                         option_text: option.option_text,
                         is_correct: option.is_correct,
                         sort_order: option.sort_order

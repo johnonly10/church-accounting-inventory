@@ -13,7 +13,7 @@ class PepsolLessonProgressController extends Controller
     {
         $user = auth()->user();
 
-        $lessonModel = PepsolLesson::find($lesson);
+        $lessonModel = PepsolLesson::published()->find($lesson);
 
         if (!$lessonModel) {
             return back()->with('error', 'Lesson not found.');

@@ -18,7 +18,7 @@ class HomeController extends Controller
 
         $events = Event::orderBy('start_at')->get();
 
-        $pepsolNames = PepsolName::withCount('lessons')
+        $pepsolNames = PepsolName::withCount(['lessons' => fn($query) => $query->published()])
             ->having('lessons_count', '>', 0)
             ->orderBy('name')
             ->get();

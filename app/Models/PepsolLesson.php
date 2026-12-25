@@ -20,6 +20,19 @@ class PepsolLesson extends Model
         'image',
     ];
 
+    /**
+     * Lessons visitors may see. A draft or deleted module hides its lessons.
+     */
+    public function scopePublished($query)
+    {
+        return $query->whereHas('pepsol', fn($pepsol) => $pepsol->where('status', 'published'));
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->pepsol?->status === 'published';
+    }
+
     public function pepsol()
     {
         return $this->belongsTo(Pepsol::class, 'pepsol_id');

@@ -18,7 +18,6 @@ use App\Http\Controllers\FinancePDFController;
 use App\Http\Controllers\FinanceReportController;
 use App\Http\Controllers\Guest\AboutController;
 use App\Http\Controllers\Guest\ContactController;
-use App\Http\Controllers\Guest\GProfileController;
 use App\Http\Controllers\Guest\HomeController;
 use App\Http\Controllers\Guest\PepsolController;
 use App\Http\Controllers\Guest\PepsolLessonProgressController;
@@ -29,13 +28,10 @@ use App\Http\Controllers\Leader\LDashboardController;
 use App\Http\Controllers\Leader\LEventController;
 use App\Http\Controllers\Leader\LPepsolCategoriesController;
 use App\Http\Controllers\Leader\LPepsolController;
-use App\Http\Controllers\Leader\LPepsolName;
 use App\Http\Controllers\Leader\LPepsolNameController;
 use App\Http\Controllers\Leader\LPepsolQuizController;
 use App\Http\Controllers\Leader\LPepsolQuizResultController;
-use App\Http\Controllers\Leader\LPepsolTypes;
 use App\Http\Controllers\Leader\LPepsolTypesController;
-use App\Http\Controllers\Leader\LSilderController;
 use App\Http\Controllers\LeaderController;
 use App\Http\Controllers\Member\MProfileController;
 use App\Http\Controllers\MinistryController;
@@ -49,9 +45,6 @@ use App\Http\Controllers\RevenueTypeController;
 use App\Http\Controllers\SignatureController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\AgentFriendly;
-use App\Livewire\Auth\ForgotPassword;
-use App\Models\ExpenseCategory;
-use App\Models\Signature;
 use FontLib\Table\Type\name;
 use Illuminate\Support\Facades\Route;
 
@@ -62,7 +55,8 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(AgentFriendly::class)->group(function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
     Route::get('/about', [AboutController::class, 'index'])->name('about');
-    Route::resource('/contact', ContactController::class)->names('contact');
+    Route::resource('/contact', ContactController::class)->only(['index', 'store'])->names('contact')
+        ->middlewareFor('store', ['auth', 'throttle:5,1']);
     Route::get('/pepsol', [PepsolController::class, 'index'])->name('pepsol.index');
     Route::get('/pepsol/{pepsolName}/lessons', [PepsolController::class, 'lesson'])->name('pepsol.lessons');
     Route::get('/pepsol/{pepsolName}/lessons/{lesson}', [PepsolController::class, 'details'])
@@ -124,7 +118,8 @@ Route::middleware(['auth', 'roletype:STAFF,LEADER'])->group(function () {
 // Member Routes
 
 Route::middleware(['auth', 'roletype:MEMBER'])->prefix('member')->name('member.')->group(function () {
-    Route::resource('profiles', MProfileController::class);
+    Route::resource('profiles', MProfileController::class)->only(['index', 'edit', 'update']);
+    Route::put('password', [MProfileController::class, 'updatePassword'])->middleware('throttle:6,1')->name('password.update');
 });
 
 
@@ -133,41 +128,44 @@ Route::middleware(['auth', 'roletype:MEMBER'])->prefix('member')->name('member.'
 Route::middleware(['auth', 'roletype:LEADER'])->prefix('leader')->name('leader.')->group(function () {
 
     Route::get('/', [LDashboardController::class, 'index'])->name('dashboard.index');
-    Route::resource('images', ImageController::class);
+    Route::resource('images', ImageController::class)->except('show');
 
-    Route::resource('events', LEventController::class);
+    Route::resource('events', LEventController::class)->except(['show', 'destroy']);
+    Route::get('events-archive', [LEventController::class, 'archived'])->name('events.archived');
+    Route::patch('events/{event}/archive', [LEventController::class, 'archive'])->name('events.archive');
+    Route::patch('events/{id}/restore', [LEventController::class, 'restore'])->name('events.restore');
+    Route::delete('events/{id}/force-delete', [LEventController::class, 'forceDelete'])->name('events.forceDelete');
 
 
-    Route::resource('pepsol-categories', LPepsolCategoriesController::class);
+    Route::resource('pepsol-categories', LPepsolCategoriesController::class)->except(['show', 'destroy']);
     Route::get('pepsol-categories-archive', [LPepsolCategoriesController::class, 'archived'])->name('pepsol-categories.archived');
     Route::patch('pepsol-categories/{pepsolCategory}/archive', [LPepsolCategoriesController::class, 'archive'])->name('pepsol-categories.archive');
     Route::patch('pepsol-categories/{id}/restore', [LPepsolCategoriesController::class, 'restore'])->name('pepsol-categories.restore');
     Route::delete('pepsol-categories/{id}/force-delete', [LPepsolCategoriesController::class, 'forceDelete'])->name('pepsol-categories.forceDelete');
 
-    Route::resource('pepsol-types', LPepsolTypesController::class);
+    Route::resource('pepsol-types', LPepsolTypesController::class)->except(['show', 'destroy']);
     Route::get('pepsol-types-archive', [LPepsolTypesController::class, 'archived'])->name('pepsol-types.archived');
     Route::patch('pepsol-types/{pepsolType}/archive', [LPepsolTypesController::class, 'archive'])->name('pepsol-types.archive');
     Route::patch('pepsol-types/{id}/restore', [LPepsolTypesController::class, 'restore'])->name('pepsol-types.restore');
-    Route::delete('pepsol=types/{id}/force-delete', [LPepsolTypesController::class, 'forceDelete'])->name('pepsol-types.forceDelete');
+    Route::delete('pepsol-types/{id}/force-delete', [LPepsolTypesController::class, 'forceDelete'])->name('pepsol-types.forceDelete');
 
 
 
 
-    Route::resource('pepsol', LPepsolController::class);
+    Route::resource('pepsol', LPepsolController::class)->except('show');
 
-    Route::resource('sliders', LSilderController::class);
-    Route::resource('pepsol-names', LPepsolNameController::class);
+    Route::resource('pepsol-names', LPepsolNameController::class)->except('show');
 
-    Route::resource('pepsol-quiz', LPepsolQuizController::class);
+    Route::resource('pepsol-quiz', LPepsolQuizController::class)->except('show');
 
-    Route::resource('pepsol-results', LPepsolQuizResultController::class);
+    Route::resource('pepsol-results', LPepsolQuizResultController::class)->only(['index', 'show', 'destroy']);
 
 
     Route::get('contacts', [LContactController::class, 'index'])->name('contacts.index');
     Route::get('contacts/show/{id}', [LContactController::class, 'show'])->name('contacts.show');
     Route::get('contacts/reply/{id}', [LContactController::class, 'reply'])->name('contacts.reply');
     Route::post('contacts/send-reply/{id}', [LContactController::class, 'sendReply'])->name('contacts.send-reply');
-    Route::delete('contacts/{id}', [LContactController::class, 'destroy'])->name('destroy');
+    Route::delete('contacts/{id}', [LContactController::class, 'destroy'])->name('contacts.destroy');
 });
 
 
@@ -285,5 +283,3 @@ Route::middleware(['auth', 'roletype:STAFF'])->prefix('staff')->name('staff.')->
     // ADMIN PROFILE
     // Route::resource('profile', ProfileController::class);
 });
-
-require __DIR__ . '/auth.php';
