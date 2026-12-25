@@ -71,6 +71,16 @@ class User extends Authenticatable
             ->implode('');
     }
 
+    /**
+     * Address of a member's photo, or null when there is none or its file is missing.
+     */
+    public function photoUrl(): ?string
+    {
+        return $this->path && is_file(public_path('storage/' . $this->path))
+            ? asset('storage/' . $this->path)
+            : null;
+    }
+
 
     public function department()
     {

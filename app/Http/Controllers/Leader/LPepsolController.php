@@ -3,26 +3,33 @@
 namespace App\Http\Controllers\Leader;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Pepsol\Lesson\SaveLessonRequest;
 use App\Models\Pepsol;
 use App\Models\PepsolCategory;
 use App\Models\PepsolLesson;
 use App\Models\PepsolLessonBlock;
-use App\Models\PepsolLessonParts;
 use App\Models\PepsolName;
 use App\Models\PepsolTopic;
 use App\Models\PepsolType;
+use App\Models\PepsolUserLessonProgress;
+use App\Models\PepsolUserQuizAttempt;
+use App\Support\PublicImage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 class LPepsolController extends Controller
 {
+    private const COVERS = 'Images/Pepsol/Lesson';
+
+    private const BLOCKS = 'Images/Pepsol/Blocks';
+
     public function index(Request $request)
     {
         $query = Pepsol::with([
             'category',
             'type',
             'creator',
+            'lessons' => fn($q) => $q->withCount('quizzes')->orderBy('id'),
             'lessons.name',
             'lessons.topic',
         ]);
@@ -30,8 +37,10 @@ class LPepsolController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->whereHas('lessons', function ($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                    ->orWhere('subtitle', 'like', "%{$search}%");
+                $q->where(function ($q) use ($search) {
+                    $q->where('title', 'like', "%{$search}%")
+                        ->orWhere('subtitle', 'like', "%{$search}%");
+                });
             });
         }
 
@@ -43,7 +52,7 @@ class LPepsolController extends Controller
             $query->where('pepsol_category_id', $request->category);
         }
 
-        $pepsols = $query->latest()->paginate(12);
+        $pepsols = $query->latest()->latest('id')->paginate(12)->withQueryString();
 
         $categories = PepsolCategory::withCount('pepsols')
             ->orderBy('name')
@@ -64,378 +73,228 @@ class LPepsolController extends Controller
         return view('leader.pepsol.create', compact('categories', 'types', 'topics', 'names'));
     }
 
-    public function store(Request $request)
+    public function store(SaveLessonRequest $request)
     {
-        // dd($request->all());
-        $request->validate([
-            'category' => 'nullable|exists:pepsol_categories,id',
-            'pepsol_name_id' => 'nullable|exists:pepsol_names,id',
-            'pepsol_topic_id' => 'nullable|exists:pepsol_topics,id',
-            'type' => 'nullable|exists:pepsol_types,id',
-            'status' => 'required|in:published,draft',
-            'description' => 'nullable|string',
-            'guidelines' => 'nullable|string',
-            'orientation' => 'nullable|string',
-            'lesson_title' => 'required|string|max:255',
-            'lesson_subtitle' => 'nullable|string|max:255',
-            'lesson_summary' => 'nullable|string',
-            'lesson_cover' => 'nullable|image|max:2048',
-            'parts' => 'nullable|array',
-        ]);
-
-        DB::beginTransaction();
+        $newFiles = [];
 
         try {
-            $pepsol = Pepsol::create([
-                'pepsol_category_id' => $request->category,
-                'pepsol_type_id' => $request->type,
-                'created_by' => auth()->id(),
-                'name' => $request->lesson_title,
-                'description' => $request->description,
-                'rules' => $request->guidelines,
-                'orientation' => $request->orientation,
-                'status' => $request->status,
-            ]);
+            DB::transaction(function () use ($request, &$newFiles) {
+                $pepsol = Pepsol::create([
+                    'pepsol_category_id' => $request->category,
+                    'pepsol_type_id' => $request->type,
+                    'created_by' => auth()->id(),
+                    'description' => $request->description,
+                    'guidelines' => $request->guidelines,
+                    'orientation' => $request->orientation,
+                    'status' => $request->status,
+                ]);
 
-            $coverPath = null;
-            if ($request->hasFile('lesson_cover')) {
-                $file = $request->file('lesson_cover');
-                $filename = time() . '_' . $file->getClientOriginalName();
-                $destinationPath = public_path('Images/Pepsol/Lesson');
+                $cover = $request->hasFile('lesson_cover')
+                    ? $newFiles[] = PublicImage::store($request->file('lesson_cover'), self::COVERS)
+                    : null;
 
-                if (!file_exists($destinationPath)) {
-                    mkdir($destinationPath, 0777, true);
-                }
+                $lesson = $pepsol->lessons()->create($this->lessonData($request) + ['image' => $cover]);
 
-                $file->move($destinationPath, $filename);
-                $coverPath = 'Images/Pepsol/Lesson/' . $filename;
-            }
-
-            $lesson = PepsolLesson::create([
-                'pepsol_id' => $pepsol->id,
-                'pepsol_name_id' => $request->pepsol_name_id,
-                'pepsol_topic_id' => $request->pepsol_topic_id,
-                'title' => $request->lesson_title,
-                'subtitle' => $request->lesson_subtitle,
-                'summary' => $request->lesson_summary,
-                'image' => $coverPath,
-            ]);
-
-            if ($request->has('parts') && is_array($request->parts)) {
-                foreach ($request->parts as $partData) {
-                    if (empty($partData['part_key'])) {
-                        continue;
-                    }
-
-                    $part = PepsolLessonParts::create([
-                        'pepsol_lesson_id' => $lesson->id,
-                        'part_key' => $partData['part_key'],
-                    ]);
-
-                    if (isset($partData['blocks']) && is_array($partData['blocks'])) {
-                        foreach ($partData['blocks'] as $blockData) {
-                            $blockType = $blockData['block_type'] ?? null;
-                            $content = $blockData['content'] ?? null;
-                            $reference = $blockData['reference'] ?? null;
-                            $media = null;
-                            $sortOrder = $blockData['sort_order'] ?? 0;
-
-                            if ($blockType && $content instanceof \Illuminate\Http\UploadedFile) {
-                                $filename = time() . '_' . $content->getClientOriginalName();
-                                $destinationPath = public_path('Images/Pepsol/Blocks');
-
-                                if (!file_exists($destinationPath)) {
-                                    mkdir($destinationPath, 0777, true);
-                                }
-
-                                $content->move($destinationPath, $filename);
-                                $media = 'Images/Pepsol/Blocks/' . $filename;
-                                $content = null;
-                            }
-
-                            PepsolLessonBlock::create([
-                                'pepsol_lesson_part_id' => $part->id,
-                                'block_type' => $blockType,
-                                'content' => $content,
-                                'reference' => $reference,
-                                'media' => $media,
-                                'sort_order' => $sortOrder,
-                            ]);
-                        }
-                    }
-                }
-            }
-
-            DB::commit();
-
-            return redirect()->route('leader.pepsol.index')
-                ->with('success', 'Discipleship module created successfully!');
-        } catch (\Exception $e) {
-            DB::rollBack();
-
-            if (isset($coverPath) && $coverPath) {
-                $fullPath = public_path($coverPath);
-                if (file_exists($fullPath)) {
-                    unlink($fullPath);
-                }
-            }
-
-            return back()->withErrors(['error' => 'Failed to create module: ' . $e->getMessage()])->withInput();
+                $this->addParts($lesson, $request->input('parts', []), $request->file('parts', []), $newFiles);
+            });
+        } catch (\Throwable $e) {
+            return $this->failed($e, $newFiles, 'The module could not be saved. Your entries are still here, so please try again.');
         }
+
+        return redirect()->route('leader.pepsol.index')
+            ->with('success', 'Discipleship module created successfully!');
     }
 
-    public function edit($id)
+    public function edit(Request $request, $id)
     {
         $pepsol = Pepsol::with([
             'category',
             'type',
             'creator',
-            'lessons.parts.blocks',
+            'lessons' => fn($query) => $query->orderBy('id'),
+            'lessons.parts.blocks' => fn($query) => $query->orderBy('sort_order')->orderBy('id'),
         ])->findOrFail($id);
+
+        // A module can hold several sessions. The first one opens unless another is chosen.
+        $firstLesson = $request->filled('lesson')
+            ? $pepsol->lessons->firstWhere('id', (int) $request->input('lesson')) ?? abort(404)
+            : $pepsol->lessons->first();
 
         $categories = PepsolCategory::orderBy('id')->get();
         $types = PepsolType::orderBy('id')->get();
         $names = PepsolName::orderBy('name')->get();
-        $topics = PepsolTopic::orderBy('name')->get();
+        $topics = PepsolTopic::orderBy('id')->get();
 
-        return view('leader.pepsol.edit', compact('pepsol', 'categories', 'types', 'names', 'topics'));
+        return view('leader.pepsol.edit', compact('pepsol', 'firstLesson', 'categories', 'types', 'names', 'topics'));
     }
 
-    public function update(Request $request, $id)
+    public function update(SaveLessonRequest $request, $id)
     {
-        $request->validate([
-            'category' => 'nullable|exists:pepsol_categories,id',
-            'type' => 'nullable|exists:pepsol_types,id',
-            'pepsol_name_id' => 'nullable|exists:pepsol_names,id',
-            'pepsol_topic_id' => 'nullable|exists:pepsol_topics,id',
-            'status' => 'required|in:published,draft',
-            'description' => 'nullable|string',
-            'guidelines' => 'nullable|string',
-            'orientation' => 'nullable|string',
-            'lesson_title' => 'required|string|max:255',
-            'lesson_subtitle' => 'nullable|string|max:255',
-            'lesson_summary' => 'nullable|string',
-            'lesson_cover' => 'nullable|image|max:2048',
-            'remove_lesson_cover' => 'nullable|boolean',
-            'new_parts' => 'nullable|array',
-            'existing_parts' => 'nullable|array',
-        ]);
+        $pepsol = Pepsol::findOrFail($id);
 
-        DB::beginTransaction();
+        $lesson = $request->filled('lesson_id')
+            ? $pepsol->lessons()->findOrFail($request->input('lesson_id'))
+            : $pepsol->lessons()->orderBy('id')->first();
+
+        $newFiles = [];
+        $oldFiles = [];
 
         try {
-            $pepsol = Pepsol::findOrFail($id);
-
-            $pepsol->update([
-                'pepsol_category_id' => $request->category,
-                'pepsol_type_id' => $request->type,
-                'description' => $request->description,
-                'rules' => $request->guidelines,
-                'orientation' => $request->orientation,
-                'status' => $request->status,
-            ]);
-
-            $lesson = $pepsol->lessons()->first();
-            $coverPath = $lesson ? $lesson->image : null;
-
-            if ($request->has('remove_lesson_cover') && $request->remove_lesson_cover) {
-                if ($coverPath) {
-                    $fullPath = public_path($coverPath);
-                    if (file_exists($fullPath)) {
-                        unlink($fullPath);
-                    }
-                }
-                $coverPath = null;
-            }
-
-            if ($request->hasFile('lesson_cover')) {
-                if ($coverPath) {
-                    $fullPath = public_path($coverPath);
-                    if (file_exists($fullPath)) {
-                        unlink($fullPath);
-                    }
-                }
-                $file = $request->file('lesson_cover');
-                $filename = time() . '_' . $file->getClientOriginalName();
-                $destinationPath = public_path('Images/Pepsol/Lesson');
-                if (!file_exists($destinationPath)) {
-                    mkdir($destinationPath, 0777, true);
-                }
-                $file->move($destinationPath, $filename);
-                $coverPath = 'Images/Pepsol/Lesson/' . $filename;
-            }
-
-            if ($lesson) {
-                $lesson->update([
-                    'pepsol_name_id' => $request->pepsol_name_id,
-                    'pepsol_topic_id' => $request->pepsol_topic_id,
-                    'title' => $request->lesson_title,
-                    'subtitle' => $request->lesson_subtitle,
-                    'summary' => $request->lesson_summary,
-                    'image' => $coverPath,
+            DB::transaction(function () use ($request, $pepsol, $lesson, &$newFiles, &$oldFiles) {
+                $pepsol->update([
+                    'pepsol_category_id' => $request->category,
+                    'pepsol_type_id' => $request->type,
+                    'description' => $request->description,
+                    'guidelines' => $request->guidelines,
+                    'orientation' => $request->orientation,
+                    'status' => $request->status,
                 ]);
-            } else {
-                $lesson = PepsolLesson::create([
-                    'pepsol_id' => $pepsol->id,
-                    'pepsol_name_id' => $request->pepsol_name_id,
-                    'pepsol_topic_id' => $request->pepsol_topic_id,
-                    'title' => $request->lesson_title,
-                    'subtitle' => $request->lesson_subtitle,
-                    'summary' => $request->lesson_summary,
-                    'image' => $coverPath,
-                ]);
-            }
 
-            if ($request->has('existing_parts') && is_array($request->existing_parts)) {
-                $existingPartIds = array_keys($request->existing_parts);
+                $cover = $lesson?->image;
 
-                PepsolLessonParts::where('pepsol_lesson_id', $lesson->id)
-                    ->whereNotIn('id', $existingPartIds)
-                    ->delete();
-
-                foreach ($request->existing_parts as $partId => $partData) {
-                    $part = PepsolLessonParts::find($partId);
-
-                    if (!$part || empty($partData['part_key'])) {
-                        continue;
-                    }
-
-                    $part->update([
-                        'part_key' => $partData['part_key'],
-                    ]);
-
-                    if (isset($partData['blocks']) && is_array($partData['blocks'])) {
-                        $existingBlockIds = [];
-
-                        foreach ($partData['blocks'] as $blockId => $blockData) {
-                            if (is_numeric($blockId)) {
-                                $existingBlockIds[] = $blockId;
-                                $block = PepsolLessonBlock::find($blockId);
-
-                                if ($block) {
-                                    $block->update([
-                                        'block_type' => $blockData['block_type'] ?? $block->block_type,
-                                        'content' => $blockData['content'] ?? $block->content,
-                                        'reference' => $blockData['reference'] ?? $block->reference,
-                                        'sort_order' => $blockData['sort_order'] ?? $block->sort_order,
-                                    ]);
-                                }
-                            }
-                        }
-
-                        if (!empty($existingBlockIds)) {
-                            PepsolLessonBlock::where('pepsol_lesson_part_id', $part->id)
-                                ->whereNotIn('id', $existingBlockIds)
-                                ->delete();
-                        }
-                    }
-
-                    if (isset($partData['new_blocks']) && is_array($partData['new_blocks'])) {
-                        foreach ($partData['new_blocks'] as $newBlockData) {
-                            PepsolLessonBlock::create([
-                                'pepsol_lesson_part_id' => $part->id,
-                                'block_type' => $newBlockData['block_type'] ?? 'paragraph',
-                                'content' => $newBlockData['content'] ?? null,
-                                'reference' => $newBlockData['reference'] ?? null,
-                                'media' => null,
-                                'sort_order' => $newBlockData['sort_order'] ?? 0,
-                            ]);
-                        }
-                    }
+                if ($cover && ($request->boolean('remove_lesson_cover') || $request->hasFile('lesson_cover'))) {
+                    $oldFiles[] = $cover;
+                    $cover = null;
                 }
-            } else {
-                PepsolLessonParts::where('pepsol_lesson_id', $lesson->id)->delete();
-            }
 
-            if ($request->has('new_parts') && is_array($request->new_parts)) {
-                foreach ($request->new_parts as $partKey => $partData) {
-                    if (empty($partData['part_key'])) {
-                        continue;
-                    }
-
-                    $part = PepsolLessonParts::create([
-                        'pepsol_lesson_id' => $lesson->id,
-                        'part_key' => $partData['part_key'],
-                    ]);
-
-                    if (isset($partData['blocks']) && is_array($partData['blocks'])) {
-                        foreach ($partData['blocks'] as $blockData) {
-                            PepsolLessonBlock::create([
-                                'pepsol_lesson_part_id' => $part->id,
-                                'block_type' => $blockData['block_type'] ?? 'paragraph',
-                                'content' => $blockData['content'] ?? null,
-                                'reference' => $blockData['reference'] ?? null,
-                                'media' => null,
-                                'sort_order' => $blockData['sort_order'] ?? 0,
-                            ]);
-                        }
-                    }
+                if ($request->hasFile('lesson_cover')) {
+                    $newFiles[] = $cover = PublicImage::store($request->file('lesson_cover'), self::COVERS);
                 }
-            }
 
-            DB::commit();
+                $data = $this->lessonData($request) + ['image' => $cover];
 
-            return redirect()->route('leader.pepsol.index')
-                ->with('success', 'Discipleship module updated successfully!');
-        } catch (\Exception $e) {
-            DB::rollBack();
-
-            if (isset($coverPath) && $coverPath && $request->hasFile('lesson_cover')) {
-                $fullPath = public_path($coverPath);
-                if (file_exists($fullPath)) {
-                    unlink($fullPath);
+                if ($lesson) {
+                    $lesson->update($data);
+                } else {
+                    $lesson = $pepsol->lessons()->create($data);
                 }
-            }
 
-            return back()->withErrors(['error' => 'Failed to update module: ' . $e->getMessage()])->withInput();
+                $this->updateParts($lesson, $request->input('existing_parts', []));
+                $this->addParts($lesson, $request->input('new_parts', []), $request->file('new_parts', []), $newFiles);
+            });
+        } catch (\Throwable $e) {
+            return $this->failed($e, $newFiles, 'The module could not be updated. Your entries are still here, so please try again.');
         }
+
+        $this->deleteUnusedFiles($oldFiles);
+
+        return redirect()->route('leader.pepsol.index')
+            ->with('success', 'Discipleship module updated successfully!');
     }
-
-
 
     public function destroy($id)
     {
-        DB::beginTransaction();
+        $pepsol = Pepsol::with('lessons.parts.blocks')->findOrFail($id);
+        $lessonIds = $pepsol->lessons->pluck('id');
 
-        try {
-            $pepsol = Pepsol::with(['lessons.parts.blocks'])->findOrFail($id);
+        // The database deletes the members' progress and quiz results together with the lessons.
+        $used = PepsolUserLessonProgress::whereIn('pepsol_lesson_id', $lessonIds)->exists()
+            || PepsolUserQuizAttempt::whereHas('quiz', fn($query) => $query->whereIn('pepsol_lesson_id', $lessonIds))->exists();
 
-            foreach ($pepsol->lessons as $lesson) {
-                if ($lesson->image) {
-                    Storage::disk('public')->delete($lesson->image);
+        if ($used) {
+            return redirect()->route('leader.pepsol.index')
+                ->with('error', 'Members have already studied this module, so deleting it would erase their progress and quiz results. Set it to Draft to hide it instead.');
+        }
+
+        $files = $pepsol->lessons->pluck('image')
+            ->merge($pepsol->lessons->flatMap->parts->flatMap->blocks->pluck('media'))
+            ->filter()
+            ->all();
+
+        DB::transaction(function () use ($pepsol) {
+            $pepsol->lessons()->delete();
+            $pepsol->delete();
+        });
+
+        $this->deleteUnusedFiles($files);
+
+        return redirect()->route('leader.pepsol.index')
+            ->with('success', 'Discipleship module deleted successfully!');
+    }
+
+    private function lessonData(Request $request): array
+    {
+        return [
+            'pepsol_name_id' => $request->pepsol_name_id,
+            'pepsol_topic_id' => $request->pepsol_topic_id,
+            'title' => $request->lesson_title,
+            'subtitle' => $request->lesson_subtitle,
+            'summary' => $request->lesson_summary,
+        ];
+    }
+
+    /**
+     * Add sections with their blocks. A block can also be an image, sent as the "content" file.
+     */
+    private function addParts(PepsolLesson $lesson, array $parts, array $files, array &$newFiles): void
+    {
+        foreach ($parts as $partKey => $partData) {
+            $part = $lesson->parts()->create(['part_key' => $partData['part_key']]);
+
+            foreach ($partData['blocks'] ?? [] as $blockKey => $blockData) {
+                $file = $files[$partKey]['blocks'][$blockKey]['content'] ?? null;
+                $media = null;
+
+                if ($file && str_starts_with((string) $file->getMimeType(), 'image/')) {
+                    $newFiles[] = $media = PublicImage::store($file, self::BLOCKS);
                 }
 
-                foreach ($lesson->parts as $part) {
-                    foreach ($part->blocks as $block) {
-                        if ($block->image) {
-                            Storage::disk('public')->delete($block->image);
-                        }
-                        if ($block->video) {
-                            Storage::disk('public')->delete($block->video);
-                        }
-                        if ($block->file) {
-                            Storage::disk('public')->delete($block->file);
-                        }
-                    }
+                $part->blocks()->create($this->blockData($blockData) + ['media' => $media]);
+            }
+        }
+    }
 
-                    $part->blocks()->delete();
-                }
+    /**
+     * Save the sections that were already there, and delete the sections and blocks removed on the page.
+     */
+    private function updateParts(PepsolLesson $lesson, array $parts): void
+    {
+        $lesson->parts()->whereNotIn('id', array_keys($parts))->delete();
 
-                $lesson->parts()->delete();
+        foreach ($lesson->parts()->get() as $part) {
+            $partData = $parts[$part->id];
+            $blocks = $partData['blocks'] ?? [];
+
+            $part->update(['part_key' => $partData['part_key']]);
+            $part->blocks()->whereNotIn('id', array_keys($blocks))->delete();
+
+            foreach ($part->blocks()->get() as $block) {
+                $block->update($this->blockData($blocks[$block->id]));
             }
 
-            $pepsol->lessons()->delete();
+            foreach ($partData['new_blocks'] ?? [] as $blockData) {
+                $part->blocks()->create($this->blockData($blockData));
+            }
+        }
+    }
 
-            $pepsol->delete();
+    private function blockData(array $data): array
+    {
+        return [
+            'block_type' => $data['block_type'],
+            'content' => $data['content'] ?? null,
+            'reference' => $data['reference'] ?? null,
+            'sort_order' => $data['sort_order'] ?? 0,
+        ];
+    }
 
-            DB::commit();
+    private function failed(\Throwable $e, array $newFiles, string $message)
+    {
+        report($e);
+        array_map(PublicImage::delete(...), $newFiles);
 
-            return redirect()->route('leader.pepsol.index')
-                ->with('success', 'Discipleship module deleted successfully!');
-        } catch (\Exception $e) {
-            DB::rollBack();
+        return back()->withErrors(['error' => $message])->withInput();
+    }
 
-            return back()->withErrors(['error' => 'Failed to delete module: ' . $e->getMessage()]);
+    /**
+     * Lessons added by the seeders can share one picture, so keep a file that is still in use.
+     */
+    private function deleteUnusedFiles(array $files): void
+    {
+        foreach ($files as $file) {
+            if (!PepsolLesson::where('image', $file)->exists() && !PepsolLessonBlock::where('media', $file)->exists()) {
+                PublicImage::delete($file);
+            }
         }
     }
 }

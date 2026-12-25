@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Revenue\RevenueCashCount;
 
+use App\Models\RevenueCashCount;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreRevenueCashCountRequest extends FormRequest
@@ -12,6 +13,18 @@ class StoreRevenueCashCountRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    /**
+     * An empty box means none of that bill or coin was counted.
+     */
+    protected function prepareForValidation(): void
+    {
+        foreach (array_keys(RevenueCashCount::DENOMINATIONS) as $field) {
+            if ($this->input($field) === null) {
+                $this->merge([$field => 0]);
+            }
+        }
     }
 
     /**

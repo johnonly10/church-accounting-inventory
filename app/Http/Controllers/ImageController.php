@@ -39,17 +39,12 @@ class ImageController extends Controller
     public function store(StoreImageRequest $request)
     {
         $this->imageService->store(
-            $request->validdated(),
+            $request->validated(),
             $request->boolean('is_active'),
-            $request->file('ath')
+            $request->file('path')
         );
         return redirect()->route('leader.images.index')->with('success', 'Image saved successfully.');
     }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(Image $image) {}
 
     /**
      * Show the form for editing the specified resource.

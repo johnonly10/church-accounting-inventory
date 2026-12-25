@@ -11,25 +11,32 @@ class LPepsolQuizResultController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
         $attempts = PepsolUserQuizAttempt::with(['user', 'quiz'])
-            ->when(request('status'), function ($query) {
-                return $query->where('status', request('status'));
+            ->when($request->filled('status'), function ($query) use ($request) {
+                // The database spells this status "abondoned".
+                $status = $request->input('status') === 'abandoned'
+                    ? ['abandoned', 'abondoned']
+                    : [$request->input('status')];
+
+                $query->whereIn('status', $status);
             })
-            ->when(request('passed'), function ($query) {
-                return $query->where('passed', request('passed'));
+            ->when($request->filled('passed'), function ($query) use ($request) {
+                $query->where('status', 'completed')->where('passed', $request->boolean('passed'));
             })
-            ->when(request('search'), function ($query) {
-                $search = request('search');
-                return $query->whereHas('user', function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%");
-                })->orWhereHas('quiz', function ($q) use ($search) {
-                    $q->where('title', 'like', "%{$search}%");
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $search = '%' . $request->input('search') . '%';
+
+                $query->where(function ($query) use ($search) {
+                    $query->whereHas('user', fn($q) => $q->where('name', 'like', $search))
+                        ->orWhereHas('quiz', fn($q) => $q->where('title', 'like', $search));
                 });
             })
             ->latest()
-            ->paginate(10);
+            ->latest('id')
+            ->paginate(10)
+            ->withQueryString();
 
         // Pass status options to view
         $statusOptions = [
@@ -40,51 +47,27 @@ class LPepsolQuizResultController extends Controller
 
         return view('leader.pepsol.result.index', compact('attempts', 'statusOptions'));
     }
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
 
     /**
-     * Store a newly created resource in storage.
+     * One attempt with every answer the member gave.
      */
-    public function store(Request $request)
+    public function show(PepsolUserQuizAttempt $pepsol_result)
     {
-        //
+        $attempt = $pepsol_result->load([
+            'user',
+            'quiz.lesson',
+            'answers.question.correctOption',
+            'answers.selectedOption',
+        ]);
+
+        return view('leader.pepsol.result.show', compact('attempt'));
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function destroy(PepsolUserQuizAttempt $pepsol_result)
     {
-        //
-    }
+        $pepsol_result->delete();
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return redirect()->route('leader.pepsol-results.index')
+            ->with('success', 'Quiz result deleted successfully.');
     }
 }

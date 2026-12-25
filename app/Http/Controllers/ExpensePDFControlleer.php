@@ -2,104 +2,29 @@
 
 namespace App\Http\Controllers;
 
-use Carbon\Carbon;
-use App\Models\Expense;
+use App\Http\Requests\Report\ReportFilterRequest;
 use App\Models\Category;
-use App\Models\Signature;
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
+use App\Services\FinanceReportService;
 use Barryvdh\DomPDF\Facade\Pdf as DomPdf;
+use Illuminate\Support\Carbon;
 
 class ExpensePDFControlleer extends Controller
 {
-    public function index(Request $request)
+    public function index(ReportFilterRequest $request, FinanceReportService $reports)
     {
-        $categories = Category::orderBy('type')->orderBy('code')->get();
+        $filters = $request->filters();
+        $expenses = $reports->expenses($filters)->get();
+        $method = $filters['paid'];
 
-        $expenses = $this->expenseQuery($request)->get();
-        $grandTotal = (int) $expenses->sum('amount');
+        $pdf = DomPdf::loadView('staff.pdf.expenses.index', [
+            'expenses' => $expenses,
+            'grandTotal' => $expenses->sum('amount'),
+            'selectedCategory' => $filters['category_id'] ? Category::withTrashed()->find($filters['category_id']) : null,
+            'selectedPaid' => $method,
+        ] + $reports->pdfDetails($filters, $method))->setPaper('a4', 'portrait');
 
-        $selectedCategory = null;
-        if ($request->filled('category_id')) {
-            $selectedCategory = $categories->firstWhere('id', (int) $request->category_id);
-        }
+        $filename = 'expense-reports_' . Carbon::now('Asia/Manila')->format('Y-m-d_His') . '.pdf';
 
-        // Get the selected payment method
-        $selectedPaid = $request->filled('paid') ? $request->paid : null;
-
-        // Map payment method to readable label
-        $paidLabels = [
-            'online' => 'Online',
-            'cash' => 'Cash',
-            '' => 'All Payments'
-        ];
-        $paidLabel = $paidLabels[$selectedPaid] ?? 'All Payments';
-
-        $dateFromLabel = $request->filled('date_from')
-            ? Carbon::parse($request->date_from)->format('F j, Y')
-            : 'N/A';
-
-        $dateToLabel = $request->filled('date_to')
-            ? Carbon::parse($request->date_to)->format('F j, Y')
-            : 'N/A';
-
-        $generatedAt = Carbon::now()->setTimezone('Asia/Manila')->format('F j, Y, g:i a');
-
-        // Get active signatures
-        $signatures = Signature::with('position')
-            ->where('is_active', true)
-            ->get();
-
-        $data = [
-            'expenses'         => $expenses,
-            'grandTotal'       => $grandTotal,
-            'selectedCategory' => $selectedCategory,
-            'selectedPaid'     => $selectedPaid,
-            'paidLabel'        => $paidLabel,
-            'dateFromLabel'    => $dateFromLabel,
-            'dateToLabel'      => $dateToLabel,
-            'generatedAt'      => $generatedAt,
-            'signatures'       => $signatures,
-        ];
-
-        $pdf = DomPdf::loadView('staff.pdf.expenses.index', $data)->setPaper('a4', 'portrait');
-
-        $filename = 'expense-reports_' . Carbon::now()->format('Y-m-d_His') . '.pdf';
-
-        return $request->boolean('download')
-            ? $pdf->download($filename)
-            : $pdf->stream($filename);
-    }
-
-    private function expenseQuery(Request $request)
-    {
-        $query = Expense::query()
-            ->with('category')
-            ->orderBy('date', 'desc');
-
-        if ($request->filled('category_id')) {
-            $query->where('category_id', $request->category_id);
-        }
-
-        if ($request->filled('paid')) {
-            $query->where('paid', $request->paid);
-        }
-
-        if ($request->filled('date_from') && $request->filled('date_to')) {
-            $from = $request->date_from;
-            $to = $request->date_to;
-
-            if ($from > $to) {
-                [$from, $to] = [$to, $from];
-            }
-
-            $query->whereDate('date', [$from, $to]);
-        } elseif ($request->filled('date_from')) {
-            $query->whereDate('date', '>=', $request->date_from);
-        } elseif ($request->filled('date_to')) {
-            $query->whereDate('date', '<=', $request->date_to);
-        }
-
-        return $query;
+        return $request->boolean('download') ? $pdf->download($filename) : $pdf->stream($filename);
     }
 }

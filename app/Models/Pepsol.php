@@ -6,6 +6,7 @@ use App\Models\PepsolCategory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class Pepsol extends Model
 {
@@ -47,5 +48,26 @@ class Pepsol extends Model
             'draft' => 'Draft',
             'published' => 'Published',
         ];
+    }
+
+    /**
+     * The name used when asking to confirm a delete, so it is clear how much goes with it.
+     */
+    public function label(): string
+    {
+        $lessons = $this->lessons->count();
+        $quizzes = $this->lessons->sum('quizzes_count');
+
+        $parts = [$this->lessons->first()->title ?? 'No lessons'];
+
+        if ($lessons > 1) {
+            $parts[] = 'and ' . ($lessons - 1) . ' more ' . Str::plural('lesson', $lessons - 1);
+        }
+
+        if ($quizzes > 0) {
+            $parts[] = "with {$quizzes} " . Str::plural('quiz', $quizzes);
+        }
+
+        return implode(' ', $parts);
     }
 }

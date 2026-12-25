@@ -28,8 +28,16 @@ class UpdateEventsRequest extends FormRequest
             'start_at'          => 'required|date',
             'ends_at'           => 'required|date|after:start_at',
             'location'          => 'required|string|max:255',
-            'image_path'        => 'nullable|image|mimes:png,jpg,jpeg,gif|max:2048',
+            // An event needs a picture, so a removed one must be replaced.
+            'image_path'        => 'nullable|required_if:remove_image,1|image|mimes:png,jpg,jpeg,gif|max:2048',
             'remove_image'      => 'nullable|in:0,1',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'image_path.required_if' => 'Choose a new image to replace the one you removed.',
         ];
     }
 }

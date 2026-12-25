@@ -119,8 +119,8 @@ class DiscoveryController extends Controller
 
     private function modules()
     {
-        return PepsolName::has('lessons')
-            ->with(['lessons' => fn ($query) => $query->orderBy('pepsol_topic_id')->orderBy('id')])
+        return PepsolName::whereHas('lessons', fn($query) => $query->published())
+            ->with(['lessons' => fn ($query) => $query->published()->orderBy('pepsol_topic_id')->orderBy('id')])
             ->orderBy('id')
             ->get();
     }

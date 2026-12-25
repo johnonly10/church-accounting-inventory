@@ -18,10 +18,9 @@ use App\Http\Controllers\FinancePDFController;
 use App\Http\Controllers\FinanceReportController;
 use App\Http\Controllers\Guest\AboutController;
 use App\Http\Controllers\Guest\ContactController;
-use App\Http\Controllers\guest\GProfileController;
 use App\Http\Controllers\Guest\HomeController;
 use App\Http\Controllers\Guest\PepsolController;
-use App\Http\Controllers\guest\PepsolLessonProgressController;
+use App\Http\Controllers\Guest\PepsolLessonProgressController;
 use App\Http\Controllers\Guest\PepsolQuizController;
 use App\Http\Controllers\ImageController;
 use App\Http\Controllers\Leader\LContactController;
@@ -29,20 +28,16 @@ use App\Http\Controllers\Leader\LDashboardController;
 use App\Http\Controllers\Leader\LEventController;
 use App\Http\Controllers\Leader\LPepsolCategoriesController;
 use App\Http\Controllers\Leader\LPepsolController;
-use App\Http\Controllers\Leader\LPepsolName;
 use App\Http\Controllers\Leader\LPepsolNameController;
 use App\Http\Controllers\Leader\LPepsolQuizController;
 use App\Http\Controllers\Leader\LPepsolQuizResultController;
-use App\Http\Controllers\Leader\LPepsolTypes;
 use App\Http\Controllers\Leader\LPepsolTypesController;
-use App\Http\Controllers\Leader\LSilderController;
 use App\Http\Controllers\LeaderController;
 use App\Http\Controllers\Member\MProfileController;
 use App\Http\Controllers\MinistryController;
 use App\Http\Controllers\PositionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RevenueCashCountController;
-use App\Http\Controllers\RevenueCollectionController;
 use App\Http\Controllers\RevenueController;
 use App\Http\Controllers\RevenuePDFController;
 use App\Http\Controllers\RevenueReportController;
@@ -50,9 +45,6 @@ use App\Http\Controllers\RevenueTypeController;
 use App\Http\Controllers\SignatureController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\AgentFriendly;
-use App\Livewire\Auth\ForgotPassword;
-use App\Models\ExpenseCategory;
-use App\Models\Signature;
 use FontLib\Table\Type\name;
 use Illuminate\Support\Facades\Route;
 
@@ -63,7 +55,8 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(AgentFriendly::class)->group(function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
     Route::get('/about', [AboutController::class, 'index'])->name('about');
-    Route::resource('/contact', ContactController::class)->names('contact');
+    Route::resource('/contact', ContactController::class)->only(['index', 'store'])->names('contact')
+        ->middlewareFor('store', ['auth', 'throttle:5,1']);
     Route::get('/pepsol', [PepsolController::class, 'index'])->name('pepsol.index');
     Route::get('/pepsol/{pepsolName}/lessons', [PepsolController::class, 'lesson'])->name('pepsol.lessons');
     Route::get('/pepsol/{pepsolName}/lessons/{lesson}', [PepsolController::class, 'details'])
@@ -119,13 +112,14 @@ Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->
 
 // Profile for leader and staff
 Route::middleware(['auth', 'roletype:STAFF,LEADER'])->group(function () {
-    Route::resource('profile', ProfileController::class)->names('profile');
+    Route::resource('profile', ProfileController::class)->only(['index', 'edit', 'update'])->names('profile');
 });
 
 // Member Routes
 
 Route::middleware(['auth', 'roletype:MEMBER'])->prefix('member')->name('member.')->group(function () {
-    Route::resource('profiles', MProfileController::class);
+    Route::resource('profiles', MProfileController::class)->only(['index', 'edit', 'update']);
+    Route::put('password', [MProfileController::class, 'updatePassword'])->middleware('throttle:6,1')->name('password.update');
 });
 
 
@@ -134,41 +128,44 @@ Route::middleware(['auth', 'roletype:MEMBER'])->prefix('member')->name('member.'
 Route::middleware(['auth', 'roletype:LEADER'])->prefix('leader')->name('leader.')->group(function () {
 
     Route::get('/', [LDashboardController::class, 'index'])->name('dashboard.index');
-    Route::resource('images', ImageController::class);
+    Route::resource('images', ImageController::class)->except('show');
 
-    Route::resource('events', LEventController::class);
+    Route::resource('events', LEventController::class)->except(['show', 'destroy']);
+    Route::get('events-archive', [LEventController::class, 'archived'])->name('events.archived');
+    Route::patch('events/{event}/archive', [LEventController::class, 'archive'])->name('events.archive');
+    Route::patch('events/{id}/restore', [LEventController::class, 'restore'])->name('events.restore');
+    Route::delete('events/{id}/force-delete', [LEventController::class, 'forceDelete'])->name('events.forceDelete');
 
 
-    Route::resource('pepsol-categories', LPepsolCategoriesController::class);
+    Route::resource('pepsol-categories', LPepsolCategoriesController::class)->except(['show', 'destroy']);
     Route::get('pepsol-categories-archive', [LPepsolCategoriesController::class, 'archived'])->name('pepsol-categories.archived');
     Route::patch('pepsol-categories/{pepsolCategory}/archive', [LPepsolCategoriesController::class, 'archive'])->name('pepsol-categories.archive');
     Route::patch('pepsol-categories/{id}/restore', [LPepsolCategoriesController::class, 'restore'])->name('pepsol-categories.restore');
     Route::delete('pepsol-categories/{id}/force-delete', [LPepsolCategoriesController::class, 'forceDelete'])->name('pepsol-categories.forceDelete');
 
-    Route::resource('pepsol-types', LPepsolTypesController::class);
+    Route::resource('pepsol-types', LPepsolTypesController::class)->except(['show', 'destroy']);
     Route::get('pepsol-types-archive', [LPepsolTypesController::class, 'archived'])->name('pepsol-types.archived');
     Route::patch('pepsol-types/{pepsolType}/archive', [LPepsolTypesController::class, 'archive'])->name('pepsol-types.archive');
     Route::patch('pepsol-types/{id}/restore', [LPepsolTypesController::class, 'restore'])->name('pepsol-types.restore');
-    Route::delete('pepsol=types/{id}/force-delete', [LPepsolTypesController::class, 'forceDelete'])->name('pepsol-types.forceDelete');
+    Route::delete('pepsol-types/{id}/force-delete', [LPepsolTypesController::class, 'forceDelete'])->name('pepsol-types.forceDelete');
 
 
 
 
-    Route::resource('pepsol', LPepsolController::class);
+    Route::resource('pepsol', LPepsolController::class)->except('show');
 
-    Route::resource('sliders', LSilderController::class);
-    Route::resource('pepsol-names', LPepsolNameController::class);
+    Route::resource('pepsol-names', LPepsolNameController::class)->except('show');
 
-    Route::resource('pepsol-quiz', LPepsolQuizController::class);
+    Route::resource('pepsol-quiz', LPepsolQuizController::class)->except('show');
 
-    Route::resource('pepsol-results', LPepsolQuizResultController::class);
+    Route::resource('pepsol-results', LPepsolQuizResultController::class)->only(['index', 'show', 'destroy']);
 
 
     Route::get('contacts', [LContactController::class, 'index'])->name('contacts.index');
     Route::get('contacts/show/{id}', [LContactController::class, 'show'])->name('contacts.show');
     Route::get('contacts/reply/{id}', [LContactController::class, 'reply'])->name('contacts.reply');
     Route::post('contacts/send-reply/{id}', [LContactController::class, 'sendReply'])->name('contacts.send-reply');
-    Route::delete('contacts/{id}', [LContactController::class, 'destroy'])->name('destroy');
+    Route::delete('contacts/{id}', [LContactController::class, 'destroy'])->name('contacts.destroy');
 });
 
 
@@ -182,83 +179,79 @@ Route::middleware(['auth', 'roletype:STAFF'])->prefix('staff')->name('staff.')->
     Route::get('/', [FinanceDashboardController::class, 'index'])->name('index');
 
     // Users Routes
-    Route::resource('users', UserController::class)->names('users');
+    Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'edit', 'update'])->names('users');
 
     // Leader Routes
-    Route::resource('leaders', LeaderController::class)->names('leaders');
+    Route::resource('leaders', LeaderController::class)->only(['index', 'create', 'store', 'edit', 'update'])->names('leaders');
     Route::get('leaders-archive', [LeaderController::class, 'archived'])->name('leaders.archived');
     Route::patch('leaders/{leader}/archive', [LeaderController::class, 'archive'])->name('leaders.archive');
     Route::patch('leaders/{id}/restore', [LeaderController::class, 'restore'])->name('leaders.restore');
     Route::delete('leaders/{id}/force-delete', [LeaderController::class, 'forceDelete'])->name('leaders.forceDelete');
 
     // Department Routes
-    Route::resource('departments', DepartmentController::class)->names('departments');
-    Route::get('deparments-archive', [DepartmentController::class, 'archived'])->name('departments.archived');
+    Route::resource('departments', DepartmentController::class)->only(['index', 'create', 'store', 'edit', 'update'])->names('departments');
+    Route::get('departments-archive', [DepartmentController::class, 'archived'])->name('departments.archived');
     Route::patch('departments/{department}/archive', [DepartmentController::class, 'archive'])->name('departments.archive');
-    Route::patch('department/{id}/restore', [DepartmentController::class, 'restore'])->name('departments.restore');
+    Route::patch('departments/{id}/restore', [DepartmentController::class, 'restore'])->name('departments.restore');
     Route::delete('departments/{id}/force-delete', [DepartmentController::class, 'forceDelete'])->name('departments.forceDelete');
 
     // Ministry Routes
-    Route::resource('ministries', MinistryController::class)->names('ministries');
+    Route::resource('ministries', MinistryController::class)->only(['index', 'create', 'store', 'edit', 'update'])->names('ministries');
     Route::get('ministries-archive', [MinistryController::class, 'archived'])->name('ministries.archived');
     Route::patch('ministries/{ministry}/archive', [MinistryController::class, 'archive'])->name('ministries.archive');
-    Route::patch('ministries{id}/restore', [MinistryController::class, 'restore'])->name('ministries.restore');
+    Route::patch('ministries/{id}/restore', [MinistryController::class, 'restore'])->name('ministries.restore');
     Route::delete('ministries/{id}/force-delete', [MinistryController::class, 'forceDelete'])->name('ministries.forceDelete');
 
     // Position Routes
-    Route::resource('positions', PositionController::class);
+    Route::resource('positions', PositionController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::get('position-archive', [PositionController::class, 'archived'])->name('positions.archived');
     Route::patch('positions/{position}/archive', [PositionController::class, 'archive'])->name('positions.archive');
     Route::patch('positions/{id}/restore', [PositionController::class, 'restore'])->name('positions.restore');
     Route::delete('positions/{id}/force-delete', [PositionController::class, 'forceDelete'])->name('positions.forceDelete');
 
     // Revenue Type Routes
-    Route::resource('revenue-types', RevenueTypeController::class)->names('revenue-types');
+    Route::resource('revenue-types', RevenueTypeController::class)->only(['index', 'create', 'store', 'edit', 'update'])->names('revenue-types');
     Route::get('revenue-types-archive', [RevenueTypeController::class, 'archived'])->name('revenue-types.archived');
     Route::patch('revenue-types/{revenueType}/archive', [RevenueTypeController::class, 'archive'])->name('revenue-types.archive');
     Route::patch('revenue-type/{id}/restore', [RevenueTypeController::class, 'restore'])->name('revenue-types.restore');
     Route::delete('revenue-type/{id}/delete', [RevenueTypeController::class, 'forceDelete'])->name('revenue-type.forceDelete');
 
     // Revenue Routes
-    Route::resource('revenues', RevenueController::class)->names('revenues');
+    Route::resource('revenues', RevenueController::class)->only(['index', 'create', 'store', 'edit', 'update'])->names('revenues');
     Route::get('revenues-archive', [RevenueController::class, 'archived'])->name('revenues.archived');
     Route::patch('revenues/{revenue}/archive', [RevenueController::class, 'archive'])->name('revenues.archive');
     Route::patch('revenues/{id}/restore', [RevenueController::class, 'restore'])->name('revenues.restore');
     Route::delete('revenues/{id}/force-delete', [RevenueController::class, 'forceDelete'])->name('revenues.forceDelete');
-
-    Route::resource('revenue_collections', RevenueCollectionController::class)
-        ->names('staff.revenue_collections');
-    Route::resource('revenue_cash_counts', RevenueCollectionController::class)->names('revenue_cash_counts');
 
     // Expense Category Routes
     Route::get('expense-category/archive',  [ExpenseCategoryController::class, 'archived'])->name('expense-categories.archived');
     Route::patch('expense-category/{expenseCategory}/archive', [ExpenseCategoryController::class, 'archive'])->name('expense-categories.archive');
     Route::patch('expense-category/{id}/restore', [ExpenseCategoryController::class, 'restore'])->name('expense-categories.restore');
     Route::delete('expense-category/{id}/force-delete', [ExpenseCategoryController::class, 'forceDelete'])->name('expense-categories.forceDelete');
-    Route::resource('expense-category', ExpenseCategoryController::class)->names('expense-categories');
+    Route::resource('expense-category', ExpenseCategoryController::class)->only(['index', 'create', 'store', 'edit', 'update'])->names('expense-categories');
 
     // Categories Routes
-    Route::resource('categories', CategoryController::class);
+    Route::resource('categories', CategoryController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::get('category-archive', [CategoryController::class, 'archived'])->name('categories.archived');
-    Route::patch('category/{category}archive', [CategoryController::class, 'archive'])->name('categories.archive');
+    Route::patch('category/{category}/archive', [CategoryController::class, 'archive'])->name('categories.archive');
     Route::patch('category/{id}/restore', [CategoryController::class, 'restore'])->name('categories.restore');
     Route::delete('category/{id}/force-delete', [CategoryController::class, 'forceDelete'])->name('categories.forceDelete');
 
     // Expenses Routes
-    Route::resource('expenses', ExpenseController::class);
+    Route::resource('expenses', ExpenseController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::get('expense-archive', [ExpenseController::class, 'archived'])->name('expenses.archived');
     Route::patch('expense/{expense}/archive', [ExpenseController::class, 'archive'])->name('expenses.archive');
     Route::patch('expense/{id}/restore', [ExpenseController::class, 'restore'])->name('expenses.restore');
     Route::delete('expense/{id}/force-delete', [ExpenseController::class, 'forceDelete'])->name('expenses.forceDelete');
 
     // MAIN DASHBOARD
-    Route::resource('finance-dashboard', FinanceDashboardController::class)->names('finance-dashboard');
+    Route::resource('finance-dashboard', FinanceDashboardController::class)->only(['index'])->names('finance-dashboard');
 
     // IMAGES
 
 
     // SIGNATURES
-    Route::resource('signatures', SignatureController::class);
+    Route::resource('signatures', SignatureController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::get('signatures-archives', [SignatureController::class, 'archived'])->name('signatures.archived');
     Route::patch('signatures/{signature}/archive', [SignatureController::class, 'archive'])->name('signatures.archive');
     Route::patch('signatures/{id}/restore', [SignatureController::class, 'restore'])->name('signatures.restore');
@@ -273,7 +266,7 @@ Route::middleware(['auth', 'roletype:STAFF'])->prefix('staff')->name('staff.')->
 
 
     // PDF FOR Expenses
-    Route::get('/staff/expense-reports/pdf', [ExpensePDFControlleer::class, 'index'])->name('expense-reports.pdf');
+    Route::get('expense-reports/pdf', [ExpensePDFControlleer::class, 'index'])->name('expense-reports.pdf');
     // PDF FOR REVENUES
     Route::get('revenues-reports/pdf', [RevenuePDFController::class, 'index'])->name('revenues-reports.pdf');
     // PDF FOR FINANCE
@@ -281,7 +274,7 @@ Route::middleware(['auth', 'roletype:STAFF'])->prefix('staff')->name('staff.')->
 
 
     // Rrevenue Cash Count
-    Route::resource('revenue-cash-counts', RevenueCashCountController::class);
+    Route::resource('revenue-cash-counts', RevenueCashCountController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::get('revenueCashCount', [RevenueCashCountController::class, 'archived'])->name('revenue-cash-counts.archived');
     Route::patch('revenueCashCounts/{revenueCashCounts}/archived', [RevenueCashCountController::class, 'archive'])->name('revenue-cash-counts.archive');
     Route::patch('revenueCashCounts/{id}/restore', [RevenueCashCountController::class, 'restore'])->name('revenue-cash-counts.restore');
@@ -290,5 +283,3 @@ Route::middleware(['auth', 'roletype:STAFF'])->prefix('staff')->name('staff.')->
     // ADMIN PROFILE
     // Route::resource('profile', ProfileController::class);
 });
-
-require __DIR__ . '/auth.php';

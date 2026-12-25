@@ -22,9 +22,7 @@ class StoreContactRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|exists:users,email',
-            'message' => 'required|string|max:255'
+            'message' => 'required|string|max:2000',
         ];
     }
 }

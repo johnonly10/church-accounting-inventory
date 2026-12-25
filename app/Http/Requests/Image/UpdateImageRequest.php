@@ -25,7 +25,7 @@ class UpdateImageRequest extends FormRequest
             'type'      => 'required|in:logo,background,background_2',
             'name'      => 'required|string|max:255',
             'is_active' => 'nullable|boolean',
-            'path'      => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,svg|max:2048',
+            'path'      => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:2048',
         ];
     }
 }

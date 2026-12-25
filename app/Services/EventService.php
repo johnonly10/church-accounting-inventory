@@ -2,28 +2,48 @@
 
 namespace App\Services;
 
+use App\Models\Event;
+use App\Support\PublicImage;
+use Illuminate\Http\Request;
+
 class EventService
 {
-    public function upload($image): string
+    protected function applyFilters($query, Request $request)
     {
-        $imageName = $image->getClientOriginalName();
-        $image->move(public_path('Images/Events'), $imageName);
-        return 'Images/Events/' . $imageName;
-    }
+        if ($request->filled('search')) {
+            $search = $request->search;
 
-    public function replace($image, ?string $oldImagePath): string
-    {
-        if ($oldImagePath && file_exists(public_path($oldImagePath))) {
-            unlink(public_path($oldImagePath));
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('location', 'like', "%{$search}%");
+            });
         }
 
-        return $this->upload($image);
+        return $query;
     }
 
+    public function getPaginatedEvents(Request $request)
+    {
+        return $this->applyFilters(Event::query(), $request)->orderBy('id')->paginate(10)->withQueryString();
+    }
+
+    public function getArchivedEvents(Request $request)
+    {
+        return $this->applyFilters(Event::onlyTrashed(), $request)->orderBy('deleted_at', 'desc')->paginate(10)->withQueryString();
+    }
+
+    public function upload($image): string
+    {
+        return PublicImage::store($image, 'Images/Events');
+    }
+
+    /**
+     * Remove a picture that no event uses any more. Older events can share one picture.
+     */
     public function delete(?string $imagePath): void
     {
-        if ($imagePath && file_exists(public_path($imagePath))) {
-            unlink(public_path($imagePath));
+        if ($imagePath && !Event::withTrashed()->where('image_path', $imagePath)->exists()) {
+            PublicImage::delete($imagePath);
         }
     }
 }

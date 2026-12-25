@@ -2,53 +2,53 @@
 
 namespace App\Http\Controllers;
 
-use Carbon\Carbon;
+use App\Http\Requests\Revenue\StoreRevenueRequest;
+use App\Http\Requests\Revenue\UpdateRevenueRequest;
 use App\Models\Revenue;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
-use App\Models\RevenueCashCount;
 use App\Models\RevenueCollection;
-use App\Models\Revenue_collection;
 use App\Models\RevenueType;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-
-use function Pest\Laravel\delete;
-use function Symfony\Component\Clock\now;
 
 class RevenueController extends Controller
 {
-
     public function index(Request $request)
     {
         $query = Revenue::with(['revenueCollection', 'revenueType']);
-        // dd($request->all());
-
-        // Send the query and request
         $this->applyFilters($query, $request);
-        $revenueTypes = RevenueType::all()->pluck('name', 'id');
 
-        $revenues = $query->orderBy('id')->paginate(10)->withQueryString();
-        return view('staff.revenue.index', compact('revenues', 'revenueTypes'));
+        $total = (clone $query)->sum('amount');
+
+        $revenues = $query
+            ->orderByDesc(
+                RevenueCollection::withTrashed()
+                    ->select('collection_date')
+                    ->whereColumn('revenue_collections.id', 'revenues.revenue_collection_id')
+            )
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->withQueryString();
+
+        $revenueTypes = RevenueType::orderBy('name')->pluck('name', 'id');
+
+        return view('staff.revenue.index', compact('revenues', 'revenueTypes', 'total'));
     }
 
-    // received the query and request from the index
-    private function applyFilters($query, Request $request)
+    private function applyFilters($query, Request $request): void
     {
         if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%");
-            });
+            $query->where('name', 'like', "%{$request->search}%");
         }
 
         if ($request->filled('date_from')) {
             $query->whereHas('revenueCollection', function ($q) use ($request) {
-                $q->withTrashed()->whereDate('collection_date', '>=', $request->date_from);
+                $q->whereDate('collection_date', '>=', $request->date_from);
             });
         }
+
         if ($request->filled('date_to')) {
             $query->whereHas('revenueCollection', function ($q) use ($request) {
-                $q->withTrashed()->whereDate('collection_date', '<=', $request->date_to);
+                $q->whereDate('collection_date', '<=', $request->date_to);
             });
         }
 
@@ -65,118 +65,136 @@ class RevenueController extends Controller
         }
     }
 
-
-
-
-
     public function create()
     {
         $revenueTypes = RevenueType::orderBy('name')->get();
+
         return view('staff.revenue.create', compact('revenueTypes'));
     }
 
-    public function store(Request $request)
+    public function store(StoreRevenueRequest $request)
     {
-        $validated = $request->validate([
-            'revenues' => ['required', 'array', 'min:1'],
-
-            'revenues.*.name' => ['nullable', 'string', 'max:255'],
-            'revenues.*.revenue_type_id' => ['required', 'integer', 'exists:revenue_types,id'],
-            'revenues.*.beneficiary' => ['required', 'in:pastor,general'],
-            'revenues.*.payment_method' => ['required', 'in:online,cash'],
-            'revenues.*.amount' => ['required', 'numeric', 'min:0'],
-
-
-        ]);
+        $validated = $request->validated();
 
         DB::transaction(function () use ($validated) {
             $collection = RevenueCollection::create([
-                'collection_date' => Carbon::now(),
+                'collection_date' => $validated['collection_date'],
             ]);
 
-            foreach ($validated['revenues'] as $revenueData) {
+            foreach ($validated['revenues'] as $entry) {
                 Revenue::create([
                     'revenue_collection_id' => $collection->id,
-                    'revenue_type_id' => $revenueData['revenue_type_id'],
-                    'name' => isset($revenueData['name']) ? ucwords($revenueData['name']) : null,
-                    'beneficiary' => $revenueData['beneficiary'],
-                    'payment_method' => $revenueData['payment_method'],
-                    'amount' => $revenueData['amount'],
+                    'revenue_type_id' => $validated['revenue_type_id'],
+                    'name' => isset($entry['name']) ? ucwords($entry['name']) : null,
+                    'beneficiary' => $validated['beneficiary'],
+                    'payment_method' => $validated['payment_method'],
+                    'amount' => $entry['amount'],
                 ]);
             }
         });
 
-        return redirect()->route('staff.revenues.index')->with('success', 'Revenue Successfully Created');
-    }
+        $count = count($validated['revenues']);
 
+        return redirect()->route('staff.revenues.index')
+            ->with('success', $count === 1 ? 'Revenue saved' : "{$count} revenues saved");
+    }
 
     public function edit(Revenue $revenue)
     {
-        $revenue->load(['revenueCollection']);
-        $revenueTypes = RevenueType::orderBy('name')->get();
+        $revenue->load(['revenueCollection', 'creator', 'updater']);
+        $revenueTypes = RevenueType::withTrashed()
+            ->where(fn($q) => $q->whereNull('deleted_at')->orWhere('id', $revenue->revenue_type_id))
+            ->orderBy('name')
+            ->get();
 
         return view('staff.revenue.edit', compact('revenue', 'revenueTypes'));
     }
 
-    public function update(Request $request, Revenue $revenue)
+    public function update(UpdateRevenueRequest $request, Revenue $revenue)
     {
-        $validated = $request->validate([
-            'name' => ['nullable', 'string', 'max:255'],
-            'revenue_type_id' => ['required', 'integer', 'exists:revenue_types,id'],
-            'beneficiary' => ['required', 'in:pastor,general'],
-            'payment_method' => ['required', 'in:online,cash'],
-            'amount' => ['required', 'numeric', 'min:0'],
-        ]);
+        $validated = $request->validated();
 
-        $revenue->update($validated);
+        DB::transaction(function () use ($validated, $revenue) {
+            $this->changeCollectionDate($revenue, $validated['collection_date']);
+            unset($validated['collection_date']);
 
+            $revenue->update($validated);
+        });
 
-
-        return redirect()->route('staff.revenues.index')->with('success', 'Revenue Updated Successfully');
+        return redirect()->route('staff.revenues.index')->with('success', 'Revenue updated');
     }
 
+    /**
+     * Correct the date of one revenue without moving the others saved in the same collection.
+     */
+    private function changeCollectionDate(Revenue $revenue, string $date): void
+    {
+        $collection = $revenue->revenueCollection;
+
+        if ($collection->collection_date->toDateString() === $date) {
+            return;
+        }
+
+        $isShared = Revenue::withTrashed()
+            ->where('revenue_collection_id', $collection->id)
+            ->whereKeyNot($revenue->id)
+            ->exists();
+
+        if ($isShared) {
+            $revenue->revenue_collection_id = RevenueCollection::create(['collection_date' => $date])->id;
+        } else {
+            $collection->update(['collection_date' => $date]);
+        }
+    }
 
     public function archived(Request $request)
     {
-
-        $query = Revenue::onlyTrashed()
-            ->with([
-                'revenueCollection' => fn($q) => $q->withTrashed(),
-                'revenueType' => fn($q) => $q->withTrashed()
-            ]);
-
+        $query = Revenue::onlyTrashed()->with(['revenueCollection', 'revenueType', 'archiver']);
         $this->applyFilters($query, $request);
 
-        $revenueTypes = RevenueType::all()->pluck('name', 'id');
+        $revenues = $query->orderByDesc('deleted_at')->paginate(10)->withQueryString();
+        $revenueTypes = RevenueType::orderBy('name')->pluck('name', 'id');
 
-        $revenues = $query->orderBy('deleted_at', 'desc')->paginate(10);
         return view('staff.revenue.archive', compact('revenues', 'revenueTypes'));
     }
 
     public function archive(Revenue $revenue)
     {
+        // Only this revenue. Others in the same collection stay active.
         $revenue->delete();
-        $revenue->revenueCollection()->delete();
-        // $revenue->revenueCashCount()->delete();
-        return redirect()->route('staff.revenues.index')->with('success', 'Revenue Successfully Archive');
+
+        return redirect()->route('staff.revenues.index')->with('success', 'Revenue archived');
     }
 
     public function restore($id)
     {
-        $revenues = Revenue::onlyTrashed()->findOrFail($id);
-        $revenues->restore($id);
-        // $revenues->revenueCashCount()->withTrashed()->restore();
-        $revenues->revenueCollection()->withTrashed()->restore();
-        return redirect()->route('staff.revenues.archived')->with('success', 'Revenue Successfully Restored');
+        $revenue = Revenue::onlyTrashed()->findOrFail($id);
+
+        DB::transaction(function () use ($revenue) {
+            $revenue->restore();
+
+            if ($revenue->revenueCollection?->trashed()) {
+                $revenue->revenueCollection->restore();
+            }
+        });
+
+        return redirect()->route('staff.revenues.archived')->with('success', 'Revenue restored');
     }
 
     public function forceDelete($id)
     {
-        $revenues = Revenue::onlyTrashed()->findOrFail($id);
-        $revenues->forceDelete($id);
-        // $revenues->revenueCashCount()->withTrashed()->forceDelete();
-        $revenues->revenueCollection()->withTrashed()->forceDelete();
+        $revenue = Revenue::onlyTrashed()->findOrFail($id);
 
-        return redirect()->route('staff.revenues.archived')->with('success', 'Revenue Successfully Deleted');
+        DB::transaction(function () use ($revenue) {
+            $collection = $revenue->revenueCollection;
+            $revenue->forceDelete();
+
+            // The collection goes only when nothing else is saved in it.
+            if ($collection && ! $collection->revenues()->withTrashed()->exists()) {
+                $collection->forceDelete();
+            }
+        });
+
+        return redirect()->route('staff.revenues.archived')->with('success', 'Revenue permanently deleted');
     }
 }

@@ -7,7 +7,6 @@ use App\Http\Requests\Department\UpdateDepartmentRequest;
 use App\Models\Department;
 use Illuminate\Http\Request;
 use App\Services\DepartmentService;
-use Database\Seeders\DepartmentSeeder;
 
 class DepartmentController extends Controller
 {
@@ -42,14 +41,6 @@ class DepartmentController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show(Department $department)
-    {
-        //
-    }
-
-    /**
      * Show the form for editing the specified resource.
      */
     public function edit(Department $department)
@@ -66,14 +57,6 @@ class DepartmentController extends Controller
         return redirect()->route('staff.departments.index')->with('success', 'Department Successfully Updated');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Department $department)
-    {
-        //
-    }
-
     public function archived(Request $request)
     {
         $departments = $this->departmentService->getArchiveDepartment($request);
@@ -83,14 +66,14 @@ class DepartmentController extends Controller
     public function archive(Department $department)
     {
         $department->delete();
-        return redirect()->route('staff.departments.index')->with('success', 'Department Successfully Archive');
+        return redirect()->route('staff.departments.index')->with('success', 'Department Successfully Archived');
     }
 
     public function restore($id)
     {
         $department = Department::onlyTrashed()->findorFail($id);
         $department->restore();
-        return redirect()->route('staff.departments.archived')->with('success', 'Department Successfull Restored');
+        return redirect()->route('staff.departments.archived')->with('success', 'Department Successfully Restored');
     }
 
     public function forceDelete($id)

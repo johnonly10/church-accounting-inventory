@@ -102,7 +102,7 @@
                                                 <small class="text-muted d-block mt-2">
                                                     <i class="bi bi-info-circle me-1"></i>
                                                     Leave empty to keep current image. Supported formats: JPG, PNG, GIF,
-                                                    SVG. Max size: 2MB
+                                                    WEBP. Max size: 2MB
                                                 </small>
 
                                                 @error('image')
@@ -180,8 +180,8 @@
                 const fileSize = document.getElementById('fileSize');
                 const fileDimensions = document.getElementById('fileDimensions');
 
-                const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/svg+xml'];
-                const allowedExt = ['jpg', 'jpeg', 'png', 'gif', 'svg'];
+                const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+                const allowedExt = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
                 const maxBytes = 2 * 1024 * 1024;
 
                 function swalError(message, title) {
@@ -222,7 +222,7 @@
 
                     if (!isAllowedType) {
                         resetFileUI();
-                        swalError('Invalid file type. Please upload only JPG, PNG, GIF, or SVG.',
+                        swalError('Invalid file type. Please upload only JPG, PNG, GIF, or WEBP.',
                             'Invalid File Type');
                         return;
                     }

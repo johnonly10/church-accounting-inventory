@@ -592,9 +592,9 @@
                     <div class="row">
                         <div class="col-md-6 mb-4">
                             <label for="pepsol-name" class="form-label">
-                                Name <span class="text-optional">— optional</span>
+                                Name <span class="text-danger" aria-label="required">*</span>
                             </label>
-                            <select id="pepsol-name" name="pepsol_name_id" class="form-select">
+                            <select id="pepsol-name" name="pepsol_name_id" class="form-select" required>
                                 <option value="">Select a Name</option>
                                 @foreach ($names as $name)
                                     <option value="{{ $name->id }}"
@@ -607,9 +607,9 @@
 
                         <div class="col-md-6 mb-4">
                             <label for="pepsol-topic" class="form-label">
-                                Topic <span class="text-optional">— optional</span>
+                                Topic <span class="text-danger" aria-label="required">*</span>
                             </label>
-                            <select id="pepsol-topic" name="pepsol_topic_id" class="form-select">
+                            <select id="pepsol-topic" name="pepsol_topic_id" class="form-select" required>
                                 <option value="">Select a Topic</option>
                                 @foreach ($topics as $topic)
                                     <option value="{{ $topic->id }}"
@@ -1123,19 +1123,71 @@
         }
 
         document.getElementById('pepsolForm').addEventListener('submit', function(e) {
-            const lessonTitle = document.getElementById('lesson-title-1')?.value?.trim();
-            if (!lessonTitle) {
-                e.preventDefault();
-                document.getElementById('lesson-title-1').classList.add('is-invalid');
-                document.getElementById('err-lesson-title').style.display = 'block';
-                toast('Please enter a session title.', 'bad');
-                const lessonsBody = document.getElementById('body-lessons');
-                if (lessonsBody && lessonsBody.style.display === 'none') {
-                    lessonsBody.previousElementSibling?.click();
-                }
-                return false;
-            }
-            return true;
+            const title = document.getElementById('lesson-title-1');
+            const checks = [
+                [title, 'Please enter a session title.'],
+                [document.getElementById('pepsol-name'), 'Please select a name for this session.'],
+                [document.getElementById('pepsol-topic'), 'Please select a topic for this session.']
+            ];
+            let firstInvalid = null;
+
+            document.getElementById('err-lesson-title').style.setProperty('display', title.value.trim() ? 'none' : 'block', 'important');
+
+            checks.forEach(([field, message]) => {
+                const missing = !field.value.trim();
+                field.classList.toggle('is-invalid', missing);
+                if (!missing) return;
+                toast(message, 'bad');
+                firstInvalid = firstInvalid || field;
+            });
+
+            // A section without a type cannot be saved.
+            document.querySelectorAll('#parts-1 .part-card').forEach(card => {
+                if (card.querySelector('.part-type-pills input:checked')) return;
+                toast('Please choose a type for ' + card.querySelector('[id^="pname-"]').textContent + '.', 'bad');
+                const collapse = card.querySelector('.card-body-collapse');
+                if (collapse.classList.contains('collapsed')) card.querySelector('.part-card-header').click();
+                firstInvalid = firstInvalid || card;
+            });
+
+            if (!firstInvalid) return;
+
+            e.preventDefault();
+
+            const lessonsBody = document.getElementById('body-lessons');
+            if (lessonsBody.style.display === 'none') lessonsBody.previousElementSibling.click();
+            firstInvalid.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
         });
+
+        // Put back sections typed before the page came back with an error.
+        function restoreBlocks(partId, blocks) {
+            Object.values(blocks || {}).forEach(block => {
+                if (!BLOCK_TYPES.some(type => type.key === block.block_type)) return;
+                addBlock(partId, block.block_type);
+                const card = document.getElementById('blocks-' + partId).lastElementChild;
+                const content = card.querySelector('[name$="[content]"]');
+                const reference = card.querySelector('[name$="[reference]"]');
+                if (content) content.value = block.content || '';
+                if (reference) reference.value = block.reference || '';
+            });
+        }
+
+        function restoreParts(parts) {
+            Object.values(parts || {}).forEach(part => {
+                addPart(1);
+                const partId = `part_${partCounter}`;
+                const type = document.getElementById(`pt-${partId}-${part.part_key}`);
+                if (type) {
+                    type.checked = true;
+                    type.dispatchEvent(new Event('change'));
+                }
+                restoreBlocks(partId, part.blocks);
+            });
+        }
+
+        restoreParts(@json(old('parts', [])));
     </script>
 @endpush

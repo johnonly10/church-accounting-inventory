@@ -13,7 +13,7 @@ class PepsolQuiz extends Model
         'pepsol_lesson_id',
         'title',
         'description',
-        'instruction',
+        'instructions',
         'passing_score',
         'time_limit',
         'allow_retake',
@@ -22,7 +22,7 @@ class PepsolQuiz extends Model
     ];
 
     protected $casts = [
-        'allow_retakes' => 'boolean',
+        'allow_retake' => 'boolean',
         'passing_score' => 'integer',
         'time_limit' => 'integer',
         'max_attempts' => 'integer'

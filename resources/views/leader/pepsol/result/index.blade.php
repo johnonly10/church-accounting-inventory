@@ -2,118 +2,63 @@
 
 @section('content')
     <div class="container-fluid p-0">
-        <x-page-title title="Quiz Results" active="Quiz Results" />
-        <x-white-card title="Quiz Results" :create-route="null" :archive-route="null" :showFilters="true" :filterProps="[
-            'searchPlaceholder' => 'Search user name, quiz title...',
-        
-            'filter1Label' => 'Filter by Status',
+        <x-page-title title="Quiz Results" />
+
+        <x-white-card title="Quiz Results" :showFilters="true" :filterProps="[
+            'searchPlaceholder' => 'Member or quiz',
+
+            'filter1Label' => 'Status',
             'filter1Name' => 'status',
             'filter1Value' => request('status'),
             'filter1Options' => $statusOptions,
-        
-            'filter2Label' => 'Filter by Passed',
+
+            'filter2Label' => 'Result',
             'filter2Name' => 'passed',
             'filter2Value' => request('passed'),
-            'filter2Options' => [
-                '1' => 'Passed',
-                '0' => 'Failed',
-            ],
+            'filter2Options' => ['1' => 'Passed', '0' => 'Failed'],
         ]">
-
             <div id="ajax-results-container">
-                <div class="table-responsive m-b-30">
-                    <table class="table table-striped table-bordered">
-                        <thead>
-                            <tr>
-                                <th>User Name</th>
-                                <th>Quiz</th>
-                                <th class="text-center">Attempt #</th>
-                                <th class="text-center">Score</th>
-                                <th class="text-center">Total Points</th>
-                                <th class="text-center">Percentage</th>
-                                <th class="text-center">Passed</th>
-                                {{-- <th class="text-center">Action</th> --}}
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Member</th>
+                            <th>Quiz</th>
+                            <th>Date</th>
+                            <th class="staff-amount">Attempt</th>
+                            <th class="staff-amount">Score</th>
+                            <th class="staff-amount">Percentage</th>
+                            <th>Result</th>
+                            <th class="staff-actions">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($attempts as $attempt)
+                            <tr data-label="{{ ($attempt->user->name ?? 'N/A') . ', ' . ($attempt->quiz->title ?? 'N/A') }}">
+                                <td class="name">{{ $attempt->user->name ?? 'N/A' }}</td>
+                                <td>{{ $attempt->quiz->title ?? 'N/A' }}</td>
+                                <td class="text-nowrap">{{ ($attempt->completed_at ?? $attempt->created_at)->timezone('Asia/Manila')->format('M j, Y') }}</td>
+                                <td class="staff-amount">{{ $attempt->attempt_number }}</td>
+                                <td class="staff-amount">{{ $attempt->score === null ? '' : $attempt->score . ' of ' . $attempt->total_points }}</td>
+                                <td class="staff-amount">{{ $attempt->percentage === null ? '' : (float) $attempt->percentage . '%' }}</td>
+                                <td><span @class(['staff-tag', 'staff-tag--good' => $attempt->passed])>{{ $attempt->resultLabel() }}</span></td>
+                                <td class="staff-actions">
+                                    <a href="{{ route('leader.pepsol-results.show', $attempt->id) }}" class="btn btn-sm btn-outline-primary border-0" title="View"
+                                        aria-label="View"><i class="fas fa-eye"></i></a>
+                                    <x-icons.action-form :route="route('leader.pepsol-results.destroy', $attempt->id)" method="DELETE" name="force-delete"
+                                        title="Delete permanently" aClass="btn btn-sm btn-outline-danger border-0" icon="fas fa-trash" />
+                                </td>
                             </tr>
-                        </thead>
-
-                        <tbody>
-                            @forelse ($attempts as $attempt)
-                                <tr>
-                                    <td>
-                                        <div class="name">{{ $attempt->user->name ?? 'N/A' }}</div>
-                                    </td>
-                                    <td>
-                                        <div class="name">{{ $attempt->quiz->title ?? 'N/A' }}</div>
-                                    </td>
-                                    <td class="text-center">
-                                        <span class="badge bg-info">{{ $attempt->attempt_number }}</span>
-                                    </td>
-                                    <td class="text-center">
-                                        @if ($attempt->score !== null)
-                                            <strong>{{ $attempt->score }}</strong>
-                                        @else
-                                            <span class="text-muted">—</span>
-                                        @endif
-                                    </td>
-                                    <td class="text-center">
-                                        @if ($attempt->total_points !== null)
-                                            <strong>{{ $attempt->total_points }}</strong>
-                                        @else
-                                            <span class="text-muted">—</span>
-                                        @endif
-                                    </td>
-                                    <td class="text-center">
-                                        @if ($attempt->percentage !== null)
-                                            @php
-                                                $badgeClass = 'bg-danger';
-                                                if ($attempt->percentage >= 90) {
-                                                    $badgeClass = 'bg-success';
-                                                } elseif ($attempt->percentage >= 70) {
-                                                    $badgeClass = 'bg-warning text-dark';
-                                                } elseif ($attempt->percentage >= 50) {
-                                                    $badgeClass = 'bg-orange';
-                                                }
-                                            @endphp
-                                            <span class="badge {{ $badgeClass }}">
-                                                {{ $attempt->percentage }}%
-                                            </span>
-                                        @else
-                                            <span class="text-muted">—</span>
-                                        @endif
-                                    </td>
-                                    <td class="text-center">
-                                        @if ($attempt->passed)
-                                            <span class="badge bg-success">
-                                                <i class="fas fa-check-circle"></i> Passed
-                                            </span>
-                                        @else
-                                            <span class="badge bg-danger">
-                                                <i class="fas fa-times-circle"></i> Failed
-                                            </span>
-                                        @endif
-                                    </td>
-                                    {{-- <td class="text-center">
-                                        <a href="{{ route('leader.pepsol.quiz-results.show', $attempt->id) }}"
-                                            class="btn btn-sm btn-outline-info border-0" title="View Details">
-                                            <i class="fas fa-eye"></i>
-                                        </a>
-                                        <x-icons.action-form :route="route('leader.pepsol.quiz-results.destroy', $attempt->id)" method="DELETE" name="force-delete"
-                                            title="Delete" aClass="btn btn-sm btn-outline-danger border-0"
-                                            icon="fas fa-trash" />
-                                    </td> --}}
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="8" class="text-center">No quiz attempts found.</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-
-                    {{ $attempts->appends(request()->query())->links() }}
-                    <x-sweet-alert entity="Quiz Attempts" />
-                </div>
+                        @empty
+                            <tr>
+                                <td colspan="8" class="staff-empty">No quiz results found.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+                {{ $attempts->links() }}
             </div>
         </x-white-card>
+
+        <x-sweet-alert entity="Quiz result" />
     </div>
 @endsection

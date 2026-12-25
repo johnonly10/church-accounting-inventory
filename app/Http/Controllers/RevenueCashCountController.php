@@ -2,16 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Termwind\Components\Raw;
-use App\Models\RevenueCashCount;
-use App\Services\RevenueCashCountCollectionService;
 use App\Http\Requests\Revenue\RevenueCashCount\StoreRevenueCashCountRequest;
+use App\Models\RevenueCashCount;
 use App\Models\RevenueType;
+use App\Services\RevenueCashCountCollectionService;
+use Illuminate\Http\Request;
 
 class RevenueCashCountController extends Controller
 {
-
     protected RevenueCashCountCollectionService $revenueCashCountCollectionService;
 
     public function __construct(RevenueCashCountCollectionService $revenueCashCountCollectionService)
@@ -21,26 +19,41 @@ class RevenueCashCountController extends Controller
 
     public function index(Request $request)
     {
-        $revenueCashCounts = $this->revenueCashCountCollectionService->getPaginateRevenueCashCount($request);
-        return view('staff.revenue-denomination.index', compact('revenueCashCounts'));
+        $service = $this->revenueCashCountCollectionService;
+        $revenueCashCounts = $service->getPaginateRevenueCashCount($request);
+        $comparison = $service->compareWithRevenue($revenueCashCounts->items());
+
+        foreach ($revenueCashCounts as $count) {
+            $count->cashCheck = $comparison[$service->comparisonKey($count)] ?? null;
+        }
+
+        $revenueTypes = RevenueType::orderBy('name')->pluck('name', 'id');
+
+        return view('staff.revenue-denomination.index', compact('revenueCashCounts', 'revenueTypes'));
     }
 
     public function create()
     {
         $revenueTypes = RevenueType::orderBy('name')->get();
+
         return view('staff.revenue-denomination.create', compact('revenueTypes'));
     }
 
     public function store(StoreRevenueCashCountRequest $request)
     {
-        // dd($request->all());
         RevenueCashCount::create($request->validated());
-        return redirect()->route('staff.revenue-cash-counts.index')->with('success', 'Revenue Denomination created successfully.');
+
+        return redirect()->route('staff.revenue-cash-counts.index')->with('success', 'Denomination saved');
     }
 
     public function edit(RevenueCashCount $revenueCashCount)
     {
-        $revenueTypes = RevenueType::orderBy('name')->get();
+        $revenueCashCount->load(['creator', 'updater']);
+        $revenueTypes = RevenueType::withTrashed()
+            ->where(fn($q) => $q->whereNull('deleted_at')->orWhere('id', $revenueCashCount->revenue_type_id))
+            ->orderBy('name')
+            ->get();
+
         return view('staff.revenue-denomination.edit', compact('revenueCashCount', 'revenueTypes'));
     }
 
@@ -48,33 +61,35 @@ class RevenueCashCountController extends Controller
     {
         $revenueCashCount->update($request->validated());
 
-        return redirect()->route('staff.revenue-cash-counts.index')->with('success', 'Revenue Denomination created successfully.');
+        return redirect()->route('staff.revenue-cash-counts.index')->with('success', 'Denomination updated');
     }
 
     public function archived(Request $request)
     {
         $revenueCashCounts = $this->revenueCashCountCollectionService->getArchiveRevenueCashCount($request);
-        return view('staff.revenue-denomination.archive', compact('revenueCashCounts'));
+        $revenueTypes = RevenueType::orderBy('name')->pluck('name', 'id');
+
+        return view('staff.revenue-denomination.archive', compact('revenueCashCounts', 'revenueTypes'));
     }
 
     public function archive(RevenueCashCount $revenueCashCounts)
     {
         $revenueCashCounts->delete();
-        return redirect()->route('staff.revenue-cash-counts.index')->with('success', 'Denomination Successfully Archived');
+
+        return redirect()->route('staff.revenue-cash-counts.index')->with('success', 'Denomination archived');
     }
+
     public function restore($id)
     {
-        $revenueCashCounts = RevenueCashCount::onlyTrashed()->findOrFail($id);
-        $revenueCashCounts->restore($id);
+        RevenueCashCount::onlyTrashed()->findOrFail($id)->restore();
 
-        return redirect()->route('staff.revenue-cash-counts.archived')->with('success', 'Denomination Successfully Archived');
+        return redirect()->route('staff.revenue-cash-counts.archived')->with('success', 'Denomination restored');
     }
 
     public function forceDelete($id)
     {
-        $revenueCashCounts = RevenueCashCount::onlyTrashed()->findOrFail($id);
-        $revenueCashCounts->forceDelete($id);
+        RevenueCashCount::onlyTrashed()->findOrFail($id)->forceDelete();
 
-        return redirect()->route('staff.revenue-cash-counts.archived')->with('success', 'Denomination Successfully Deleted');
+        return redirect()->route('staff.revenue-cash-counts.archived')->with('success', 'Denomination permanently deleted');
     }
 }

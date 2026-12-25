@@ -2,7 +2,7 @@
 
 @section('content')
     <div class="containerr-fluid p-0">
-        <x-page-title title="Create New Category " active="Create New Category" home="Category " :home-route="route('leader.pepsol-categories.index')" />
+        <x-page-title title="Create New Category" active="Create New Category" home="Categories" :home-route="route('leader.pepsol-categories.index')" />
 
         <div class="row">
             <div class="col-lg-12">

@@ -42,7 +42,7 @@
 
                         <div class="form-group">
                             <label for="message" class="label">Message</label>
-                            <textarea id="message" name="message" rows="5" required class="textarea @error('message') is-invalid @enderror"
+                            <textarea id="message" name="message" rows="5" maxlength="2000" required class="textarea @error('message') is-invalid @enderror"
                                 placeholder="Tell us more about your inquiry...">{{ old('message') }}</textarea>
                             @error('message')
                                 <span class="error-message">{{ $message }}</span>

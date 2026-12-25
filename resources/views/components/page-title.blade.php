@@ -7,37 +7,29 @@
 ])
 
 @php
-
-    if ($dashboard === null) {
-        $dashboard = match (auth()->user()->roletype ?? null) {
-            'STAFF' => route('staff.index'),
-            'LEADER' => route('leader.dashboard.index'),
-        };
-    }
+    $dashboard ??= match (auth()->user()->roletype ?? null) {
+        'STAFF' => route('staff.index'),
+        'LEADER' => route('leader.dashboard.index'),
+        default => route('home'),
+    };
 @endphp
 
-<div class="page_title_box d-flex flex-wrap align-items-center justify-content-between">
-    <div class="page_title_left d-flex align-items-center">
-        <h3 class="f_s_25 f_w_700 dark_text mr_30 mb-0">
-            {{ $title }}
-        </h3>
-    </div>
+{{-- Browser tab title --}}
+@push('page-title')
+{{ trim($title) }} | @endpush
 
-    <div class="page_title_right ms-auto">
+<div class="page_title_box d-flex flex-wrap align-items-center justify-content-between">
+    <h1 class="staff-page-title">{{ trim($title) }}</h1>
+
+    <nav aria-label="Breadcrumb">
         <ol class="breadcrumb page_bradcam mb-0">
-            <li class="breadcrumb-item">
-                <a href="{{ $dashboard }}">Dashboard</a>
-            </li>
+            <li class="breadcrumb-item"><a href="{{ $dashboard }}">Dashboard</a></li>
 
             @if (!empty($home) && !empty($homeRoute))
-                <li class="breadcrumb-item">
-                    <a href="{{ $homeRoute }}">{{ $home }}</a>
-                </li>
+                <li class="breadcrumb-item"><a href="{{ $homeRoute }}">{{ trim($home) }}</a></li>
             @endif
 
-            <li class="breadcrumb-item active">
-                {{ $active ?? $title }}
-            </li>
+            <li class="breadcrumb-item active" aria-current="page">{{ trim($active ?? $title) }}</li>
         </ol>
-    </div>
+    </nav>
 </div>

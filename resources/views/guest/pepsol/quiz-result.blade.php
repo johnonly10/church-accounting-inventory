@@ -7,16 +7,18 @@
 @section('content')
     @php
         $canRetake =
-            $quiz->allow_retake && (!$quiz->max_attempts || $attempt->attempt_number < $quiz->max_attempts);
+            $hasUnfinished ||
+            ($quiz->allow_retake && (!$quiz->max_attempts || $attempt->attempt_number < $quiz->max_attempts));
 
         // Correct answers stay hidden while the user still has attempts left:
         // - retakes off: shown right away
         // - retakes on with max_attempts: shown only after the last attempt, passed or not
+        // - an earlier attempt still open on a limited quiz: hidden until that one is submitted too
         // - retakes on without a limit: shown once passed, since there is no last attempt
         if (!$quiz->allow_retake) {
-            $showCorrectAnswers = true;
+            $showCorrectAnswers = !$hasUnfinished;
         } elseif ($quiz->max_attempts) {
-            $showCorrectAnswers = $attempt->attempt_number >= $quiz->max_attempts;
+            $showCorrectAnswers = !$hasUnfinished && $attempt->attempt_number >= $quiz->max_attempts;
         } else {
             $showCorrectAnswers = (bool) $attempt->passed;
         }
@@ -112,7 +114,9 @@
                         <i class="fas fa-lock" aria-hidden="true"></i>
                         <div>
                             <strong>Answers Hidden:</strong>
-                            @if ($attemptsLeft)
+                            @if ($hasUnfinished)
+                                You have an unfinished attempt. Submit it first to see the correct answers.
+                            @elseif ($attemptsLeft)
                                 Correct answers will show after you use all {{ $quiz->max_attempts }} attempts. You
                                 have {{ $attemptsLeft }} {{ Str::plural('attempt', $attemptsLeft) }} left.
                             @else
@@ -176,6 +180,10 @@
                         </div>
 
                         <h3 class="answer-question-text">{{ $answer->question->question_text }}</h3>
+
+                        @if (!$answer->selected_option_id)
+                            <p class="pp-fail">You did not answer this question.</p>
+                        @endif
 
                         @if ($answer->question->reference)
                             <p class="question-reference">
@@ -260,6 +268,13 @@
 
 @push('scripts')
     <script>
+        // The answers kept while taking the quiz are no longer needed.
+        try {
+            localStorage.removeItem('pepsol-attempt-{{ $attempt->id }}');
+        } catch (error) {
+            // Storage is blocked, so nothing was kept.
+        }
+
         document.addEventListener('DOMContentLoaded', function() {
             var filterButtons = document.querySelectorAll('[data-filter]');
             var questionItems = document.querySelectorAll('.answer-review-item');
