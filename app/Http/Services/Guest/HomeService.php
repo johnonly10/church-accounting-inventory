@@ -12,7 +12,8 @@ class HomeService
     {
         return [
             'logo' => Image::where('type', 'logo')->where('is_active', true)->first(),
-            'events' => Event::orderBy('start_at')->get(),
+            // Events that have ended go last
+            'events' => Event::orderByRaw('ends_at < ?', [now()->toDateTimeString()])->orderBy('start_at')->get(),
             'pepsolNames' => PepsolName::withCount(['lessons' => fn($query) => $query->published()])
                 ->having('lessons_count', '>', 0)
                 ->orderBy('name')

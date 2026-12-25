@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Staff;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Staff\User\StoreUserRequest;
 use App\Http\Requests\Staff\User\UpdateUserRequest;
 use App\Http\Services\Staff\UserService;
 use App\Models\User;
@@ -20,18 +19,6 @@ class UserController extends Controller
         return view('staff.users.index', compact('users'));
     }
 
-    public function create()
-    {
-        return view('staff.users.create', $this->userService->formOptions());
-    }
-
-    public function store(StoreUserRequest $request)
-    {
-        $this->userService->create($request->validated());
-
-        return redirect()->route('staff.users.index')->with('success', 'User Created Successfully');
-    }
-
     public function edit(User $user)
     {
         $this->userService->ensureEditable($user);
@@ -43,6 +30,6 @@ class UserController extends Controller
     {
         $this->userService->update($user, $request->validated());
 
-        return redirect()->route('staff.users.index')->with('success', 'User Updated Successfully');
+        return redirect()->route('leader.users.index')->with('success', 'User Updated Successfully');
     }
 }

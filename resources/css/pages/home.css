@@ -1104,6 +1104,10 @@ body.menu-open .navbar {
         color: var(--ew-muted);
     }
 
+    .hm-events-all {
+        margin-top: 24px;
+    }
+
     .hm-section .ew-btn,
     .hm-hero .ew-btn {
         width: 100%;

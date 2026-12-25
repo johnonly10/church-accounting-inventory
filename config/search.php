@@ -21,6 +21,8 @@ return [
             'keywords' => 'pastor pastors leader leadership team'],
         ['title' => 'Pepsol modules', 'text' => 'All discipleship modules and their lessons.', 'route' => 'pepsol.index',
             'keywords' => 'lesson lessons module course quiz study learn discipleship'],
+        ['title' => 'All events', 'text' => 'Upcoming and past events of the church.', 'route' => 'events.index',
+            'keywords' => 'event events gathering activity upcoming join calendar'],
         ['title' => 'Privacy policy', 'text' => 'What we collect and how we use it.', 'route' => 'privacy',
             'keywords' => 'data personal information cookies'],
         ['title' => 'Terms of use', 'text' => 'The terms for using this website.', 'route' => 'terms',

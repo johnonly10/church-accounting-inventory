@@ -29,7 +29,7 @@ class MinistryController extends Controller
     {
         $this->ministryService->create($request->validated());
 
-        return redirect()->route('staff.ministries.index')->with('success', 'Ministry Successfully Created');
+        return redirect()->route('leader.ministries.index')->with('success', 'Ministry Successfully Created');
     }
 
     public function edit(Ministry $ministry)
@@ -41,7 +41,7 @@ class MinistryController extends Controller
     {
         $this->ministryService->update($ministry, $request->validated());
 
-        return redirect()->route('staff.ministries.index')->with('success', 'Ministry Successfully Updated');
+        return redirect()->route('leader.ministries.index')->with('success', 'Ministry Successfully Updated');
     }
 
     public function archived(Request $request)
@@ -55,20 +55,20 @@ class MinistryController extends Controller
     {
         $this->ministryService->archive($ministry);
 
-        return redirect()->route('staff.ministries.index')->with('success', 'Ministry Successfully Archived');
+        return redirect()->route('leader.ministries.index')->with('success', 'Ministry Successfully Archived');
     }
 
     public function restore($id)
     {
         $this->ministryService->restore($id);
 
-        return redirect()->route('staff.ministries.archived')->with('success', 'Ministry Successfully Restored');
+        return redirect()->route('leader.ministries.archived')->with('success', 'Ministry Successfully Restored');
     }
 
     public function forceDelete($id)
     {
         $this->ministryService->forceDelete($id);
 
-        return redirect()->route('staff.ministries.archived')->with('success', 'Ministry Successfully Deleted');
+        return redirect()->route('leader.ministries.archived')->with('success', 'Ministry Successfully Deleted');
     }
 }

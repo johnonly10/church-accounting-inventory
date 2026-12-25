@@ -16,7 +16,11 @@ class MProfileController extends Controller
     {
         $tab = $request->query('tab');
 
-        return view('member.profile.index', $this->profileService->overview($request->user(), is_string($tab) ? $tab : null));
+        return view('member.profile.index', $this->profileService->overview(
+            $request->user(),
+            is_string($tab) ? $tab : null,
+            $request->integer('year'),
+        ));
     }
 
     public function edit(Request $request)

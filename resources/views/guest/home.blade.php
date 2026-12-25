@@ -155,9 +155,12 @@
                 @php $first = $events->first(); @endphp
                 <section class="ew-section" aria-labelledby="events-heading">
                     <div class="ew-wrap">
-                        <div class="ew-head ew-reveal">
-                            <h2 id="events-heading" class="ew-title">Events &amp; Gatherings</h2>
-                            <p class="ew-lead">Find a place to worship, connect, and grow with our church family.</p>
+                        <div class="ew-head ew-head--row ew-reveal">
+                            <div>
+                                <h2 id="events-heading" class="ew-title">Events &amp; Gatherings</h2>
+                                <p class="ew-lead">Find a place to worship, connect, and grow with our church family.</p>
+                            </div>
+                            <a class="ew-btn ew-btn--primary" href="{{ route('events.index') }}">See All Events</a>
                         </div>
 
                         <div class="tour-hero" id="tourHero" role="region" aria-roledescription="carousel"
@@ -180,7 +183,7 @@
                                     <h3 class="tour-title" id="heroTitle">{{ $first->name }}</h3>
                                     <p class="tour-desc" id="heroDesc">{{ Str::limit($first->short_description, 120) }}</p>
                                     <a class="ew-btn ew-btn--light" id="heroExploreBtn"
-                                        @if (!empty($first->slug)) href="{{ $first->slug }}" @else hidden @endif
+                                        href="{{ route('events.show', $first->slug) }}"
                                         aria-label="Explore {{ $first->name }}">Explore</a>
                                 </div>
 
@@ -192,7 +195,7 @@
                                                 data-image="{{ asset($event->image_path) }}"
                                                 data-location="{{ $event->location }}" data-title="{{ $event->name }}"
                                                 data-desc="{{ Str::limit($event->short_description, 120) }}"
-                                                data-slug="{{ $event->slug ?? '' }}"
+                                                data-url="{{ route('events.show', $event->slug) }}"
                                                 @if ($loop->index >= 3) hidden @endif>
                                                 <img class="tour-card__img" src="{{ asset(\App\Support\PublicImage::small($event->image_path)) }}" width="800" height="600"
                                                     alt="" loading="lazy" decoding="async">
@@ -481,9 +484,7 @@
                                 </span>
                                 <h3 class="hm-feature__name">{{ $mobileFirst->name }}</h3>
                                 <p>{{ Str::limit($mobileFirst->short_description, 150) }}</p>
-                                @if (!empty($mobileFirst->slug))
-                                    <a class="ew-btn ew-btn--primary" href="{{ $mobileFirst->slug }}">Explore Event</a>
-                                @endif
+                                <a class="ew-btn ew-btn--primary" href="{{ route('events.show', $mobileFirst->slug) }}">Explore Event</a>
                             </div>
                         </article>
 
@@ -491,8 +492,7 @@
                             <h3 class="hm-rail-title" id="hm-rail-title">More to explore</h3>
                             <div class="hm-rail" role="group" aria-labelledby="hm-rail-title" tabindex="0">
                                 @foreach ($events->skip(1) as $event)
-                                    <a class="hm-rail__card"
-                                        @if (!empty($event->slug)) href="{{ $event->slug }}" @endif>
+                                    <a class="hm-rail__card" href="{{ route('events.show', $event->slug) }}">
                                         <img src="{{ asset(\App\Support\PublicImage::small($event->image_path)) }}" width="800" height="600" alt="" loading="lazy"
                                             decoding="async">
                                         <span class="hm-rail__copy">
@@ -503,6 +503,8 @@
                                 @endforeach
                             </div>
                         @endif
+
+                        <a class="ew-btn ew-btn--outline hm-events-all" href="{{ route('events.index') }}">See All Events</a>
                     </div>
                 </section>
             @endif

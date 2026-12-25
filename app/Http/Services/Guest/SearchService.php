@@ -117,7 +117,7 @@ class SearchService
             'Event',
             $event->name,
             implode(' · ', array_filter([$event->start_at?->format('M j, Y, g:i A'), $event->location])),
-            route('home') . '#events',
+            route('events.show', $event->slug),
             "event events {$event->short_description}",
             (string) $event->description,
         ));

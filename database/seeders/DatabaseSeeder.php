@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
             ExpenseSeeder::class,
             SignatureSeeder::class,
             EventSeeder::class,
+            EventDetailSeeder::class,
             PepsolCategorySeeder::class,
             PepsolTypeSeeder::class,
             PepsolNameSeeder::class,

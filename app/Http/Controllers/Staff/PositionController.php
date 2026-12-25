@@ -29,7 +29,7 @@ class PositionController extends Controller
     {
         $this->positionService->create($request->validated());
 
-        return redirect()->route('staff.positions.index')->with('success', 'Position Successfully Created');
+        return redirect()->route('leader.positions.index')->with('success', 'Position Successfully Created');
     }
 
     public function edit(Position $position)
@@ -41,7 +41,7 @@ class PositionController extends Controller
     {
         $this->positionService->update($position, $request->validated());
 
-        return redirect()->route('staff.positions.index')->with('success', 'Position Successfully Updated');
+        return redirect()->route('leader.positions.index')->with('success', 'Position Successfully Updated');
     }
 
     public function archived(Request $request)
@@ -55,22 +55,22 @@ class PositionController extends Controller
     {
         $this->positionService->archive($position);
 
-        return redirect()->route('staff.positions.index')->with('success', 'Position Successfully Archived');
+        return redirect()->route('leader.positions.index')->with('success', 'Position Successfully Archived');
     }
 
     public function restore($id)
     {
         $this->positionService->restore($id);
 
-        return redirect()->route('staff.positions.archived')->with('success', 'Position Successfully Restored');
+        return redirect()->route('leader.positions.archived')->with('success', 'Position Successfully Restored');
     }
 
     public function forceDelete($id)
     {
         if (!$this->positionService->forceDelete($id)) {
-            return redirect()->route('staff.positions.archived')->with('error', 'This position is still used by a signature, so it can only stay archived.');
+            return redirect()->route('leader.positions.archived')->with('error', 'This position is still used by a signature, so it can only stay archived.');
         }
 
-        return redirect()->route('staff.positions.archived')->with('success', 'Position Successfully Deleted');
+        return redirect()->route('leader.positions.archived')->with('success', 'Position Successfully Deleted');
     }
 }

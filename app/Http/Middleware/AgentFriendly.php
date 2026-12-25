@@ -43,7 +43,7 @@ class AgentFriendly
         }
 
         $route = $request->route();
-        $page = SiteSeo::page($route?->getName(), $route?->parameter('pepsolName'), $route?->parameter('lesson'));
+        $page = SiteSeo::page($route?->getName(), $route?->parameter('pepsolName'), $route?->parameter('lesson'), $route?->parameter('event'));
 
         $response->setContent(implode("\n", [
             '---',

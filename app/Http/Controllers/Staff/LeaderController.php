@@ -28,7 +28,7 @@ class LeaderController extends Controller
     {
         $this->leaderService->create($request->validated());
 
-        return redirect()->route('staff.leaders.index')->with('success', 'Leader Successfully Added');
+        return redirect()->route('leader.leaders.index')->with('success', 'Leader Successfully Added');
     }
 
     public function edit(Leader $leader)
@@ -40,7 +40,7 @@ class LeaderController extends Controller
     {
         $this->leaderService->update($leader, $request->validated());
 
-        return redirect()->route('staff.leaders.index')->with('success', "Leader's Information Successfully Updated");
+        return redirect()->route('leader.leaders.index')->with('success', "Leader's Information Successfully Updated");
     }
 
     public function archived(Request $request)
@@ -54,20 +54,20 @@ class LeaderController extends Controller
     {
         $this->leaderService->archive($leader);
 
-        return redirect()->route('staff.leaders.index')->with('success', 'Leader Successfully Archived');
+        return redirect()->route('leader.leaders.index')->with('success', 'Leader Successfully Archived');
     }
 
     public function restore($id)
     {
         $this->leaderService->restore($id);
 
-        return redirect()->route('staff.leaders.archived')->with('success', 'Leader Successfully Restored');
+        return redirect()->route('leader.leaders.archived')->with('success', 'Leader Successfully Restored');
     }
 
     public function forceDelete($id)
     {
         $this->leaderService->forceDelete($id);
 
-        return redirect()->route('staff.leaders.archived')->with('success', 'Leader Permanently Deleted');
+        return redirect()->route('leader.leaders.archived')->with('success', 'Leader Permanently Deleted');
     }
 }
