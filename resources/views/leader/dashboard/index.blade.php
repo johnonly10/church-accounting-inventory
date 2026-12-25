@@ -1,4 +1,4 @@
-@extends('layouts.staff')
+@extends('layouts.leader')
 
 @section('content')
     <div class="container-fluid p-0">
@@ -28,30 +28,8 @@
                     @if (array_sum($trend['lessons']) + array_sum($trend['quizzes']) === 0)
                         <p class="staff-empty">No lessons were finished and no quizzes were taken in this time.</p>
                     @else
-                        <div id="leader-trend" data-trend="{{ json_encode($trend) }}" role="img"
-                            aria-label="Lessons finished and quizzes taken by month. The same numbers are in the table below."></div>
-
-                        <details class="mt-2">
-                            <summary class="staff-muted">Show as a table</summary>
-                            <table class="table mt-2">
-                                <thead>
-                                    <tr>
-                                        <th>Month</th>
-                                        <th class="staff-amount">Lessons finished</th>
-                                        <th class="staff-amount">Quizzes taken</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach ($trend['labels'] as $i => $label)
-                                        <tr>
-                                            <td>{{ $label }}</td>
-                                            <td class="staff-amount">{{ $trend['lessons'][$i] }}</td>
-                                            <td class="staff-amount">{{ $trend['quizzes'][$i] }}</td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </details>
+                    <x-dashboard.chart id="leader-trend" :data="$trend" label="Lessons finished and quizzes taken by month"
+                        :columns="['lessons' => 'Lessons finished', 'quizzes' => 'Quizzes taken']" />
                     @endif
                 </div>
             </section>

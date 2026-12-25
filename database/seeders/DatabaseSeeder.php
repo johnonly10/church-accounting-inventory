@@ -37,6 +37,7 @@ class DatabaseSeeder extends Seeder
             PepsolQuizSeeder::class,
             PepsolWinSeeder::class,
             PepsolDiscipleshipSeeder::class,
+            PepsolProgressSeeder::class,
 
 
         ]);

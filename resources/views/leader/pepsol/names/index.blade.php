@@ -1,4 +1,4 @@
-@extends('layouts.staff')
+@extends('layouts.leader')
 
 @section('content')
     <div class="container-fluid p-0">
@@ -7,36 +7,20 @@
         <x-white-card title="Name" :create-route="route('leader.pepsol-names.create')" :showFilters="true" :filterProps="[
             'searchPlaceholder' => 'Name or code',
         ]">
-            <div id="ajax-results-container">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Picture</th>
-                            <th>Name</th>
-                            <th>Code</th>
-                            <th class="staff-actions">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($pepsolNames as $pepsolName)
-                            <tr data-label="{{ $pepsolName->name }}">
-                                <td>
-                                    <img src="{{ asset('Images/Pepsol/Name/' . $pepsolName->image) }}" alt="" class="staff-thumb preview-image"
-                                        onerror="this.remove()">
-                                </td>
-                                <td class="name">{{ $pepsolName->name }}</td>
-                                <td>{{ $pepsolName->code }}</td>
-                                <x-staff.row-actions :edit="route('leader.pepsol-names.edit', $pepsolName->id)" :delete="route('leader.pepsol-names.destroy', $pepsolName->id)" />
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="4" class="staff-empty">No names found.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-                {{ $pepsolNames->links() }}
-            </div>
+            <x-ui.table :rows="$pepsolNames" empty="No names found."
+                :headings="['Picture', 'Name', 'Code', 'Actions' => 'staff-actions']">
+                @foreach ($pepsolNames as $pepsolName)
+                    <tr data-label="{{ $pepsolName->name }}">
+                        <td>
+                            <img src="{{ asset('Images/Pepsol/Name/' . $pepsolName->image) }}" alt="" class="staff-thumb preview-image"
+                                onerror="this.remove()">
+                        </td>
+                        <td class="name">{{ $pepsolName->name }}</td>
+                        <td>{{ $pepsolName->code }}</td>
+                        <x-staff.row-actions :edit="route('leader.pepsol-names.edit', $pepsolName->id)" :delete="route('leader.pepsol-names.destroy', $pepsolName->id)" />
+                    </tr>
+                @endforeach
+            </x-ui.table>
         </x-white-card>
 
         <x-sweet-alert entity="Name" />

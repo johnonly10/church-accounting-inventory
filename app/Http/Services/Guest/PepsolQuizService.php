@@ -6,6 +6,7 @@ use App\Models\Leader\PepsolLesson;
 use App\Models\Leader\PepsolName;
 use App\Models\Leader\PepsolQuiz;
 use App\Models\Member\PepsolUserQuizAttempt;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -25,7 +26,8 @@ class PepsolQuizService
     }
 
     /**
-     * An attempt belongs to one quiz and one member, and must be at the expected step.
+     * An attempt belongs to one quiz and one member. When it is at another step, such as
+     * going back to a quiz that was already submitted, the member is sent to that step.
      */
     public function ensureAttempt(PepsolName $pepsolName, PepsolLesson $lesson, PepsolQuiz $quiz, PepsolUserQuizAttempt $attempt, string $status): void
     {
@@ -33,7 +35,16 @@ class PepsolQuizService
         abort_unless($quiz->pepsol_lesson_id === $lesson->id, 404);
         abort_unless($attempt->pepsol_quiz_id === $quiz->id, 404);
         abort_unless($attempt->user_id === Auth::id(), 403);
-        abort_if($attempt->status !== $status, 404);
+
+        if ($attempt->status !== $status) {
+            $route = match ($attempt->status) {
+                'completed' => 'pepsol.quiz.result',
+                'in_progress' => 'pepsol.quiz.take',
+                default => abort(404),
+            };
+
+            throw new HttpResponseException(redirect()->route($route, compact('pepsolName', 'lesson', 'quiz', 'attempt')));
+        }
     }
 
     /**
@@ -99,7 +110,9 @@ class PepsolQuizService
         DB::transaction(function () use ($quiz, $attempt, $answers) {
             // Two submits at the same time must not both be saved.
             $attempt = PepsolUserQuizAttempt::lockForUpdate()->findOrFail($attempt->id);
-            abort_if($attempt->status !== 'in_progress', 404);
+            if ($attempt->status !== 'in_progress') {
+                return;
+            }
 
             $totalPoints = 0;
             $earnedPoints = 0;

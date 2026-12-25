@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Guest;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Guest\Pepsol\SubmitQuizRequest;
 use App\Http\Services\Guest\PepsolQuizService;
+use App\Http\Services\Member\CertificateService;
 use App\Models\Leader\PepsolLesson;
 use App\Models\Leader\PepsolName;
 use App\Models\Leader\PepsolQuiz;
@@ -13,7 +14,10 @@ use Illuminate\Support\Facades\Auth;
 
 class PepsolQuizController extends Controller
 {
-    public function __construct(private PepsolQuizService $pepsolQuizService) {}
+    public function __construct(
+        private PepsolQuizService $pepsolQuizService,
+        private CertificateService $certificateService,
+    ) {}
 
     public function showQuiz(PepsolName $pepsolName, PepsolLesson $lesson, PepsolQuiz $quiz)
     {
@@ -53,6 +57,7 @@ class PepsolQuizController extends Controller
     public function submitQuiz(SubmitQuizRequest $request, PepsolName $pepsolName, PepsolLesson $lesson, PepsolQuiz $quiz, PepsolUserQuizAttempt $attempt)
     {
         $this->pepsolQuizService->submit($quiz, $attempt, $request->input('answers') ?? []);
+        $this->certificateService->award($request->user(), $lesson->pepsol);
 
         return redirect()->route('pepsol.quiz.result', compact('pepsolName', 'lesson', 'quiz', 'attempt'));
     }
@@ -64,6 +69,11 @@ class PepsolQuizController extends Controller
         $attempt->load(['answers.question', 'answers.selectedOption']);
         $hasUnfinished = $this->pepsolQuizService->unfinishedAttempt($quiz) !== null;
 
-        return view('guest.pepsol.quiz-result', compact('pepsolName', 'lesson', 'quiz', 'attempt', 'hasUnfinished'));
+        // Certificates are for members, in their profile.
+        $certificate = Auth::user()->roletype === 'MEMBER'
+            ? $this->certificateService->of(Auth::user(), $lesson->pepsol)
+            : null;
+
+        return view('guest.pepsol.quiz-result', compact('pepsolName', 'lesson', 'quiz', 'attempt', 'hasUnfinished', 'certificate'));
     }
 }

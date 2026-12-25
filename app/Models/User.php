@@ -80,13 +80,42 @@ class User extends Authenticatable
     }
 
     /**
-     * Address of a member's photo, or null when there is none or its file is missing.
+     * Route name of the first page of this user's role.
+     */
+    public function homeRoute(): string
+    {
+        return match ($this->roletype) {
+            'STAFF' => 'staff.index',
+            'LEADER' => 'leader.dashboard.index',
+            'PASTOR' => 'pastor.index',
+            'MEMBER' => 'member.profiles.index',
+            default => 'home',
+        };
+    }
+
+    public static function getRoleOptions(): array
+    {
+        return [
+            'PASTOR' => 'Pastor',
+            'STAFF' => 'Staff',
+            'LEADER' => 'Leader',
+            'MEMBER' => 'Member',
+        ];
+    }
+
+    /**
+     * Address of a person's photo, or null when there is none or its file is missing.
+     * Members' photos are saved with their folder. The others are saved by file name, in Profile.
      */
     public function photoUrl(): ?string
     {
-        return $this->path && is_file(public_path('storage/' . $this->path))
-            ? asset('storage/' . $this->path)
-            : null;
+        foreach ($this->path ? [$this->path, 'Profile/' . $this->path] : [] as $path) {
+            if (is_file(public_path('storage/' . $path))) {
+                return asset('storage/' . $path);
+            }
+        }
+
+        return null;
     }
 
 

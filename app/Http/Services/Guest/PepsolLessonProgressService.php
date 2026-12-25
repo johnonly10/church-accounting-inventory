@@ -2,6 +2,7 @@
 
 namespace App\Http\Services\Guest;
 
+use App\Http\Services\Member\CertificateService;
 use App\Models\Leader\PepsolLesson;
 use App\Models\Member\PepsolUserLessonProgress;
 use App\Models\User;
@@ -11,6 +12,8 @@ use App\Models\User;
  */
 class PepsolLessonProgressService
 {
+    public function __construct(private CertificateService $certificates) {}
+
     public function complete(User $user, $lessonId): array
     {
         $lesson = PepsolLesson::published()->find($lessonId);
@@ -31,6 +34,10 @@ class PepsolLessonProgressService
         $progress->completed = true;
         $progress->completed_at = now();
         $progress->save();
+
+        if ($this->certificates->award($user, $lesson->pepsol)) {
+            return ['success', 'Lesson marked as completed! You earned a certificate. Open it in your profile.'];
+        }
 
         return ['success', 'Lesson marked as completed!'];
     }

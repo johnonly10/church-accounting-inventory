@@ -60,5 +60,31 @@ class UserSeeder extends Seeder
                 'email_verified_at' => now(),
             ]
         );
+
+        User::updateOrCreate(
+            ['email' => 'pastor@example.com'],
+            [
+                'name' => 'Pastor User',
+                'password' => Hash::make('password'),
+                'roletype' => 'PASTOR',
+                'department_id' => $deptLeaders?->id,
+                'leader_id' => $leaderJoshua?->id,
+                'ministry_id' => $music?->id,
+                'email_verified_at' => now(),
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'member@example.com'],
+            [
+                'name' => 'John Smith',
+                'password' => Hash::make('password'),
+                'roletype' => 'MEMBER',
+                'department_id' => $deptYouth?->id,
+                'leader_id' => $leaderJhaezel?->id,
+                'ministry_id' => $media?->id,
+                'email_verified_at' => now(),
+            ]
+        );
     }
 }

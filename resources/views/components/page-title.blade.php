@@ -7,11 +7,7 @@
 ])
 
 @php
-    $dashboard ??= match (auth()->user()->roletype ?? null) {
-        'STAFF' => route('staff.index'),
-        'LEADER' => route('leader.dashboard.index'),
-        default => route('home'),
-    };
+    $dashboard ??= route(auth()->user()?->homeRoute() ?? 'home');
 @endphp
 
 {{-- Browser tab title --}}

@@ -1,0 +1,13 @@
+/*
+   The icons of the public pages in one small file. An icon that is not in it still shows: the browser
+   then loads Font Awesome's full file (113 KB), so nothing breaks when you use a new one.
+   U+20 (space) must stay in the list: without it browsers load the full file as well.
+*/
+@font-face {
+    font-family: 'Font Awesome 7 Free';
+    font-style: normal;
+    font-weight: 900;
+    font-display: block;
+    src: url(../../fonts/icons-solid.woff2) format('woff2');
+    unicode-range: U+20, U+2B, U+E59D, U+F002, U+F004, U+F007, U+F009, U+F00A, U+F00C, U+F00D, U+F015, U+F023, U+F044, U+F04B, U+F04C, U+F053, U+F054, U+F057, U+F058, U+F059, U+F05A, U+F060, U+F061, U+F062, U+F06A, U+F06E, U+F070, U+F071, U+F078, U+F08B, U+F095, U+F0C0, U+F0C1, U+F0C9, U+F0CA, U+F0E0, U+F0E2, U+F0EB, U+F110, U+F111, U+F118, U+F15C, U+F187, U+F1DE, U+F1F8, U+F2BD, U+F2F5, U+F2F6, U+F304, U+F3C5, U+F518, U+F53F, U+F684;
+}

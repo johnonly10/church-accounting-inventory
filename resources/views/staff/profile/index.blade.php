@@ -1,4 +1,5 @@
-@extends('layouts.staff')
+{{-- Shared by staff, leaders and pastors, each with their own layout --}}
+@extends('layouts.' . strtolower(auth()->user()->roletype))
 
 @section('content')
     <div class="container-fluid p-0">
@@ -7,7 +8,7 @@
         <div class="white_card staff-card staff-form-card mb_30">
             <div class="white_card_body">
                 <div class="staff-profile-head">
-                    <img src="{{ asset('storage/Profile/' . ($user->path ?: 'default.jpg')) }}" alt="{{ $user->name }}'s profile picture">
+                    <img src="{{ $user->photoUrl() ?? asset('storage/Profile/default.jpg') }}" alt="{{ $user->name }}'s profile picture">
                     <div>
                         <h2>{{ $user->name }}</h2>
                         <span class="staff-tag staff-tag--primary">{{ ucfirst(strtolower($user->roletype)) }}</span>

@@ -1,0 +1,456 @@
+/* Lesson form: create and edit */
+
+body {
+            background: #f5f7fb;
+        }
+
+        .page-shell {
+            padding-bottom: 110px;
+        }
+
+        .ewm-card {
+            border: 1px solid #e5e9f2;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+        }
+
+        .ewm-card+.ewm-card {
+            margin-top: 24px;
+        }
+
+        .ewm-card-header {
+            padding: 18px 22px;
+            border-bottom: 1px solid #eef1f6;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        .ewm-card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #2f3b52;
+            margin-bottom: 3px;
+        }
+
+        .ewm-card-subtitle {
+            font-size: 13px;
+            color: #7c8597;
+            margin-bottom: 0;
+        }
+
+        .ewm-card-body {
+            padding: 22px;
+        }
+
+        .ewm-toggle-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #f3f6fb;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #4f5d75;
+            transition: all .2s ease;
+        }
+
+        .ewm-toggle-icon i {
+            transition: transform .2s ease;
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 44px;
+            border-radius: 10px;
+            border: 1px solid #d8dfeb;
+            box-shadow: none !important;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #4c6fff;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #33415c;
+            margin-bottom: 8px;
+        }
+
+        .text-optional {
+            font-weight: 500;
+            color: #8b95a7;
+            text-transform: none;
+        }
+
+        textarea.form-control {
+            min-height: 44px;
+            resize: vertical;
+        }
+
+        .content-textarea {
+            min-height: 300px !important;
+            font-size: 15px !important;
+            line-height: 1.8 !important;
+        }
+
+        .lesson-badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #4c6fff;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .section-mini-title {
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .08em;
+            color: #8b95a7;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .part-card {
+            border: 1px solid #e5e9f2;
+            border-radius: 12px;
+            background: #fff;
+            overflow: hidden;
+        }
+
+        .part-card+.part-card {
+            margin-top: 14px;
+        }
+
+        .part-card-header {
+            padding: 14px 16px;
+            background: #fbfcfe;
+            border-bottom: 1px solid #eef1f6;
+            cursor: pointer;
+        }
+
+        .part-card-body {
+            padding: 16px;
+        }
+
+        .card-body-collapse {
+            overflow: hidden;
+            transition: max-height .25s ease, opacity .2s ease;
+            max-height: 5000px;
+            opacity: 1;
+        }
+
+        .card-body-collapse.collapsed {
+            max-height: 0 !important;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .part-chevron {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #eef3fb;
+            color: #52627a;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all .2s ease;
+        }
+
+        .part-chevron.closed i {
+            transform: rotate(-90deg);
+        }
+
+        .part-block-count {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #eef3fb;
+            color: #52627a;
+            display: none;
+        }
+
+        .part-card.is-collapsed .part-block-count {
+            display: inline-block;
+        }
+
+        .block-card {
+            border: 1px solid #e5e9f2;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .block-card+.block-card {
+            margin-top: 12px;
+        }
+
+        .block-card.is-collapsed {
+            border-color: #dfe6f1;
+        }
+
+        .block-card-header {
+            padding: 12px 14px;
+            background: #f8fafc;
+            border-bottom: 1px solid #eef1f6;
+            font-size: 13px;
+            font-weight: 700;
+            color: #44516a;
+        }
+
+        .block-card-body {
+            padding: 14px;
+        }
+
+        .part-type-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-check:checked+.btn-outline-secondary {
+            background: #4c6fff;
+            border-color: #4c6fff;
+            color: #fff;
+        }
+
+        .btn-outline-secondary {
+            border-color: #d8dfeb;
+            color: #4f5d75;
+        }
+
+        .btn-outline-secondary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #f5f5f5;
+        }
+
+        .btn-outline-danger {
+            border-radius: 8px;
+        }
+
+        .btn-outline-primary,
+        .btn-primary,
+        .btn-outline-secondary {
+            border-radius: 10px;
+        }
+
+        .badge-soft {
+            display: inline-block;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 999px;
+            background: #eef3fb;
+            color: #4c6fff;
+        }
+
+        .badge-soft.secondary {
+            background: #edf1f7;
+            color: #52627a;
+        }
+
+        .badge-soft.warning {
+            background: #fff4db;
+            color: #c58b00;
+        }
+
+        .badge-soft.info {
+            background: #eaf6ff;
+            color: #0c7abf;
+        }
+
+        .blocks-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .add-block-btn {
+            border: 1px solid #d8dfeb;
+            background: #fff;
+            color: #52627a;
+            border-radius: 999px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .add-block-btn:hover {
+            border-color: #4c6fff;
+            color: #4c6fff;
+        }
+
+        .add-block-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .status-pill-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border: 1px solid #d8dfeb;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: #4f5d75;
+            transition: all .15s ease;
+        }
+
+        .status-pill-label input {
+            display: none;
+        }
+
+        .status-pill-label:has(input:checked) {
+            border-color: #4c6fff;
+            background: #eef3fb;
+            color: #4c6fff;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #c4ccd8;
+            flex-shrink: 0;
+        }
+
+        .status-pill-label:has(input[value="published"]:checked) .status-dot {
+            background: #28a745;
+        }
+
+        .status-pill-label:has(input[value="draft"]:checked) .status-dot {
+            background: #ffc107;
+        }
+
+        .fixed-bottom-bar {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1030;
+            background: #fff;
+            border-top: 1px solid #e5e9f2;
+            box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.04);
+        }
+
+        .bottom-bar-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 24px;
+        }
+
+        .bar-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .bar-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #c4ccd8;
+        }
+
+        .bar-dot.ready {
+            background: #28a745;
+        }
+
+        .bar-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #2f3b52;
+            line-height: 1.2;
+        }
+
+        .bar-status {
+            font-size: 12px;
+            color: #8b95a7;
+            margin-top: 2px;
+        }
+
+        .bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #toast-region {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toastx {
+            padding: 12px 16px;
+            border-radius: 10px;
+            color: #fff;
+            min-width: 240px;
+            max-width: 340px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .toastx.ok {
+            background: #28a745;
+        }
+
+        .toastx.bad {
+            background: #dc3545;
+        }
+
+        .alert-danger {
+            border-radius: 12px;
+        }
+
+        .table th,
+        .table td {
+            vertical-align: middle;
+        }
+
+        @media (max-width: 767.98px) {
+
+            .ewm-card-header,
+            .ewm-card-body {
+                padding: 16px;
+            }
+
+            .bottom-bar-inner {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 14px 16px;
+            }
+
+            .bar-actions {
+                justify-content: flex-end;
+            }
+}
