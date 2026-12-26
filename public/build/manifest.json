@@ -16,7 +16,7 @@
     "src": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-v4compatibility.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-1DjQZqfS.css",
+    "file": "assets/app-Dlf27Fyv.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -52,7 +52,7 @@
     ]
   },
   "resources/css/layouts/guest.css": {
-    "file": "assets/guest-CPF2Kp4_.css",
+    "file": "assets/guest-DokPrBRp.css",
     "src": "resources/css/layouts/guest.css",
     "isEntry": true,
     "name": "guest",
@@ -85,6 +85,15 @@
     "name": "auth-login",
     "names": [
       "auth-login.css"
+    ]
+  },
+  "resources/css/pages/auth-phone.css": {
+    "file": "assets/auth-phone-zOplYV8v.css",
+    "src": "resources/css/pages/auth-phone.css",
+    "isEntry": true,
+    "name": "auth-phone",
+    "names": [
+      "auth-phone.css"
     ]
   },
   "resources/css/pages/auth-register.css": {
