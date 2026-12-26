@@ -31,7 +31,7 @@ class MinistryApplicationService
             'joined' => $ministries->get($user->ministry_id),
             'application' => $application,
             'canApply' => !$application?->isActive(),
-            'joinable' => $ministries->except([$user->ministry_id])->map(fn($ministry) => (object) [
+            'joinable' => $ministries->except(array_filter([$user->ministry_id]))->map(fn($ministry) => (object) [
                 'ministry' => $ministry,
                 'opening' => $openings->get($ministry->id) ?? new MinistryOpening(),
             ])->sortBy('ministry.name'),
