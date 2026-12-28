@@ -11,8 +11,9 @@ For the person who takes care of the website.
 ## Online
 
 1. Put the code online, then run `php artisan migrate --force`, `php artisan config:cache`, `php artisan view:clear`.
-2. Never run `migrate:fresh`, `db:seed` or `composer update` on the live site.
-3. Check these lines in the live `.env`:
+2. Do not upload `public/hot`. If it is on the server, delete it; it makes the live site ask your own computer for its design.
+3. Never run `migrate:fresh`, `db:seed` or `composer update` on the live site.
+4. Check these lines in the live `.env`:
 
 | Setting | Value |
 |---|---|
@@ -23,8 +24,8 @@ For the person who takes care of the website.
 | `BACKUP_KEY` | made with `php artisan backup:key` |
 | `TWO_FACTOR_REQUIRED_ROLES` | `PASTOR,STAFF,LEADER,POSTERITY`, after those people were told and have an authenticator app |
 
-4. Add a cron job in hPanel that runs every minute: `php /home/USER/PATH/artisan schedule:run`. Without it there are no backups and no deletion of old records.
-5. Open the site, sign in, open a lesson, and send a test message. If something on a page is blocked, set `SECURITY_CSP=report`, tell the developer, and set it back to `enforce` later.
+5. Add a cron job in hPanel that runs every minute: `php /home/USER/PATH/artisan schedule:run`. Without it there are no backups and no deletion of old records.
+6. Open the site, sign in, open a lesson, and send a test message. If something on a page is blocked, set `SECURITY_CSP=report`, tell the developer, and set it back to `enforce` later.
 
 ## Server list (cannot be checked from the code)
 

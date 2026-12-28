@@ -9,6 +9,7 @@ use App\Policies;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Fortify;
@@ -46,6 +47,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // "npm run dev" writes public/hot. When it is uploaded by mistake, the live site must still use its own built files.
+        if ($this->app->isProduction()) {
+            Vite::useHotFile(storage_path('framework/vite.hot'));
+        }
+
         Paginator::useBootstrapFive();
         Password::defaults(fn() => Password::min(8)->letters()->numbers());
 

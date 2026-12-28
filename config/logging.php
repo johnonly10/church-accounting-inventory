@@ -18,7 +18,8 @@ return [
     |
     */
 
-    'default' => env('LOG_CHANNEL', 'stack'),
+    // The "psr" extension of PHP makes Monolog crash. See App\Support\PlainLogger.
+    'default' => extension_loaded('psr') ? 'plain' : env('LOG_CHANNEL', 'stack'),
 
     /*
     |--------------------------------------------------------------------------
@@ -32,7 +33,7 @@ return [
     */
 
     'deprecations' => [
-        'channel' => env('LOG_DEPRECATIONS_CHANNEL', 'null'),
+        'channel' => extension_loaded('psr') ? 'silent' : env('LOG_DEPRECATIONS_CHANNEL', 'null'),
         'trace' => env('LOG_DEPRECATIONS_TRACE', false),
     ],
 
@@ -51,6 +52,18 @@ return [
     */
 
     'channels' => [
+
+        'plain' => [
+            'driver' => 'custom',
+            'via' => App\Support\PlainLogger::class,
+            'path' => storage_path('logs/laravel.log'),
+            'level' => env('LOG_LEVEL', 'debug'),
+        ],
+
+        'silent' => [
+            'driver' => 'custom',
+            'via' => App\Support\PlainLogger::class,
+        ],
 
         'stack' => [
             'driver' => 'stack',
