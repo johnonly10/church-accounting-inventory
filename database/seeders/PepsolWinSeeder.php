@@ -23,17 +23,10 @@ class PepsolWinSeeder extends Seeder
         $user = User::where('email', 'leader@example.com')->first()
             ?? User::whereIn('roletype', ['LEADER', 'PASTOR'])->first();
 
-        // The live site has no leader@example.com, so another leader or pastor is used there
-        if (!$user) {
-            $this->command?->warn('PepsolWinSeeder skipped: there is no leader or pastor yet. Add one, then run this seeder again.');
-
-            return;
-        }
-
         $pepsol = Pepsol::create([
             'pepsol_category_id' => $category->id,
             'pepsol_type_id' => $type->id,
-            'created_by' => $user->id,
+            'created_by' => $user?->id,
             'description' => 'WIN - Equipping believers to win souls and make disciples through effective evangelism and sharing the Gospel.',
             'guidelines' => 'Study each lesson carefully and practice sharing your testimony and the Gospel message.',
             'orientation' => 'These lessons are designed to equip born-again Christians to confidently share their faith and make disciples.',
