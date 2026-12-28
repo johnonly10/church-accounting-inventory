@@ -178,3 +178,16 @@ it('stays signed in on the device where the password was changed', function () {
     app('auth')->forgetGuards();
     $this->get('/member/profiles')->assertOk();
 });
+
+it('brings a parent from the home page to the page for children, also after signing in', function () {
+    $children = route('member.posterity.index');
+    $link = 'href="' . $children . '">Enroll Your Child';
+    $user = World::user();
+
+    expect(substr_count($this->get('/')->getContent(), $link))->toBe(2);
+    $this->get($children)->assertRedirect(route('login'));
+    $this->post('/login', ['email' => $user->email, 'password' => 'password'])->assertRedirect($children);
+    $this->get($children)->assertOk();
+
+    $this->actingAs(World::user('STAFF'))->get('/')->assertDontSee($link, false);
+});

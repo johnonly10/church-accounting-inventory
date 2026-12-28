@@ -22,10 +22,6 @@ class AuditObserver
     public function created(Model $model): void
     {
         $this->audit->log('created', $model, $model instanceof User ? ['role' => $model->roletype] : []);
-
-        if ($model instanceof User && $model->worksInOffice()) {
-            $this->alerts->raise("office-account|{$model->id}", 'A new account with access to the back office was added.');
-        }
     }
 
     public function updated(Model $model): void

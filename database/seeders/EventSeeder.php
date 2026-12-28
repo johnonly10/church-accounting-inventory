@@ -17,7 +17,7 @@ class EventSeeder extends Seeder
         $events = [
             [
                 'name' => 'Corporate Prayer',
-                'short_description' => 'A time of corporate prayer, faith, and fellowship to build a godly generation.',
+                'short_description' => 'A time of corporate prayer, faith, and fellowship to build a Godly generation.',
                 'description' => 'Join us for Corporate Prayer, a time to pray together as one church family, dedicated to strengthening faith, encouraging fellowship, and inspiring the next generation to live according to God’s Word.',
                 'image_file' => 'posterity.jpg',
                 'location' => 'EMWC, Paradahan 1, Tanza, Cavite',

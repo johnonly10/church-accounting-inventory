@@ -6,6 +6,9 @@
 
 @section('content')
     @php
+        // Parents enroll a child in their account; guests sign in first. Office accounts cannot open that page.
+        $enrollUrl = route(auth()->user()?->worksInOffice() ? 'contact.index' : 'member.posterity.index');
+
         // Static page copy, written once and used by both the desktop and the mobile layout.
         $homeAbout = Str::limit(
             $aboutExcerpt ??
@@ -357,7 +360,7 @@
                                 </li>
                             @endforeach
                         </ul>
-                        <a class="ew-btn ew-btn--amber" href="{{ route('contact.index') }}">Enroll Your Child</a>
+                        <a class="ew-btn ew-btn--amber" href="{{ $enrollUrl }}">Enroll Your Child</a>
                     </div>
 
                     <div class="ew-photo ew-photo--kids ew-reveal">
@@ -606,7 +609,7 @@
                             </li>
                         @endforeach
                     </ul>
-                    <a class="ew-btn ew-btn--amber" href="{{ route('contact.index') }}">Enroll Your Child</a>
+                    <a class="ew-btn ew-btn--amber" href="{{ $enrollUrl }}">Enroll Your Child</a>
                 </div>
             </section>
 

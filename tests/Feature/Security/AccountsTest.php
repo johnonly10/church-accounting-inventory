@@ -239,7 +239,6 @@ it('warns the pastors of many wrong passwords once, without naming anyone', func
         $this->withServerVariables(['REMOTE_ADDR' => "10.0.0.{$try}"])->post('/login', ['email' => $victim->email, 'password' => "wrong{$try}"]);
     }
 
-    // The new accounts of this test gave an alert too.
     $warnings = Notification::sent($pastor, SecurityAlertNotification::class, fn($notification) => str_contains($notification->message, 'wrong passwords'));
     expect($warnings)->toHaveCount(1);
     Notification::assertSentTo($pastor, SecurityAlertNotification::class, function ($notification) use ($pastor, $victim) {
@@ -274,4 +273,18 @@ it('tells office people about a sign-in from a new device', function () {
     Notification::assertNotSentTo($user, NewDeviceNotification::class);
     $login('Mozilla/5.0 (iPhone; CPU iPhone OS 19) Version/19 Safari/604');
     Notification::assertSentToTimes($user, NewDeviceNotification::class, 1);
+});
+
+it('writes a new account in the activity log without an email to the pastors', function () {
+    Notification::fake();
+    $pastor = World::user('PASTOR');
+    $member = World::user();
+    $staff = World::user('STAFF');
+
+    foreach ([$member, $staff] as $user) {
+        expect(AuditLog::where('action', 'created')->where('subject_type', 'User')->where('subject_id', $user->id)->exists())->toBeTrue();
+    }
+
+    $this->get('/');
+    Notification::assertNothingSentTo($pastor);
 });
