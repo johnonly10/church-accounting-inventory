@@ -76,16 +76,6 @@
     visibility: hidden;
 }
 
-/* The closed menu sits off screen but its shadow would tint the page edge */
-.mobile-menu:not(.active) {
-    box-shadow: none;
-}
-
-/* Keeps the open menu's own header and close button above the navbar */
-body.menu-open .navbar {
-    z-index: 997;
-}
-
 .home-mobile-layout {
     display: none;
 }
@@ -301,6 +291,9 @@ body.menu-open .navbar {
 }
 
 .ew-hero {
+    /* Starts behind the transparent menu bar */
+    margin-top: calc(-1 * var(--nav-height));
+    padding-top: var(--nav-height);
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -1119,7 +1112,8 @@ body.menu-open .navbar {
 
     /* Hero: the photo leads, the welcome sits right under it */
     .hm-hero {
-        padding: 30px 0 52px;
+        margin-top: calc(-1 * var(--nav-height));
+        padding: calc(var(--nav-height) + 14px) 0 52px;
         background: linear-gradient(180deg, var(--ew-indigo-light) 0%, #fff 62%);
     }
 

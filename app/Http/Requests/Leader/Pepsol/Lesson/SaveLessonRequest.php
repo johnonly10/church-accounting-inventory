@@ -23,15 +23,16 @@ class SaveLessonRequest extends FormRequest
             // The lessons table needs both.
             'pepsol_name_id' => 'required|exists:pepsol_names,id',
             'pepsol_topic_id' => 'required|exists:pepsol_topics,id',
+            'lesson_id' => 'nullable|integer',
             'status' => 'required|in:published,draft',
 
-            'description' => 'nullable|string',
-            'guidelines' => 'nullable|string',
-            'orientation' => 'nullable|string',
+            'description' => 'nullable|string|max:10000',
+            'guidelines' => 'nullable|string|max:10000',
+            'orientation' => 'nullable|string|max:10000',
 
             'lesson_title' => 'required|string|max:255',
             'lesson_subtitle' => 'nullable|string|max:255',
-            'lesson_summary' => 'nullable|string',
+            'lesson_summary' => 'nullable|string|max:10000',
             'lesson_cover' => 'nullable|image|max:2048',
             'remove_lesson_cover' => 'nullable|boolean',
         ];
@@ -45,7 +46,7 @@ class SaveLessonRequest extends FormRequest
                 $rules["{$group}.*.{$blocks}"] = 'nullable|array';
                 $rules["{$group}.*.{$blocks}.*.block_type"] = 'required|in:' . self::BLOCKS;
                 $rules["{$group}.*.{$blocks}.*.reference"] = 'nullable|string|max:255';
-                $rules["{$group}.*.{$blocks}.*.sort_order"] = 'nullable|integer';
+                $rules["{$group}.*.{$blocks}.*.sort_order"] = 'nullable|integer|between:0,1000000';
             }
         }
 

@@ -25,6 +25,6 @@ class RegisterController extends Controller
     {
         $this->accountService->register($request->validated());
 
-        return redirect()->route('login')->with('status', 'Registration successful. Please log in.');
+        return redirect()->route('login')->with('status', 'Welcome to our church family! Your account is ready, so you can sign in now. We also sent you an email: please open the link in it to confirm your address.');
     }
 }

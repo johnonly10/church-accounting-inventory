@@ -26,16 +26,16 @@ class SaveQuizRequest extends FormRequest
 
             'questions' => 'required|array|min:1',
             'questions.*.id' => 'nullable|integer',
-            'questions.*.question_text' => 'required|string',
-            'questions.*.explanation' => 'nullable|string',
+            'questions.*.question_text' => 'required|string|max:10000',
+            'questions.*.explanation' => 'nullable|string|max:10000',
             'questions.*.reference' => 'nullable|string|max:255',
             'questions.*.points' => 'required|integer|min:1|max:1000000',
-            'questions.*.sort_order' => 'required|integer',
+            'questions.*.sort_order' => 'required|integer|between:0,1000000',
             'questions.*.options' => 'required|array|min:2',
             'questions.*.options.*.id' => 'nullable|integer',
-            'questions.*.options.*.option_text' => 'required|string',
+            'questions.*.options.*.option_text' => 'required|string|max:10000',
             'questions.*.options.*.is_correct' => 'required|boolean',
-            'questions.*.options.*.sort_order' => 'required|integer',
+            'questions.*.options.*.sort_order' => 'required|integer|between:0,1000000',
         ];
     }
 

@@ -1,8 +1,8 @@
-@extends('layouts.' . $area)
+@extends('layouts.leader')
 
 @section('content')
     <div class="container-fluid p-0">
-        <x-page-title title="Create New Event" active="Create New Event" home="Events" :home-route="route($area . '.events.index')" />
+        <x-page-title title="Create New Event" active="Create New Event" home="Events" :home-route="route('leader.events.index')" />
         <x-sweet-alert entity="Event" />
 
         <div class="row">
@@ -12,7 +12,7 @@
 
                     <div class="white_card_body">
                         <div class="card-body pt-4">
-                            <form action="{{ route($area . '.events.store') }}" method="POST" enctype="multipart/form-data">
+                            <form action="{{ route('leader.events.store') }}" method="POST" enctype="multipart/form-data">
                                 @csrf
                                 <div class="mb-4">
                                     <h5 class="mb-3 text-primary">
@@ -176,7 +176,7 @@
                                 @include('leader.events.partials.details', ['event' => null])
 
                                 <x-buttons.form-action primaryTitle="Create Event" primaryId="createEventBtn"
-                                    :cancel-route="route($area . '.events.index')" />
+                                    :cancel-route="route('leader.events.index')" />
                             </form>
                         </div>
                     </div>

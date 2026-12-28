@@ -23,7 +23,7 @@ class StoreCategoryRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'code' => 'required|string|unique:categories,code',
+            'code' => 'required|string|max:255|unique:categories,code',
             'type' => 'required|string|in:asset,liability,equity,receipts,expenses,funds',
         ];
     }

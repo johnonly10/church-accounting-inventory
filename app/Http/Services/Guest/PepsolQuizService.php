@@ -6,6 +6,7 @@ use App\Models\Leader\PepsolLesson;
 use App\Models\Leader\PepsolName;
 use App\Models\Leader\PepsolQuiz;
 use App\Models\Member\PepsolUserQuizAttempt;
+use App\Models\User;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -82,7 +83,21 @@ class PepsolQuizService
         return null;
     }
 
-    public function start(PepsolQuiz $quiz): PepsolUserQuizAttempt
+    /**
+     * The attempt to continue with, or a new one. A text says why the member cannot start.
+     * An attempt that was started but not submitted is continued, so leaving the page does not use it up.
+     */
+    public function open(PepsolQuiz $quiz): PepsolUserQuizAttempt|string
+    {
+        return DB::transaction(function () use ($quiz) {
+            // Two clicks at the same time wait for each other here, so they never make two attempts.
+            User::lockForUpdate()->find(Auth::id());
+
+            return $this->unfinishedAttempt($quiz) ?? $this->reasonNotToStart($quiz) ?? $this->start($quiz);
+        });
+    }
+
+    private function start(PepsolQuiz $quiz): PepsolUserQuizAttempt
     {
         return PepsolUserQuizAttempt::create([
             'user_id' => Auth::id(),

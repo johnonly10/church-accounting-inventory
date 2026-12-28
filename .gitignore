@@ -20,3 +20,7 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+
+# Names weaknesses of the site, and the GitHub repository is public
+/docs/security/audit-*.md
+/storage/app/backups

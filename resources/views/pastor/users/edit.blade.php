@@ -28,6 +28,9 @@
                 placeholder="None" />
             <x-staff.field name="position_id" label="Position" :value="$user->position_id" :options="$positions->pluck('name', 'id')"
                 placeholder="None" />
+            <h2 class="staff-section-title">Is it you?</h2>
+            <x-staff.field name="current_password" label="Your own password" type="password" autocomplete="current-password"
+                hint="Only needed when you change the role or the email address." />
         </x-staff.form-page>
 
         <x-sweet-alert entity="User" />

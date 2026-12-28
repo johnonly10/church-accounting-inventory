@@ -42,7 +42,7 @@ Route::middleware(['auth', 'roletype:POSTERITY', 'weekly'])->prefix('posterity')
 Route::middleware(['auth', 'roletype:MEMBER', 'weekly'])->prefix('member/posterity')->name('member.posterity.')->group(function () {
     Route::get('/', [PosterityRegistrationController::class, 'family'])->name('index');
     Route::get('events/{event}/register', [PosterityRegistrationController::class, 'create'])->name('register');
-    Route::post('events/{event}/register', [PosterityRegistrationController::class, 'store'])->middleware('throttle:20,1')->name('store');
+    Route::post('events/{event}/register', [PosterityRegistrationController::class, 'store'])->middleware(['verified.email', 'throttle:20,1,children'])->name('store');
     Route::delete('registrations/{registration}', [PosterityRegistrationController::class, 'destroy'])->name('destroy');
 
     Route::get('registrations/{registration}/consent', [PosterityConsentController::class, 'create'])->name('consent.create');

@@ -23,7 +23,7 @@ class UpdateCategoryRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'code' => 'required|string|unique:categories,code,' . $this->category->id,
+            'code' => 'required|string|max:255|unique:categories,code,' . $this->route('category')->id,
             'type' => 'required|string|in:asset,liability,equity,receipts,expenses,funds',
         ];
     }

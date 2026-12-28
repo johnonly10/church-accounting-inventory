@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Http\Services\Shared\NotificationSender;
+use App\Notifications\ResetPasswordNotification;
+use App\Notifications\VerifyEmailNotification;
 use App\Models\Leader\Contact;
 use App\Models\Leader\ContactReply;
 use App\Models\Leader\Event;
@@ -14,12 +16,13 @@ use App\Models\Leader\PepsolType;
 use App\Models\Staff\Position;
 use App\Models\Leader\PepsolCategory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
@@ -69,8 +72,42 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'two_factor_confirmed_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // A new address has to be checked again.
+        static::updating(function (self $user) {
+            if ($user->isDirty('email') && !$user->isDirty('email_verified_at')) {
+                $user->email_verified_at = null;
+            }
+        });
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        app(NotificationSender::class)->send([$this], new VerifyEmailNotification);
+    }
+
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
+    }
+
+    public function worksInOffice(): bool
+    {
+        return in_array($this->roletype, self::OFFICE_ROLES, true);
+    }
+
+    /**
+     * Whether this account may only work after two-step sign-in is turned on.
+     */
+    public function mustUseTwoFactor(): bool
+    {
+        return in_array($this->roletype, config('security.two_factor.required_roles'), true);
     }
 
     /**

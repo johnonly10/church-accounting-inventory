@@ -1,5 +1,5 @@
 
-@import url("https://fonts.googleapis.com/css2?family=Mulish:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,200;1,300;1,400&amp;display=swap");
+/* The Mulish font is part of resources/css/app.css, so the office pages do not contact Google. */
 .CRM_dropdown.dropdown .dropdown-toggle:hover, .CRM_dropdown.dropdown .dropdown-toggle:focus {
   background: -webkit-gradient(linear, left top, right top, from(#7C32FF), color-stop(70%, #A235EC), to(#C738D8));
   background: -o-linear-gradient(left, #7C32FF 0%, #A235EC 70%, #C738D8 100%);

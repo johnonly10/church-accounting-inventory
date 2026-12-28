@@ -24,6 +24,7 @@
             <div class="profile_info_details">
                 @if (in_array($user->roletype, \App\Models\User::OFFICE_ROLES, true))
                     <a href="{{ route('profile.index') }}"><i class="fas fa-user"></i> My Profile</a>
+                    <a href="{{ route('security.index') }}"><i class="fas fa-lock"></i> Security</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit"><i class="fas fa-right-from-bracket"></i> Log Out</button>

@@ -15,14 +15,17 @@ class NotificationSender
     /**
      * @param  iterable<User>  $users
      */
-    public function send(iterable $users, Notification $notification): void
+    public function send(iterable $users, Notification $notification, bool $always = false): void
     {
         foreach ($users as $user) {
-            $this->later(fn() => $user->notify(clone $notification));
+            $this->later(fn() => $user->notify(clone $notification), $always);
         }
     }
 
-    public function later(Closure $send): void
+    /**
+     * @param  bool  $always  also when the page itself failed, for warnings about that failure
+     */
+    public function later(Closure $send, bool $always = false): void
     {
         defer(function () use ($send) {
             try {
@@ -30,6 +33,6 @@ class NotificationSender
             } catch (\Throwable $e) {
                 report($e);
             }
-        });
+        }, always: $always);
     }
 }

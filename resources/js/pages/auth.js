@@ -13,10 +13,3 @@ document.querySelectorAll('[data-password-toggle]').forEach((button) => {
         button.setAttribute('aria-pressed', String(!showing));
     });
 });
-
-const submit = document.getElementById('submitBtn');
-
-submit?.form.addEventListener('submit', () => {
-    submit.classList.add('loading');
-    submit.disabled = true;
-});

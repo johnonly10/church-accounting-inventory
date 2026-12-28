@@ -2,7 +2,7 @@
 @props(['title', 'subtitle', 'background' => null])
 
 @push('styles')
-    @vite(['resources/css/base/fonts-auth.css', 'resources/css/pages/auth.css'])
+    @vite(['resources/css/base/fonts-auth.css', 'resources/css/pages/auth.css', 'resources/css/pages/auth-phone.css'])
 @endpush
 
 @push('scripts')
@@ -15,6 +15,12 @@
 <div class="lp-grain" aria-hidden="true"></div>
 
 <div id="lp-page">
+    {{-- Phones only, see auth-phone.css --}}
+    <div class="lp-phone-brand">
+        <x-shared.logo class="lp-phone-logo" />
+        <p class="lp-phone-name">Emmanuel World Mission Church</p>
+    </div>
+
     <div class="lp-card">
         {{ $before ?? '' }}
         <h1 class="lp-card-title">{{ $title }}</h1>

@@ -18,10 +18,5 @@
     ['Finance Report', 'staff.finance-reports'],
 ]" />
 
-<x-navigation.sidebar-group title="Events" icon="fas fa-calendar" :links="[
-    ['Events', 'staff.events'],
-    ['Event Details', 'staff.event-details'],
-]" />
-
 <x-navigation.sidebar-item title="Signatures" icon="fas fa-signature" :route="route('staff.signatures.index')"
     :current="request()->routeIs('staff.signatures.*')" />

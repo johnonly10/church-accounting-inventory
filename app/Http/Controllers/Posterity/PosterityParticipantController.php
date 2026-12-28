@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Posterity;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Posterity\UpdatePosterityParticipantRequest;
 use App\Http\Services\Posterity\PosterityParticipantService;
+use App\Http\Services\Security\AuditLogger;
 use App\Models\Posterity\PosterityParticipant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -14,7 +15,7 @@ use Illuminate\Support\Facades\Gate;
  */
 class PosterityParticipantController extends Controller
 {
-    public function __construct(private PosterityParticipantService $participantService) {}
+    public function __construct(private PosterityParticipantService $participantService, private AuditLogger $audit) {}
 
     public function index(Request $request)
     {
@@ -24,6 +25,7 @@ class PosterityParticipantController extends Controller
     public function show(PosterityParticipant $participant)
     {
         Gate::authorize('manage', $participant);
+        $this->audit->log('viewed', $participant);
 
         return view('posterity.participants.show', [
             'participant' => $participant->load(['guardian', 'registrations' => ['event', 'consent', 'attendance']]),

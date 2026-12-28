@@ -2,6 +2,7 @@
 
 namespace App\Models\Posterity;
 
+use App\Casts\EncryptedText;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
@@ -21,6 +22,9 @@ class PosterityParticipant extends Model
 
     protected $casts = [
         'birthdate' => 'date',
+        'medical_notes' => EncryptedText::class,
+        'emergency_contact' => EncryptedText::class,
+        'emergency_number' => EncryptedText::class,
     ];
 
     public function guardian()

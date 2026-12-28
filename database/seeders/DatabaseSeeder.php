@@ -38,7 +38,7 @@ class DatabaseSeeder extends Seeder
             PepsolQuizSeeder::class,
             PepsolWinSeeder::class,
             PepsolDiscipleshipSeeder::class,
-            PepsolProgressSeeder::class,
+            // PepsolProgressSeeder::class, // sample members with quiz results
         ]);
     }
 }

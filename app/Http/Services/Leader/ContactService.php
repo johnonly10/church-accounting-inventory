@@ -7,6 +7,7 @@ use App\Models\Leader\Contact;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
 class ContactService
@@ -41,22 +42,24 @@ class ContactService
     }
 
     /**
-     * Email the reply, then save it. False when the email failed, so nothing was saved.
+     * Save the reply and email it. False when one of them failed, so nothing was saved.
      */
     public function sendReply(Contact $contact, User $sender, string $reply): bool
     {
         try {
-            Mail::to($contact->email)->send(new ContactReplied($contact, $reply));
+            DB::transaction(function () use ($contact, $sender, $reply) {
+                $contact->replies()->create([
+                    'user_id' => $sender->id,
+                    'reply' => $reply,
+                ]);
+
+                Mail::to($contact->email)->send(new ContactReplied($contact, $reply));
+            });
         } catch (\Throwable $e) {
             report($e);
 
             return false;
         }
-
-        $contact->replies()->create([
-            'user_id' => $sender->id,
-            'reply' => $reply,
-        ]);
 
         return true;
     }

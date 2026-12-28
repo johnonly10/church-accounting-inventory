@@ -25,5 +25,9 @@
     @error('medical_notes')
         <p class="mp-error">{{ $message }}</p>
     @enderror
-    <p class="mp-hint">Optional. Only the posterity team sees this.</p>
+    <p class="mp-hint">Optional. Only the posterity team sees this, to keep your child safe.</p>
+    <label class="mp-check" style="margin-top: 10px"><input type="checkbox" name="health_consent" value="1" @checked(old('health_consent'))> I am the parent or guardian. If I write medical notes, I agree that the church keeps them to take care of my child, as the <a href="{{ route('privacy') }}#children" target="_blank">Privacy Policy</a> says.</label>
+    @error('health_consent')
+        <p class="mp-error">{{ $message }}</p>
+    @enderror
 </div>

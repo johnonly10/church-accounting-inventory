@@ -5,6 +5,9 @@
 
     RewriteEngine On
 
+    # Uploaded files are only shown, never run.
+    RewriteRule ^(storage|Images|pdf)/.*\.(php\d*|phtml|phar|phps|cgi|pl|py|sh|shtml?|html?)$ - [F,L,NC]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
@@ -27,6 +30,11 @@
 # Browsers keep built files for a year: their name changes when their content does.
 # Pictures and fonts are kept for 30 days.
 <IfModule mod_headers.c>
+    # Pages get their headers from Laravel (SecurityHeaders), files from here.
+    <FilesMatch "\.(webp|jpe?g|png|gif|svg|ico|woff2?|css|js|pdf|txt)$">
+        Header set X-Content-Type-Options "nosniff"
+    </FilesMatch>
+
     <FilesMatch "\.(webp|jpe?g|png|gif|svg|ico|woff2?)$">
         Header set Cache-Control "public, max-age=2592000"
     </FilesMatch>

@@ -22,7 +22,7 @@ class UpdateMinistryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|string|max:255|unique:ministries,name,' . $this->ministry->id,
+            'name' => 'required|string|max:255|unique:ministries,name,' . $this->route('ministry')->id,
         ];
     }
 }

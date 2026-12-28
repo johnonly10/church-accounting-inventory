@@ -16,7 +16,7 @@
     "src": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-v4compatibility.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-1DjQZqfS.css",
+    "file": "assets/app-DVg98GWe.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -34,7 +34,7 @@
     ]
   },
   "resources/css/components/page-hero.css": {
-    "file": "assets/page-hero-B2IWiuX4.css",
+    "file": "assets/page-hero-D9ZzmC2e.css",
     "src": "resources/css/components/page-hero.css",
     "isEntry": true,
     "name": "page-hero",
@@ -52,7 +52,7 @@
     ]
   },
   "resources/css/layouts/guest.css": {
-    "file": "assets/guest-CPF2Kp4_.css",
+    "file": "assets/guest-wpVU_ujA.css",
     "src": "resources/css/layouts/guest.css",
     "isEntry": true,
     "name": "guest",
@@ -85,6 +85,15 @@
     "name": "auth-login",
     "names": [
       "auth-login.css"
+    ]
+  },
+  "resources/css/pages/auth-phone.css": {
+    "file": "assets/auth-phone-C_jrjS28.css",
+    "src": "resources/css/pages/auth-phone.css",
+    "isEntry": true,
+    "name": "auth-phone",
+    "names": [
+      "auth-phone.css"
     ]
   },
   "resources/css/pages/auth-register.css": {
@@ -133,7 +142,7 @@
     ]
   },
   "resources/css/pages/home.css": {
-    "file": "assets/home-i0639dnO.css",
+    "file": "assets/home-Dr23hIZ3.css",
     "src": "resources/css/pages/home.css",
     "isEntry": true,
     "name": "home",
@@ -169,7 +178,7 @@
     ]
   },
   "resources/css/pages/legal.css": {
-    "file": "assets/legal-DRQzn-HU.css",
+    "file": "assets/legal-BMVxK-5O.css",
     "src": "resources/css/pages/legal.css",
     "isEntry": true,
     "name": "legal",
@@ -187,7 +196,7 @@
     ]
   },
   "resources/css/pages/pepsol.css": {
-    "file": "assets/pepsol-B6ZF5gVB.css",
+    "file": "assets/pepsol-C5ymBN3t.css",
     "src": "resources/css/pages/pepsol.css",
     "isEntry": true,
     "name": "pepsol",
@@ -196,7 +205,7 @@
     ]
   },
   "resources/css/pages/search.css": {
-    "file": "assets/search-D1Su6YHz.css",
+    "file": "assets/search-DzvWtQQi.css",
     "src": "resources/css/pages/search.css",
     "isEntry": true,
     "name": "search",
@@ -268,27 +277,36 @@
     "src": "resources/js/components/charts.js",
     "isEntry": true
   },
+  "resources/js/components/navbar.js": {
+    "file": "assets/navbar-Bsn_2ZTT.js",
+    "name": "navbar",
+    "src": "resources/js/components/navbar.js",
+    "isEntry": true
+  },
   "resources/js/components/search.js": {
-    "file": "assets/search-Dw2Z3ioY.js",
+    "file": "assets/search-Bi-eLoxD.js",
     "name": "search",
     "src": "resources/js/components/search.js",
     "isEntry": true,
     "isDynamicEntry": true,
     "css": [
-      "assets/search-D1Su6YHz.css"
+      "assets/search-DzvWtQQi.css"
     ]
   },
   "resources/js/layouts/guest.js": {
-    "file": "assets/guest-DMKM4M1T.js",
+    "file": "assets/guest-C5qu5fgN.js",
     "name": "guest",
     "src": "resources/js/layouts/guest.js",
     "isEntry": true,
+    "imports": [
+      "resources/js/components/navbar.js"
+    ],
     "dynamicImports": [
       "resources/js/components/search.js"
     ]
   },
   "resources/js/pages/auth.js": {
-    "file": "assets/auth-niIcaruB.js",
+    "file": "assets/auth-nq7HiKMc.js",
     "name": "auth",
     "src": "resources/js/pages/auth.js",
     "isEntry": true

@@ -30,18 +30,11 @@ class PepsolQuizController extends Controller
     {
         $this->pepsolQuizService->ensureVisible($pepsolName, $lesson, $quiz);
 
-        if (!Auth::check()) {
-            return redirect()->route('login');
+        $attempt = $this->pepsolQuizService->open($quiz);
+
+        if (is_string($attempt)) {
+            return redirect()->route('pepsol.quiz.show', compact('pepsolName', 'lesson', 'quiz'))->with('notice', $attempt);
         }
-
-        // An attempt that was started but not submitted is continued, so leaving the page does not use it up.
-        $attempt = $this->pepsolQuizService->unfinishedAttempt($quiz);
-
-        if (!$attempt && $reason = $this->pepsolQuizService->reasonNotToStart($quiz)) {
-            return redirect()->route('pepsol.quiz.show', compact('pepsolName', 'lesson', 'quiz'))->with('error', $reason);
-        }
-
-        $attempt ??= $this->pepsolQuizService->start($quiz);
 
         return redirect()->route('pepsol.quiz.take', compact('pepsolName', 'lesson', 'quiz', 'attempt'));
     }

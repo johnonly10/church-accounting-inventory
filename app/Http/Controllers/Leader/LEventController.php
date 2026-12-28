@@ -11,7 +11,7 @@ use App\Models\Leader\Event;
 use Illuminate\Http\Request;
 
 /**
- * Events in the back office. Leaders and staff use the same pages, each inside their own menu.
+ * Events in the back office, for leaders only.
  */
 class LEventController extends Controller
 {
@@ -71,7 +71,7 @@ class LEventController extends Controller
     {
         $this->eventService->updateDetails($event, $request->validated());
 
-        return redirect()->route("{$this->area()}.event-details.index")->with('success', 'Event Details Successfully Saved');
+        return redirect()->route('leader.event-details.index')->with('success', 'Event Details Successfully Saved');
     }
 
     public function archived(Request $request)
@@ -102,18 +102,13 @@ class LEventController extends Controller
         return $this->to('archived')->with('success', 'Event Successfully Deleted');
     }
 
-    private function area(): string
-    {
-        return request()->routeIs('staff.*') ? 'staff' : 'leader';
-    }
-
     private function page(string $view, array $data = [])
     {
-        return view("leader.events.{$view}", $data + ['area' => $this->area()]);
+        return view("leader.events.{$view}", $data);
     }
 
     private function to(string $page)
     {
-        return redirect()->route("{$this->area()}.events.{$page}");
+        return redirect()->route("leader.events.{$page}");
     }
 }

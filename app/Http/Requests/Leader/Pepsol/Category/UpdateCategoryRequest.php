@@ -23,7 +23,7 @@ class UpdateCategoryRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'code' => 'required|string|max:255|unique:pepsol_categories,code,' . $this->pepsol_category->id,
+            'code' => 'required|string|max:255|unique:pepsol_categories,code,' . $this->route('pepsol_category')->id,
         ];
     }
 }

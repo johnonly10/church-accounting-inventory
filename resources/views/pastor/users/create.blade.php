@@ -33,6 +33,9 @@
                 <input class="form-check-input" type="checkbox" id="show_password">
                 <label class="form-check-label" for="show_password">Show passwords</label>
             </div>
+            <h2 class="staff-section-title">Is it you?</h2>
+            <x-staff.field name="current_password" label="Your own password" type="password" autocomplete="current-password"
+                hint="Needed for every role except Member." />
         </x-staff.form-page>
 
         <x-sweet-alert entity="User" />

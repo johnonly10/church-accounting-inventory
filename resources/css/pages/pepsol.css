@@ -92,16 +92,6 @@
     outline-offset: 2px;
 }
 
-/* The closed menu sits off screen but its shadow would tint the page edge */
-.mobile-menu:not(.active) {
-    box-shadow: none;
-}
-
-/* Keeps the open menu's own header and close button above the navbar */
-body.menu-open .navbar {
-    z-index: 997;
-}
-
 .pp-wrap {
     width: 100%;
     max-width: 1240px;

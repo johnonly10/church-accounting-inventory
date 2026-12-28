@@ -1,10 +1,10 @@
-@extends('layouts.' . $area)
+@extends('layouts.leader')
 
 @section('content')
     <div class="container-fluid p-0">
-        <x-page-title title="Archived Events" active="Archived" home="Events" :home-route="route($area . '.events.index')" />
+        <x-page-title title="Archived Events" active="Archived" home="Events" :home-route="route('leader.events.index')" />
 
-        <x-white-card title="Events" home-label="Back to" :home-route="route($area . '.events.index')" :showFilters="true" :filterProps="[
+        <x-white-card title="Events" home-label="Back to" :home-route="route('leader.events.index')" :showFilters="true" :filterProps="[
             'searchPlaceholder' => 'Name or location',
         ]">
             <x-ui.table :rows="$events" empty="Nothing is archived."
@@ -16,7 +16,7 @@
                         <td class="text-nowrap">{{ $event->ends_at->format('M j, Y, g:i A') }}</td>
                         <td>{{ $event->location }}</td>
                         <td>{{ $event->members_count }}</td>
-                        <x-staff.row-actions :restore="route($area . '.events.restore', $event->id)" :delete="route($area . '.events.forceDelete', $event->id)" />
+                        <x-staff.row-actions :restore="route('leader.events.restore', $event->id)" :delete="route('leader.events.forceDelete', $event->id)" />
                     </tr>
                 @endforeach
             </x-ui.table>
