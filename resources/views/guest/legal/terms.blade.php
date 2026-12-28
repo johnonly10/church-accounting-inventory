@@ -9,8 +9,8 @@
             accounts or areas that are not yours, test its security without our written permission, or disrupt it for others.</p>
 
         <h2>Your account</h2>
-        <p>Give accurate information, use your own email address, keep your password private, and tell us if you think someone else used your account. If you are under 18,
-            please ask a parent or guardian first. <x-legal.confirm what="the lowest age for an own account" /></p>
+        <p>Give accurate information, use your own email address, keep your password private, and tell us if you think someone else used your account.
+            People of any age can use this website.</p>
 
         <h2>Registering a child</h2>
         <p>Only a parent or legal guardian may register a child, write medical notes about a child, or sign a permission.</p>
@@ -29,14 +29,14 @@
         <p>We may limit or close an account that is misused or that puts others at risk. If you think we made a mistake, please write to us.</p>
 
         <h2>Other websites</h2>
-        <p>We link to services such as Facebook. We do not control them, and their own terms apply.</p>
+        <p>We link to services of Google. We do not control them, and their own terms apply.</p>
 
         <h2>No guarantee</h2>
         <p>We try to keep the site correct and available, but errors can happen. Please confirm important details with us before you rely on them.
             Nothing here takes away rights that the law gives you.</p>
 
         <h2>Law</h2>
-        <p>Philippine law applies. <x-legal.confirm what="the place of the courts, and any limits of liability, checked by a lawyer" /></p>
+        <p>Philippine law applies.</p>
 
         <h2>Changes and questions</h2>
         <p>We may update these terms, and the current version will always be on this page. For questions, see our

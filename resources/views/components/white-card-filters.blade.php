@@ -32,6 +32,11 @@
         </label>
     @endif
 
+    {{-- On phones the other filters open with this button. --}}
+    <button type="button" class="staff-btn staff-btn--plain staff-filters__toggle" data-toggle-filters aria-expanded="false">
+        <i class="fas fa-sliders" aria-hidden="true"></i> <span data-filter-count>Filters</span>
+    </button>
+
     @if ($hasDates)
         <label class="staff-filters__item">
             <span>Period</span>

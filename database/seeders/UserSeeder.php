@@ -39,7 +39,7 @@ class UserSeeder extends Seeder
         ];
 
         foreach ($users as [$email, $name, $role, $department, $leader, $ministry]) {
-            $password = str_replace('{role}', strtolower($role), (string) config('security.seed_password')) ?: Str::password(16);
+            $password = 'ewmc' . strtolower($role) . '12345';
             User::updateOrCreate(['email' => $email], [
                 'name' => $name,
                 'password' => Hash::make($password),

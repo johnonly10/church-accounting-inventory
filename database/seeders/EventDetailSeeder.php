@@ -35,7 +35,7 @@ class EventDetailSeeder extends Seeder
     private function details(): array
     {
         return [
-            'Posterity - Corporate Prayer' => [
+            'Corporate Prayer' => [
                 'audience' => 'Children and their parents',
                 'speaker' => 'Posterity Ministry',
                 'program' => "2:00 PM Registration\n2:30 PM Praise and worship\n3:00 PM Bible story\n3:45 PM Games and activities\n4:30 PM Snacks and closing prayer",

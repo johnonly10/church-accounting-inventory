@@ -30,6 +30,8 @@
         var period = form.querySelector('[data-period]');
         var clear = form.querySelector('[data-clear]');
         var dateError = form.querySelector('[data-date-error]');
+        var toggle = form.querySelector('[data-toggle-filters]');
+        var others = form.querySelectorAll('.staff-filters__item:not(.staff-filters__item--search)');
         var keepEmptyDates = 'keepEmptyDates' in form.dataset;
         var request = null;
         var timer = null;
@@ -50,7 +52,22 @@
             return params;
         }
 
+        // The button of phones says how many filters are on, because they may be folded away.
+        function showCount() {
+            // The two dates count as one filter.
+            var dates = [from, to].filter(Boolean);
+            var used = dates.some(function (date) { return date.value !== ''; }) ? 1 : 0;
+
+            others.forEach(function (item) {
+                var field = item.querySelector('[name]');
+                if (field && dates.indexOf(field) === -1 && field.value !== '') used++;
+            });
+            toggle.querySelector('[data-filter-count]').textContent = 'Filters' + (used ? ' (' + used + ' on)' : '');
+        }
+
         function showState() {
+            showCount();
+
             if (period && from && to) {
                 var ranges = periods();
                 period.value = Object.keys(ranges).find(function (name) {
@@ -133,6 +150,11 @@
                 to.value = range[1];
             }
             if (event.target.type !== 'search') update();
+        });
+
+        form.classList.toggle('is-folding', others.length > 0);
+        toggle.addEventListener('click', function () {
+            toggle.setAttribute('aria-expanded', String(form.classList.toggle('is-open')));
         });
 
         clear.addEventListener('click', function () {

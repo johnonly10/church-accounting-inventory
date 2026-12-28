@@ -4,9 +4,9 @@
 @endphp
 
 <div class="header_iner d-flex justify-content-between align-items-center">
-    <div class="sidebar_icon d-lg-none">
-        <i class="ti-menu"></i>
-    </div>
+    <button type="button" class="sidebar_icon staff-menu-open d-lg-none" aria-label="Open the menu" aria-expanded="false" aria-controls="office-menu">
+        <i class="fas fa-bars" aria-hidden="true"></i>
+    </button>
 
     <button type="button" class="staff-menu-toggle d-none d-lg-inline-flex" title="Hide or show the menu"
         aria-label="Hide or show the menu">
