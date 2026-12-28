@@ -23,17 +23,10 @@ class PepsolDiscipleshipSeeder extends Seeder
         $user = User::where('email', 'leader@example.com')->first()
             ?? User::whereIn('roletype', ['LEADER', 'PASTOR'])->first();
 
-        // The live site has no leader@example.com, so another leader or pastor is used there
-        if (!$user) {
-            $this->command?->warn('PepsolDiscipleshipSeeder skipped: there is no leader or pastor yet. Add one, then run this seeder again.');
-
-            return;
-        }
-
         $pepsol = Pepsol::create([
             'pepsol_category_id' => $category->id,
             'pepsol_type_id' => $type->id,
-            'created_by' => $user->id,
+            'created_by' => $user?->id,
             'description' => 'DISCIPLESHIP - Equipping believers to become fully devoted followers of Christ who make disciples.',
             'guidelines' => 'Study each lesson prayerfully and apply the principles of discipleship in your daily life.',
             'orientation' => 'These lessons are designed to help born-again Christians grow in their faith and become disciple-makers.',

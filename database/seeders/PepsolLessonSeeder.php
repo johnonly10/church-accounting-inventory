@@ -23,17 +23,10 @@ class PepsolLessonSeeder extends Seeder
         $user = User::where('email', 'leader@example.com')->first()
             ?? User::whereIn('roletype', ['LEADER', 'PASTOR'])->first();
 
-        // The live site has no leader@example.com, so another leader or pastor is used there
-        if (!$user) {
-            $this->command?->warn('PepsolLessonSeeder skipped: there is no leader or pastor yet. Add one, then run this seeder again.');
-
-            return;
-        }
-
         $pepsol = Pepsol::create([
             'pepsol_category_id' => $category->id,
             'pepsol_type_id' => $type->id,
-            'created_by' => $user->id,
+            'created_by' => $user?->id,
             'description' => 'Comprehensive lessons on salvation, repentance, lordship, forgiveness, lifestyle, devotion, prayer, testimony, obedience, and church life.',
             'guidelines' => 'Study each lesson carefully and reflect on the personal application questions.',
             'orientation' => 'These lessons are designed for new believers to understand the foundational truths of their faith.',
