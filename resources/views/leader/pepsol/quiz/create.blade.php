@@ -91,14 +91,6 @@
                                 min="0" max="100" value="{{ old('passing_score', 70) }}" required>
                         </div>
 
-                        {{-- <div class="col-md-4 mb-4">
-                            <label for="time-limit" class="form-label">
-                                Time Limit (minutes) <span class="text-optional">— optional</span>
-                            </label>
-                            <input type="number" id="time-limit" name="time_limit" class="form-control" min="1"
-                                placeholder="Leave empty for no limit" value="{{ old('time_limit') }}">
-                        </div> --}}
-
                         <div class="col-md-6 mb-6">
                             <label for="max-attempts" class="form-label">
                                 Max Attempts <span class="text-optional">— optional</span>
@@ -418,7 +410,7 @@
             return true;
         });
 
-        // Put back questions typed before the page came back with an error.
+        // Put back questions typed before the page came back with an error
         Object.values(@json(old('questions', []))).forEach(question => {
             addQuestion();
             const card = questionsContainer.lastElementChild;

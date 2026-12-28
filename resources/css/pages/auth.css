@@ -1,5 +1,3 @@
-/* Sign in, register, forgot and reset password */
-
 body.lp-body {
             font-family: 'Nunito', sans-serif;
             background-color: var(--ink);
@@ -238,7 +236,6 @@ body.lp-body {
             }
 }
 
-/* The words about the terms and the privacy policy: clear on the dark card, on every screen. */
 .lp-terms {
     color: #fff;
     font-size: 14px;

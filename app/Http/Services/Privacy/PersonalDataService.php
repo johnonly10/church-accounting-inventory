@@ -12,9 +12,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 
-/**
- * Gives people a copy of what the site keeps about them, and erases it when the church decided to.
- */
+// Gives people a copy of what the site keeps about them, and erases it when the church decided to
 class PersonalDataService
 {
     public function __construct(private AuditLogger $audit) {}
@@ -42,14 +40,14 @@ class PersonalDataService
         return $data;
     }
 
-    /** Why this account cannot be erased, or null. */
+    // Why this account cannot be erased, or null
     public function reasonToKeep(User $user): ?string
     {
         if ($user->worksInOffice()) {
             return 'This account works in the back office. Change its role to Member first.';
         }
 
-        // The database deletes the lessons together with the account that made them.
+        // The database deletes the lessons together with the account that made them
         if (DB::table('pepsols')->where('created_by', $user->id)->exists()) {
             return 'This account made Pepsol lessons, and they would be deleted too. Give the lessons to another account first.';
         }
@@ -57,7 +55,7 @@ class PersonalDataService
         return null;
     }
 
-    /** What erasing would delete, to look at first. */
+    // What erasing would delete, to look at first
     public function summary(User $user): array
     {
         return [
@@ -70,10 +68,7 @@ class PersonalDataService
         ];
     }
 
-    /**
-     * Finance records and the audit log stay: they do not belong to the account. Backups made before still
-     * have the data until they are too old and removed.
-     */
+    // Finance records, the audit log and old backups are not erased
     public function erase(User $user): void
     {
         abort_if($this->reasonToKeep($user) !== null, 409);
@@ -83,7 +78,7 @@ class PersonalDataService
             Contact::where('email', $user->email)->get()->each->delete();
             DB::table('sessions')->where('user_id', $user->id)->delete();
             DB::table('password_reset_tokens')->where('email', $user->email)->delete();
-            // The database deletes everything else that belongs to the account.
+            // The database deletes everything else that belongs to the account
             $user->delete();
             $this->audit->log('privacy.erased', $user);
         });

@@ -1,4 +1,4 @@
-// Runs after the page's modules, where ApexCharts is loaded.
+// Runs after the page's modules, where ApexCharts is loaded
 window.addEventListener('load', function () {
     'use strict';
 
@@ -34,7 +34,7 @@ window.addEventListener('load', function () {
             labels: {
                 rotate: 0,
                 style: { colors: '#6b7280' },
-                // On a phone there is no room for the year next to each month.
+                // On a phone there is no room for the year next to each month
                 formatter: function (label) { return window.innerWidth < 768 ? String(label).replace(/ \d{4}$/, '') : label; }
             }
         },

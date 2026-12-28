@@ -1,4 +1,3 @@
-{{-- A grid of events, each linking to its own page. Needs $events. --}}
 <ul class="pp-grid">
     @foreach ($events as $event)
         <li>

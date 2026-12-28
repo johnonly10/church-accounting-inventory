@@ -1,4 +1,4 @@
-{{-- The editor of the lineup, inside a form. Needs $songs, and $event or null. Works with ministry.js. --}}
+{{-- Works with ministry.js --}}
 @php
     $rows = session()->hasOldInput() ? (old('songs') ?: []) : ($event?->lineup ?? collect())->map(fn($item) => [
         'id' => $item->id,

@@ -17,7 +17,7 @@ class UpdatePrivacyRequestRequest extends FormRequest
     {
         return [
             'status' => ['required', 'string', Rule::in(array_keys(PrivacyRequest::STATUSES))],
-            // Closing a request without saying what was done leaves nothing to show later.
+            // Closing a request without saying what was done leaves nothing to show later
             'notes' => 'nullable|string|max:3000|required_if:status,completed,declined',
         ];
     }

@@ -4,15 +4,9 @@ namespace App\Http\Services\Concerns;
 
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * Create, update, archive, restore and delete for records that can be archived.
- * A service that uses this only says which model it manages.
- */
+// Shared create, update, archive, restore and delete
 trait ManagesRecords
 {
-    /**
-     * @return class-string<Model>
-     */
     abstract protected function model(): string;
 
     public function create(array $data): Model
@@ -37,9 +31,7 @@ trait ManagesRecords
         $this->findArchived($id)->restore();
     }
 
-    /**
-     * Delete an archived record for good. False when something still uses it, so it was kept.
-     */
+    // Delete an archived record for good. False when something still uses it, so it was kept
     public function forceDelete($id): bool
     {
         $record = $this->findArchived($id);

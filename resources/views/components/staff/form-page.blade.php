@@ -9,8 +9,6 @@
     'record' => null,
 ])
 
-{{-- The page around a create or edit form: heading, card, form and buttons. --}}
-
 <x-page-title :title="$title" :home="$home" :home-route="$homeRoute" />
 
 <div class="white_card staff-card staff-form-card mb_30">

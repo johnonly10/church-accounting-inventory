@@ -47,9 +47,7 @@ class RevenueTypeService
             || $record->revenueCashCounts()->withTrashed()->exists();
     }
 
-    /**
-     * Everything that can be chosen, plus the record's own choice when it has been archived since.
-     */
+    // Keeps the saved choice in the list, even when it is archived
     public function selectable(?int $current = null)
     {
         return RevenueType::withTrashed()
@@ -58,9 +56,6 @@ class RevenueTypeService
             ->get();
     }
 
-    /**
-     * Choices for the filters.
-     */
     public function options()
     {
         return RevenueType::orderBy('name')->pluck('name', 'id');

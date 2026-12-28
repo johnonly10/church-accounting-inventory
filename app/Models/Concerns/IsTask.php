@@ -2,9 +2,7 @@
 
 namespace App\Models\Concerns;
 
-/**
- * Work with a status and an optional last day.
- */
+// Work with a status and an optional last day
 trait IsTask
 {
     public static function getStatusOptions(): array
@@ -31,9 +29,7 @@ trait IsTask
         return $query->where('status', '!=', 'done');
     }
 
-    /**
-     * Unfinished work first, the nearest last day at the top.
-     */
+    // Unfinished work first, the nearest last day at the top
     public function scopeByUrgency($query)
     {
         return $query->orderByRaw("CASE WHEN status = 'done' THEN 1 ELSE 0 END")

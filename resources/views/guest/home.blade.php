@@ -6,10 +6,10 @@
 
 @section('content')
     @php
-        // Parents enroll a child in their account; guests sign in first. Office accounts cannot open that page.
+        // Office accounts cannot open the page for children
         $enrollUrl = route(auth()->user()?->worksInOffice() ? 'contact.index' : 'member.posterity.index');
 
-        // Static page copy, written once and used by both the desktop and the mobile layout.
+        // Text shared by the desktop and mobile layouts
         $homeAbout = Str::limit(
             $aboutExcerpt ??
                 "Founded in 1987, we are a Christ-centered church family committed to loving God, loving people, and making disciples. We gather to worship Jesus, grow through God's Word, and encourage one another.",
@@ -115,7 +115,7 @@
 
     <div class="ewmc-home" id="ewmcHome">
 
-        {{-- ==================== DESKTOP AND TABLET (768px and up) ==================== --}}
+        {{-- DESKTOP AND TABLET (768px and up) --}}
         <div class="home-desktop-layout">
 
             {{-- Hero --}}
@@ -139,7 +139,7 @@
                     <div class="ew-house ew-enter" style="--step: 2">
                         <div class="ew-house__roof" aria-hidden="true"></div>
                         <div class="ew-house__photo">
-                            {{-- Both layouts list the same sources, so each device downloads one hero file only --}}
+                            {{-- Same sources in both layouts, so only one picture is downloaded --}}
                             <picture>
                                 <source media="(max-width: 767px)"
                                     srcset="{{ asset('Images/Home/hero-church-mobile-720.webp') }} 720w, {{ asset('Images/Home/hero-church-mobile.webp') }} 900w"
@@ -432,7 +432,7 @@
             </section>
         </div>
 
-        {{-- ==================== MOBILE (320px to 767px) ==================== --}}
+        {{-- MOBILE (320px to 767px) --}}
         <div class="home-mobile-layout">
 
             {{-- Hero --}}

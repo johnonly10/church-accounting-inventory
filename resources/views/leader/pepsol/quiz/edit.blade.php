@@ -194,14 +194,14 @@
 
         let optionCounter = {{ $pepsol_quiz->questions->sum(function ($q) {return $q->options->count();}) }};
 
-        // Quotes and signs such as < must not break the fields they are placed in.
+        // Quotes and signs such as < must not break the fields they are placed in
         function escapeHtml(text) {
             const div = document.createElement('div');
             div.textContent = text === null || text === undefined ? '' : text;
             return div.innerHTML.replace(/"/g, '&quot;');
         }
 
-        // Members have answered these, so removing them would erase those answers.
+        // Members answered these, so they cannot be removed
         const answeredQuestionIds = new Set(@json($answeredQuestionIds));
 
         const answeredOptionIds = new Set(@json($answeredOptionIds));
@@ -348,10 +348,9 @@
             refreshOptionRemoveState(questionId);
         }
 
-        // Populate existing questions
         function populateExistingQuestions() {
             @if ($errors->any())
-                // The page came back with an error: show what was typed, not what is saved.
+                // The page came back with an error: show what was typed, not what is saved
                 const questions = Object.values(@json(old('questions', []))).map(question => ({
                     ...question,
                     options: Object.values(question.options || {}).map(option => ({
@@ -385,7 +384,6 @@
             });
         }
 
-        // Set initial active status pill
         document.addEventListener('DOMContentLoaded', function() {
             const checkedRadio = document.querySelector('#status-pills input[name="status"]:checked');
             if (checkedRadio) {
@@ -498,7 +496,6 @@
             return true;
         });
 
-        // Initialize the page
         populateExistingQuestions();
     </script>
 @endpush

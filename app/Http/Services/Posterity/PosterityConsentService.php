@@ -9,10 +9,7 @@ use Illuminate\Support\Facades\DB;
 
 class PosterityConsentService
 {
-    /**
-     * The words a guardian agrees to. They are saved with the consent, so a later change here
-     * does not change what somebody signed.
-     */
+    // Saved with each consent, so later changes do not affect old ones
     public function statement(PosterityRegistration $registration): string
     {
         $child = $registration->participant->name;
@@ -23,9 +20,7 @@ class PosterityConsentService
             . "If there is an emergency and I cannot be reached, the leaders may get medical help for {$child}.";
     }
 
-    /**
-     * Returns why the consent cannot be signed, or null when it is saved.
-     */
+    // Returns an error message, or null when saved
     public function sign(PosterityRegistration $registration, User $guardian, array $data): ?string
     {
         return DB::transaction(function () use ($registration, $guardian, $data) {

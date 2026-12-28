@@ -1,4 +1,3 @@
-{{-- The sheet to check who is in the event. Saving emails the parents. --}}
 @extends('layouts.posterity')
 
 @php

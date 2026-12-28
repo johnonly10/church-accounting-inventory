@@ -140,13 +140,13 @@ it('opens every list with many records without a query for each row', function (
     $measure(0);
     $measure(1);
 
-    // Four more of everything.
+    // Four more of everything
     foreach ($this->world->records as $name => $record) {
         foreach (range(1, 4) as $copy) {
             try {
                 DB::transaction(fn() => duplicate($record));
             } catch (Throwable) {
-                // One of these is enough, such as the opening of a ministry.
+                // One of these is enough, such as the opening of a ministry
             }
         }
     }
@@ -156,7 +156,7 @@ it('opens every list with many records without a query for each row', function (
     expect($slow)->toBe([]);
 });
 
-/** A copy of a record and everything that belongs to it one step down. */
+// A copy of a record and everything that belongs to it one step down
 function duplicate(Illuminate\Database\Eloquent\Model $record): void
 {
     $copy = $record->fresh()->replicate();

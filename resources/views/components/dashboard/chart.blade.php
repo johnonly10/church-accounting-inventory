@@ -1,15 +1,8 @@
-{{--
-    A chart and, for screen readers and exact numbers, the same data as a table.
-
-    id       element the page's chart script looks for
-    data     ['labels' => [...], 'series name' => [...], ...]
-    columns  ['series name' => 'Heading', ...]
-    money    show the numbers as pesos
---}}
+{{-- A chart, with the same data as a table for screen readers --}}
 @props(['id', 'data', 'columns', 'label', 'period' => 'Month', 'money' => false, 'short' => false])
 
 @php
-    // Short month names fit under narrow charts. The table keeps the full ones.
+    // Short month names fit under narrow charts. The table keeps the full ones
     $chart = $short ? ['labels' => array_map(fn($text) => substr($text, 0, 3), $data['labels'])] + $data : $data;
 @endphp
 

@@ -32,7 +32,7 @@ class RestoreBackup extends Command
                 return self::FAILURE;
             }
 
-            // Replacing the real data needs the name typed again, so it never happens by accident.
+            // Type the name again, so nothing is replaced by accident
             if ($database === $live && $this->ask("This REPLACES the data of the website ({$live}). Type the name of the database to go on") !== $live) {
                 $this->warn('Nothing was changed.');
 

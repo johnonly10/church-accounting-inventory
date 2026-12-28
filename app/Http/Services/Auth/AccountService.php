@@ -17,9 +17,7 @@ class AccountService
 {
     public function __construct(private AuditLogger $audit, private NotificationSender $sender) {}
 
-    /**
-     * Anyone who registers is a member.
-     */
+    // Anyone who registers is a member
     public function register(array $data): User
     {
         $user = User::create([
@@ -35,9 +33,7 @@ class AccountService
         return $user;
     }
 
-    /**
-     * The account for a Google sign-in, created as a member the first time.
-     */
+    // The account for a Google sign-in, created as a member the first time
     public function findOrCreateFromGoogle($googleUser): User
     {
         if (($googleUser->user['email_verified'] ?? $googleUser->user['verified_email'] ?? true) === false) {
@@ -57,7 +53,7 @@ class AccountService
                 'password' => Hash::make(Str::random(24)),
                 'roletype' => 'MEMBER',
             ]);
-            // Google has already checked this email.
+            // Google has already checked this email
             $user->forceFill(['email_verified_at' => now()])->save();
             $this->audit->log('account.registered', $user, ['with' => 'Google'], $user);
         }
@@ -65,10 +61,7 @@ class AccountService
         return $user;
     }
 
-    /**
-     * Nobody proved yet that this address is theirs, so someone else may have made the account and know its
-     * password. Google just showed who the owner is: the old password, devices and codes stop working.
-     */
+    // The account was never confirmed, so someone else may know its password. Reset everything
     private function giveToOwner(User $user): void
     {
         $user->forceFill([
@@ -85,16 +78,14 @@ class AccountService
         session()->flash('notice', 'Welcome back! To keep your account safe, its old password was removed. Sign in with Google, or choose a new password with "Forgot password".');
     }
 
-    /**
-     * Sent after the page has loaded, so the time it takes does not show whether the address has an account.
-     */
+    // Sent later, so the timing does not show whether the account exists
     public function sendResetLink(string $email): void
     {
         $this->sender->later(function () use ($email) {
             try {
                 Password::sendResetLink(['email' => $email]);
             } catch (\Throwable $e) {
-                // Without this the member has to wait a minute for an email that was never sent.
+                // Without this the member has to wait a minute for an email that was never sent
                 Password::deleteToken(User::firstWhere('email', $email));
 
                 throw $e;
@@ -102,16 +93,14 @@ class AccountService
         });
     }
 
-    /**
-     * Returns one of the Password status constants.
-     */
+    // Returns one of the Password status constants
     public function resetPassword(array $data): string
     {
         return Password::reset($data, function ($user, $password) {
             $user->forceFill([
                 'password' => Hash::make($password),
                 'remember_token' => Str::random(60),
-                // The link came by email, so the address is theirs.
+                // The link came by email, so the address is theirs
                 'email_verified_at' => $user->email_verified_at ?? now(),
             ])->save();
 

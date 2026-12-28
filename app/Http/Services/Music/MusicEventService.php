@@ -15,9 +15,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Services that need music. The dance ministry reads the same events.
- */
+// Services that need music. The dance ministry reads the same events
 class MusicEventService
 {
     public function __construct(private NotificationSender $sender, private MusicLineupService $lineups, private MusicPracticeService $practices) {}
@@ -43,32 +41,24 @@ class MusicEventService
         return MusicEvent::upcoming()->count();
     }
 
-    /**
-     * How many members serve at each of the next events, for the dashboards.
-     *
-     * @param  Closure(MusicEvent): int  $serving
-     */
+    // How many members serve at each of the next events, for the dashboards
     public function servingBars(int $members, Closure $serving): Collection
     {
         return $this->upcoming()->map(function ($event) use ($members, $serving) {
             $count = $serving($event);
 
-            // Someone can still be on an event after leaving the ministry.
+            // Someone can still be on an event after leaving the ministry
             return ['label' => "{$event->name}, {$event->starts_at->format('M j')}", 'total' => $count, 'of' => max($members, $count)];
         });
     }
 
-    /**
-     * Coming events that still need something, like their 'lineup' or 'assignments'.
-     */
+    // Coming events that still need something, like their 'lineup' or 'assignments'
     public function countWithout(string $relation): int
     {
         return MusicEvent::upcoming()->doesntHave($relation)->count();
     }
 
-    /**
-     * Events of the church that are not over. The one a music event already has is always there.
-     */
+    // Events of the church that are not over. The one a music event already has is always there
     public function churchEvents(?MusicEvent $event = null): Collection
     {
         return Event::withTrashed()
@@ -79,10 +69,7 @@ class MusicEventService
             ->mapWithKeys(fn($item) => [$item->id => "{$item->name} ({$item->start_at->format('M j, Y')})"]);
     }
 
-    /**
-     * Save the event with its team, practices and songs. Everyone in the team gets an email
-     * about the event and one about the practices.
-     */
+    // The team gets one email about the event and one about the practices
     public function create(array $data): MusicEvent
     {
         $event = DB::transaction(function () use ($data) {
@@ -102,10 +89,7 @@ class MusicEventService
         return $event;
     }
 
-    /**
-     * With another time, everyone who serves gets an email, also the dancers and the media team.
-     * With other practices, the team gets the new dates. Otherwise only new people get an email.
-     */
+    // A new time emails everyone who serves. New practices email the team
     public function update(MusicEvent $event, array $data): void
     {
         $before = $event->assignments()->pluck('id');
@@ -113,7 +97,7 @@ class MusicEventService
         $practicesChanged = DB::transaction(function () use ($event, $data) {
             $event->update(Arr::except($data, ['team', 'practices', 'songs']));
 
-            // A part that was not sent stays as it is.
+            // A part that was not sent stays as it is
             if (array_key_exists('team', $data)) {
                 $this->saveTeam($event, array_filter($data['team'] ?? []));
             }
@@ -151,9 +135,7 @@ class MusicEventService
         $this->practices->tellTeam($event, ($practicesChanged ? $team : $new)->pluck('user')->unique('id'), $practicesChanged);
     }
 
-    /**
-     * One email for each person, also with more than one part.
-     */
+    // One email for each person, also with more than one part
     private function tell(Collection $assignments): void
     {
         foreach ($assignments->unique('user_id') as $assignment) {
@@ -161,11 +143,7 @@ class MusicEventService
         }
     }
 
-    /**
-     * Someone who stays on the same part keeps their record, so they get no new email.
-     *
-     * @param  array<string, int|string>  $team  user by slot
-     */
+    // Someone who stays on the same part keeps their record, so they get no new email
     private function saveTeam(MusicEvent $event, array $team): void
     {
         $wanted = collect($team)->map(fn($userId, $slot) => MusicAssignment::SLOTS[$slot] . '|' . $userId);
@@ -181,9 +159,7 @@ class MusicEventService
         }
     }
 
-    /**
-     * A practice that stays keeps its attendance. Returns whether a date, time or place is different.
-     */
+    // Returns true when a date, time or place changed
     private function savePractices(MusicEvent $event, array $practices): bool
     {
         $changed = $event->practices()->whereNotIn('id', array_filter(array_column($practices, 'id')))->delete() > 0;

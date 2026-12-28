@@ -12,9 +12,7 @@ class SeatingPlan extends Model
 {
     use RecordsUser, SoftDeletes;
 
-    /**
-     * The most chairs one plan can have. The drawing gets slow and unreadable after this.
-     */
+    // The most chairs one plan can have. The drawing gets slow and unreadable after this
     public const MAX_SEATS = 3000;
 
     protected $fillable = [
@@ -39,9 +37,7 @@ class SeatingPlan extends Model
         ];
     }
 
-    /**
-     * The groups of chairs in each setup, in the order their rows get letters.
-     */
+    // The groups of chairs in each setup, in the order their rows get letters
     public static function getSections(string $setup): array
     {
         return match ($setup) {
@@ -65,9 +61,7 @@ class SeatingPlan extends Model
         return $this->hasMany(SeatingPlanFacilitator::class)->orderBy('id');
     }
 
-    /**
-     * The plan still shows its event after the event is archived.
-     */
+    // The plan still shows its event after the event is archived
     public function event()
     {
         return $this->belongsTo(Event::class)->withTrashed();
@@ -78,18 +72,13 @@ class SeatingPlan extends Model
         return $this->hasMany(SeatingPlanSeat::class);
     }
 
-    /**
-     * Plans that are not over yet. A plan stays until the end of its day.
-     */
+    // Plans that are not over yet. A plan stays until the end of its day
     public function scopeUpcoming($query)
     {
         return $query->whereRaw('COALESCE(ends_at, starts_at) >= ?', [today()]);
     }
 
-    /**
-     * Who can see the chairs and mark them. Admins always can.
-     * A member only when the admin made them a facilitator of this plan, until the day is over.
-     */
+    // Admins, and the facilitators of this plan until the day is over
     public function isOpenTo(User $user): bool
     {
         if ($user->roletype === 'USHERING') {
@@ -100,9 +89,7 @@ class SeatingPlan extends Model
             && $this->facilitators()->where('user_id', $user->id)->exists();
     }
 
-    /**
-     * How many chairs each row has. Rows are counted like on the drawing: 0 is row A.
-     */
+    // How many chairs each row has. Rows are counted like on the drawing: 0 is row A
     public function rowSizes(): array
     {
         $sizes = [];
@@ -117,9 +104,7 @@ class SeatingPlan extends Model
         return $sizes;
     }
 
-    /**
-     * The date and time in words. The end shows its date only when it is on another day.
-     */
+    // The date and time in words. The end shows its date only when it is on another day
     public function schedule(): string
     {
         if (!$this->starts_at) {
@@ -143,9 +128,7 @@ class SeatingPlan extends Model
         return $this->rows->sum(fn(SeatingPlanRow $row) => $row->seatCount());
     }
 
-    /**
-     * The lines of every section of this setup, for the form and the drawing.
-     */
+    // The lines of every section of this setup, for the form and the drawing
     public function layout(): array
     {
         return collect(self::getSections($this->setup))

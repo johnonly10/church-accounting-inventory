@@ -5,9 +5,7 @@ namespace App\Models\Posterity;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * The permission of a guardian, with the words they agreed to.
- */
+// The permission of a guardian, with the words they agreed to
 class PosterityConsent extends Model
 {
     protected $fillable = [

@@ -63,9 +63,7 @@ class MediaAssignmentController extends Controller
         ]);
     }
 
-    /**
-     * With a problem, back to the form with everything still filled in.
-     */
+    // With a problem, back to the form with everything still filled in
     private function saved(?string $problem, string $message)
     {
         return $problem

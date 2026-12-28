@@ -16,9 +16,7 @@ class PepsolQuizService
 {
     public function __construct(private PepsolService $pepsol) {}
 
-    /**
-     * Drafts, and quizzes opened under another lesson, are not found.
-     */
+    // Drafts, and quizzes opened under another lesson, are not found
     public function ensureVisible(PepsolName $pepsolName, PepsolLesson $lesson, PepsolQuiz $quiz): void
     {
         $this->pepsol->ensureVisible($pepsolName, $lesson);
@@ -26,10 +24,7 @@ class PepsolQuizService
         abort_if($quiz->status !== 'published', 404);
     }
 
-    /**
-     * An attempt belongs to one quiz and one member. When it is at another step, such as
-     * going back to a quiz that was already submitted, the member is sent to that step.
-     */
+    // Sends the member to the step their attempt is at
     public function ensureAttempt(PepsolName $pepsolName, PepsolLesson $lesson, PepsolQuiz $quiz, PepsolUserQuizAttempt $attempt, string $status): void
     {
         abort_unless($lesson->pepsol_name_id === $pepsolName->id, 404);
@@ -48,9 +43,6 @@ class PepsolQuizService
         }
     }
 
-    /**
-     * Everything on the page shown before the quiz starts.
-     */
     public function intro(PepsolName $pepsolName, PepsolLesson $lesson, PepsolQuiz $quiz): array
     {
         $quiz->loadCount('questions');
@@ -65,9 +57,7 @@ class PepsolQuizService
         ];
     }
 
-    /**
-     * Why the member cannot start another attempt, or null when they can.
-     */
+    // Why the member cannot start another attempt, or null when they can
     public function reasonNotToStart(PepsolQuiz $quiz): ?string
     {
         $attemptCount = $quiz->userAttempts()->count();
@@ -83,14 +73,11 @@ class PepsolQuizService
         return null;
     }
 
-    /**
-     * The attempt to continue with, or a new one. A text says why the member cannot start.
-     * An attempt that was started but not submitted is continued, so leaving the page does not use it up.
-     */
+    // Continues an open attempt, or starts one. Returns a text when the member cannot start
     public function open(PepsolQuiz $quiz): PepsolUserQuizAttempt|string
     {
         return DB::transaction(function () use ($quiz) {
-            // Two clicks at the same time wait for each other here, so they never make two attempts.
+            // Two clicks at the same time wait for each other here, so they never make two attempts
             User::lockForUpdate()->find(Auth::id());
 
             return $this->unfinishedAttempt($quiz) ?? $this->reasonNotToStart($quiz) ?? $this->start($quiz);
@@ -117,13 +104,10 @@ class PepsolQuizService
         }]);
     }
 
-    /**
-     * Save the answers and the score.
-     */
     public function submit(PepsolQuiz $quiz, PepsolUserQuizAttempt $attempt, array $answers): void
     {
         DB::transaction(function () use ($quiz, $attempt, $answers) {
-            // Two submits at the same time must not both be saved.
+            // Two submits at the same time must not both be saved
             $attempt = PepsolUserQuizAttempt::lockForUpdate()->findOrFail($attempt->id);
             if ($attempt->status !== 'in_progress') {
                 return;
@@ -132,7 +116,7 @@ class PepsolQuizService
             $totalPoints = 0;
             $earnedPoints = 0;
 
-            // Every question of the quiz counts. One without an answer is wrong.
+            // Every question of the quiz counts. One without an answer is wrong
             foreach ($quiz->questions()->with('options')->orderBy('sort_order')->orderBy('id')->get() as $question) {
                 $optionId = $answers[$question->id] ?? null;
                 $option = $optionId ? $question->options->firstWhere('id', (int) $optionId) : null;
@@ -168,9 +152,6 @@ class PepsolQuizService
         });
     }
 
-    /**
-     * The signed-in member's oldest attempt that was started but not submitted.
-     */
     public function unfinishedAttempt(PepsolQuiz $quiz): ?PepsolUserQuizAttempt
     {
         return $quiz->userAttempts()->where('status', 'in_progress')->oldest('id')->first();

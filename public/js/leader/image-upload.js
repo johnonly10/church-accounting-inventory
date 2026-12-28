@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const fileSize = document.getElementById('fileSize');
     const fileDimensions = document.getElementById('fileDimensions');
 
-    // The edit page of an image also shows the path of the picture it has now.
+    // The edit page of an image also shows the path of the picture it has now
     const currentPath = document.getElementById('currentPath');
     const chooseText = uploadBtnText.dataset.chooseText || 'Choose Image File';
 

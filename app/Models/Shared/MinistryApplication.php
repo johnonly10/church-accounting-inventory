@@ -7,14 +7,10 @@ use App\Models\Staff\Ministry;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * A member who asks to join a ministry.
- */
+// A member who asks to join a ministry
 class MinistryApplication extends Model
 {
-    /**
-     * Applications that still wait for an answer.
-     */
+    // Applications that still wait for an answer
     public const ACTIVE = ['pending', 'interview'];
 
     protected $fillable = [

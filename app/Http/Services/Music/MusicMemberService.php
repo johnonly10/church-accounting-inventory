@@ -14,9 +14,7 @@ class MusicMemberService extends MinistryMemberService
         return 'MUSIC';
     }
 
-    /**
-     * Names by id with what they sing or play, from the application they were accepted with.
-     */
+    // Names by id with what they sing or play, from the application they were accepted with
     public function musicians(): Collection
     {
         $parts = MinistryApplication::where('ministry_id', Ministry::forRole('MUSIC')->id)

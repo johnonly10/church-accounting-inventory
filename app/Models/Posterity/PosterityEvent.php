@@ -6,9 +6,6 @@ use App\Models\Concerns\HasSchedule;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * An activity for children. Parents and guardians register their children for it.
- */
 class PosterityEvent extends Model
 {
     use HasSchedule;
@@ -44,9 +41,7 @@ class PosterityEvent extends Model
         return $this->capacity === null ? null : max(0, $this->capacity - $this->registrations()->active()->count());
     }
 
-    /**
-     * Why nobody can register now, or null while registration is open.
-     */
+    // Why nobody can register now, or null while registration is open
     public function closedReason(): ?string
     {
         return match (true) {
@@ -67,9 +62,7 @@ class PosterityEvent extends Model
         };
     }
 
-    /**
-     * Whether a child has the right age on the day of the event.
-     */
+    // Whether a child has the right age on the day of the event
     public function accepts(CarbonInterface $birthdate): bool
     {
         $age = (int) $birthdate->diffInYears($this->starts_at);
@@ -77,9 +70,7 @@ class PosterityEvent extends Model
         return $age >= ($this->min_age ?? 0) && $age <= ($this->max_age ?? PHP_INT_MAX);
     }
 
-    /**
-     * Attendance starts on the day of the event, so no parent gets an email too early.
-     */
+    // Attendance starts on the day of the event, so no parent gets an email too early
     public function takesAttendance(): bool
     {
         return $this->starts_at->copy()->startOfDay()->isPast();

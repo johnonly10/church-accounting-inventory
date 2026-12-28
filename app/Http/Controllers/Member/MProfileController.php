@@ -31,9 +31,7 @@ class MProfileController extends Controller
         return view('member.profile.edit', compact('user', 'choices'));
     }
 
-    /**
-     * Save the signed-in member's own profile. The id in the address is not used.
-     */
+    // Save the signed-in member's own profile. The id in the address is not used
     public function update(UpdateProfileRequest $request)
     {
         $this->profileService->update(

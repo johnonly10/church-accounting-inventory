@@ -17,7 +17,7 @@ it('opens every page for the people who may see it', function (string $role) {
             continue;
         }
 
-        // Only the member who took the quiz can open it.
+        // Only the member who took the quiz can open it
         if (str_contains($route->uri(), '{attempt}') && $role !== 'MEMBER') {
             continue;
         }
@@ -79,4 +79,16 @@ it('sends guests to the sign-in page', function () {
     }
 
     expect($open)->toBe([]);
+});
+
+it('has only working links in the footer', function () {
+    $html = Str::between($this->get('/about')->assertOk()->getContent(), '<footer', '</footer>');
+    preg_match_all('/href="([^"]*)"/', $html, $links);
+
+    expect($links[1])->not->toBeEmpty()->not->toContain('#')
+        ->and($html)->not->toContain('Instagram')->not->toContain('YouTube')->not->toContain('Donations');
+
+    foreach (array_filter($links[1], fn($link) => str_starts_with($link, url('/'))) as $link) {
+        expect($this->get($link)->status())->toBeIn([200, 302]);
+    }
 });

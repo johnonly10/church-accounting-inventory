@@ -7,9 +7,7 @@ use Illuminate\Support\Str;
 
 class SearchRequest extends FormRequest
 {
-    /**
-     * A search never fails on what was typed: long text is cut and anything that is not text is ignored.
-     */
+    // Cuts long text and ignores anything that is not text
     protected function prepareForValidation(): void
     {
         $query = $this->query('q');

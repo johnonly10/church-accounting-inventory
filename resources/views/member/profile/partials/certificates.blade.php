@@ -1,4 +1,3 @@
-{{-- The member's certificates, then what is still needed for the others. Needs $certificates and $inProgress. --}}
 <section class="pp-card" aria-labelledby="certificates-title">
     <div class="mp-head">
         <h2 class="pp-section-title" id="certificates-title">My certificates</h2>

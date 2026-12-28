@@ -94,7 +94,7 @@ it('sends the same thing only once', function () {
     $save = fn() => Category::create(['name' => 'Same', 'code' => 'SAME', 'type' => 'expenses']);
     Route::middleware('web')->post('/test-twice', $save);
 
-    // The second one passed the form check before the first was saved.
+    // The second one passed the form check before the first was saved
     $this->actingAs(World::user('STAFF'))->from('/staff/categories')->post('/test-twice');
     $this->post('/test-twice')->assertRedirect('/staff/categories')->assertSessionHas('notice', 'This request has already been submitted.');
     expect(Category::where('code', 'SAME')->count())->toBe(1);
@@ -110,7 +110,7 @@ it('asks to slow down, and keeps what was typed', function () {
     $this->from('/contact')->post('/contact', ['message' => 'Number six'])->assertRedirect('/contact')
         ->assertSessionHas('notice', FriendlyError::for(429)['message'])->assertSessionHasInput('message', 'Number six');
 
-    // The limits of different forms do not count together.
+    // The limits of different forms do not count together
     $event = World::event();
     $this->post("/events/{$event->slug}/join")->assertSessionMissing('notice');
     expect($event->members()->count())->toBe(1);

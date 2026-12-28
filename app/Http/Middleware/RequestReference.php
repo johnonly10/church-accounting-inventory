@@ -7,10 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Str;
 
-/**
- * Gives every request a short reference. It is in each line of the log and on the error page,
- * so what a member reports can be found in the log.
- */
+// Adds a reference to the log and the error page, so a report can be traced
 class RequestReference
 {
     public function handle(Request $request, Closure $next)

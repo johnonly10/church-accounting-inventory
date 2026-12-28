@@ -1,12 +1,4 @@
-{{--
-    The one page header for every guest and member page (the homepage has its own hero).
-
-    title        page heading, plain text
-    breadcrumbs  array of ['label' => string, 'url' => string (optional)]
-    badge        small label above the heading (optional)
-    subtitle     supporting line under the heading (optional)
-    image        photo in the gable; leave it out to use the default
---}}
+{{-- Header of the guest and member pages. breadcrumbs: [['label' => ..., 'url' => ...]] --}}
 @props([
     'title' => 'Page Title',
     'breadcrumbs' => [],

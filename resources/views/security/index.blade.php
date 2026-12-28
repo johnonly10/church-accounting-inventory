@@ -1,4 +1,3 @@
-{{-- Shared by every office role, each with their own layout --}}
 @extends('layouts.' . strtolower(auth()->user()->roletype))
 
 @section('content')

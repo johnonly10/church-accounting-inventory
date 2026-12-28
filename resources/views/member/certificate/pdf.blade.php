@@ -1,4 +1,4 @@
-{{-- Printed with dompdf on one landscape A4 page: simple CSS only, no flex or grid. --}}
+{{-- dompdf: simple CSS only, no flex or grid --}}
 @php
     $nameLength = Str::length($certificate->user->name);
     $description = Str::limit(Str::squish((string) $certificate->description), 420);

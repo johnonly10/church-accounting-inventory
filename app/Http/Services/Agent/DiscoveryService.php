@@ -6,7 +6,7 @@ use App\Models\Leader\Event;
 use App\Models\Leader\PepsolName;
 use App\Support\SiteSeo;
 
-/** Builds the files that agents and search engines look for. */
+// Builds the files that agents and search engines look for
 class DiscoveryService
 {
     public function sitemap(): string

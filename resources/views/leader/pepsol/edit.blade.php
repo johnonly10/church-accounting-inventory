@@ -258,7 +258,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             @if ($errors->any())
-                // The page came back with an error: show what was typed, not what is saved.
+                // The page came back with an error: show what was typed, not what is saved
                 const typed = @json(old('existing_parts', []));
 
                 Object.entries(typed).forEach(([id, part]) => {

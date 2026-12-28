@@ -10,21 +10,13 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-/**
- * Search of the public site: lessons, modules, events and pages.
- *
- * It looks for every word first. When that finds nothing it corrects typing mistakes, then accepts
- * results with only some of the words. The status tells the page which of these happened.
- */
+// Tries every word first, then fixes typos, then accepts some of the words
 class SearchService
 {
     private Collection $items;
 
     private ?Collection $known = null;
 
-    /**
-     * @return array{query: string, status: string, results: Collection, total: int, corrected: ?string, related: array, popular: array}
-     */
     public function search(string $query, int $limit): array
     {
         $this->items = $this->items();
@@ -77,9 +69,7 @@ class SearchService
         ];
     }
 
-    /**
-     * Everything that can be found. "strong" and "extra" are lists of words, "body" is one long text.
-     */
+    // "strong" and "extra" are word lists, "body" is long text
     private function items(): Collection
     {
         $lessons = PepsolLesson::published()->has('name')->with(['name', 'topic'])->orderBy('id')->get();
@@ -146,7 +136,7 @@ class SearchService
             'url' => $url,
             'text' => $body,
             'excerpt' => null,
-            // The second line of a page only describes it, so it counts less than the title of a lesson.
+            // The second line of a page only describes it, so it counts less than the title of a lesson
             'strong' => $this->words($type === 'Page' ? $title : "{$title} {$subtitle}"),
             'extra' => $this->words($type === 'Page' ? "{$extra} {$subtitle}" : $extra),
             'body' => ' ' . implode(' ', $this->words($body)) . ' ',
@@ -154,9 +144,7 @@ class SearchService
         ];
     }
 
-    /**
-     * Lower case words without accents. "Pag-ibig" becomes "pagibig".
-     */
+    // Lower case words without accents. "Pag-ibig" becomes "pagibig"
     private function words(string $text): array
     {
         $text = str_replace(['-', "'", '’', '‘'], '', Str::lower(Str::ascii($text)));
@@ -172,9 +160,7 @@ class SearchService
         return array_slice($useful ?: $words, 0, 8);
     }
 
-    /**
-     * Items with every word, or with at least one, best first.
-     */
+    // Items with every word, or with at least one, best first
     private function find(array $words, bool $every = true): Collection
     {
         $searches = array_map(fn($word) => [$word, $this->sameMeaning($word)], $words);
@@ -218,7 +204,7 @@ class SearchService
             return $item + ['score' => $score, 'matched' => $matched, 'inHeading' => $inHeading];
         })->filter(fn($item) => $every ? $item['matched'] === count($searches) : $item['matched'] > 0);
 
-        // Lessons that only mention a word in their text help when there is little else.
+        // Lessons that only mention a word in their text help when there is little else
         $headings = $found->where('inHeading', true);
 
         return ($headings->count() >= 5 ? $headings : $found)
@@ -226,9 +212,7 @@ class SearchService
             ->values();
     }
 
-    /**
-     * How well a word fits a list of words: 1 is the same word, 0 is nothing.
-     */
+    // How well a word fits a list of words: 1 is the same word, 0 is nothing
     private function match(string $search, array $words): float
     {
         $best = 0;
@@ -259,9 +243,7 @@ class SearchService
         return strlen($word) > 2 && str_contains($body, " {$word}");
     }
 
-    /**
-     * The words side by side, also with one of them in the other language: "john 3 16" and "juan 3 16".
-     */
+    // The words side by side, also with one of them in the other language: "john 3 16" and "juan 3 16"
     private function phrases(array $words): array
     {
         $phrases = [$words];
@@ -285,9 +267,7 @@ class SearchService
             ->all();
     }
 
-    /**
-     * The closest known word when this one is not used anywhere on the site.
-     */
+    // The closest known word when this one is not used anywhere on the site
     private function correct(string $word): string
     {
         if (strlen($word) < 4 || ctype_digit($word) || $this->find([$word])->isNotEmpty()) {
@@ -300,7 +280,7 @@ class SearchService
         foreach ($this->knownWords()->keys() as $known) {
             $distance = levenshtein($word, $known);
 
-            // Two mistakes are only accepted when the first letter is right: "monday" is not "sunday".
+            // Two mistakes are only accepted when the first letter is right: "monday" is not "sunday"
             if ($distance < $bestDistance && ($distance < 2 || $known[0] === $word[0])) {
                 $best = $known;
                 $bestDistance = $distance;
@@ -310,9 +290,7 @@ class SearchService
         return $best;
     }
 
-    /**
-     * The words of titles and keywords, each with how it is written: "pagibig" => "pag-ibig".
-     */
+    // The words of titles and keywords, each with how it is written: "pagibig" => "pag-ibig"
     private function knownWords(): Collection
     {
         return $this->known ??= $this->items->pluck('labels')
@@ -322,10 +300,7 @@ class SearchService
             ->filter(fn($word, $key) => strlen($key) > 3);
     }
 
-    /**
-     * Other searches near this one: the rest of a half-typed word, or the same meaning in the other language.
-     * Searches that would show the same results twice are left out.
-     */
+    // Suggests related searches with different results
     private function related(array $words, Collection $results): array
     {
         $last = end($words);
@@ -358,9 +333,7 @@ class SearchService
         return $related;
     }
 
-    /**
-     * The words that find something on their own, for a search that only partly matched.
-     */
+    // The words that find something on their own, for a search that only partly matched
     private function usefulWords(array $words): array
     {
         return collect($words)
@@ -379,9 +352,7 @@ class SearchService
         ));
     }
 
-    /**
-     * Shows where the word is when it is only in the text of a lesson.
-     */
+    // Shows where the word is when it is only in the text of a lesson
     private function withExcerpt(array $item, array $words): array
     {
         if (!$item['inHeading']) {

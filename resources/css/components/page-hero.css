@@ -1,8 +1,4 @@
-/* ==========================================================
-   PAGE HERO: <x-hero-section>
-   The single page header for guest and member pages.
-   The gable shape and colors come from the homepage hero.
-   ========================================================== */
+/* Page header of the guest and member pages */
 
 .page-hero {
     width: 100%;

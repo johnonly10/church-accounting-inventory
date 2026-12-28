@@ -6,9 +6,7 @@ use App\Models\Posterity\PosterityAttendance;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/**
- * Correct one child who was marked wrong.
- */
+// Correct one child who was marked wrong
 class UpdatePosterityAttendanceRequest extends FormRequest
 {
     public function authorize(): bool

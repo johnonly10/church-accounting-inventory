@@ -60,9 +60,7 @@ class SeatingPlanService
         return SeatingPlan::upcoming()->doesntHave('facilitators')->count();
     }
 
-    /**
-     * Events to choose from, the latest first. The event a plan already has is always there, even when archived.
-     */
+    // Also shows the plan's own event when it is archived
     public function events(?SeatingPlan $plan = null): Collection
     {
         return Event::withTrashed()
@@ -71,9 +69,7 @@ class SeatingPlanService
             ->get();
     }
 
-    /**
-     * People who can facilitate. Someone who already does stays in the list after leaving the ministry.
-     */
+    // Keeps the chosen facilitators, even after they leave the ministry
     public function people(?SeatingPlan $plan = null): Collection
     {
         return User::ushers()
@@ -82,9 +78,7 @@ class SeatingPlanService
             ->pluck('name', 'id');
     }
 
-    /**
-     * The lines the form starts with: what was typed, else what is saved, else an example of each setup.
-     */
+    // Typed lines first, then saved ones, then an example
     public function formSections(?SeatingPlan $plan = null): array
     {
         $line = fn(int $rows, int $side) => [
@@ -126,12 +120,12 @@ class SeatingPlanService
         return DB::transaction(function () use ($record, $data) {
             $before = [$record->setup, $record->layout()];
 
-            // Touch also remembers who changed the plan when only its seats are different.
+            // Touch also remembers who changed the plan when only its seats are different
             $record->fill($data)->touch();
             $record->rows()->delete();
             $this->saveRows($record, $data['sections']);
 
-            // Other chairs than before, so the marks would be on the wrong ones.
+            // Other chairs than before, so the marks would be on the wrong ones
             if ($before !== [$record->setup, $record->load('rows')->layout()]) {
                 $record->seats()->delete();
             }

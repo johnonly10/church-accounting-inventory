@@ -11,9 +11,7 @@ class RevenueCashCount extends Model
 {
     use HasFactory, RecordsUser, SoftDeletes;
 
-    /**
-     * Every bill and coin that can be counted, from largest to smallest.
-     */
+    // Every bill and coin that can be counted, from largest to smallest
     public const DENOMINATIONS = [
         'bill_1000' => ['label' => '₱1,000', 'value' => 1000, 'group' => 'Bills'],
         'bill_500' => ['label' => '₱500', 'value' => 500, 'group' => 'Bills'],
@@ -77,9 +75,7 @@ class RevenueCashCount extends Model
         return $this->belongsTo(RevenueType::class)->withTrashed();
     }
 
-    /**
-     * Total peso value of every bill and coin in this count.
-     */
+    // Total peso value of every bill and coin in this count
     public function getTotalAttribute(): float
     {
         $total = 0;

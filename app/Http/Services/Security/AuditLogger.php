@@ -11,10 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
-/**
- * Writes the audit log. Names of fields are saved, never what was typed in them:
- * no passwords, codes, messages, health notes or amounts.
- */
+// Saves field names only, never what was typed
 class AuditLogger
 {
     public function log(string $action, ?Model $subject = null, array $details = [], ?User $by = null): void
@@ -34,14 +31,12 @@ class AuditLogger
                 'created_at' => now(),
             ]);
         } catch (\Throwable $e) {
-            // Nobody is stopped from working because the log is full or not made yet.
+            // Nobody is stopped from working because the log is full or not made yet
             report($e);
         }
     }
 
-    /**
-     * For things a bot can repeat thousands of times: written once in ten minutes for each key.
-     */
+    // For things a bot can repeat thousands of times: written once in ten minutes for each key
     public function logOnce(string $key, string $action, ?Model $subject = null, array $details = []): void
     {
         if (Cache::add('audit:' . sha1("{$action}|{$key}"), true, now()->addMinutes(10))) {
@@ -62,13 +57,13 @@ class AuditLogger
             ->withQueryString();
     }
 
-    /** "ana@example.com" as "a***@example.com" */
+    // "ana@example.com" as "a***@example.com"
     public static function maskEmail(string $email): string
     {
         return Str::substr($email, 0, 1) . '***@' . Str::limit(Str::afterLast($email, '@'), 100, '');
     }
 
-    /** "Chrome on Windows": enough to recognise a device, without saving more. */
+    // "Chrome on Windows": enough to recognise a device, without saving more
     public static function device(?string $agent): string
     {
         $find = fn(array $names) => collect($names)->first(fn($name, $sign) => str_contains((string) $agent, $sign), 'Other');

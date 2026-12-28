@@ -6,10 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
-/**
- * Before a member writes to the church or shares details of a child, the email address has to be theirs.
- * The link is sent right here, and what they typed stays in the form.
- */
+// Members confirm their email before using these forms
 class RequireVerifiedEmail
 {
     public function handle(Request $request, Closure $next)

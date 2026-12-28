@@ -11,7 +11,7 @@ class PepsolQuizResultService
     {
         return PepsolUserQuizAttempt::with(['user', 'quiz'])
             ->when($request->filled('status'), function ($query) use ($request) {
-                // The database spells this status "abondoned".
+                // The database spells this status "abondoned"
                 $status = $request->input('status') === 'abandoned'
                     ? ['abandoned', 'abondoned']
                     : [$request->input('status')];
@@ -35,9 +35,7 @@ class PepsolQuizResultService
             ->withQueryString();
     }
 
-    /**
-     * One attempt with every answer the member gave.
-     */
+    // One attempt with every answer the member gave
     public function withAnswers(PepsolUserQuizAttempt $attempt): PepsolUserQuizAttempt
     {
         return $attempt->load([

@@ -9,9 +9,6 @@ use Illuminate\Database\Seeder;
 
 class ExpenseSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         $codeToId = Category::pluck('id', 'code')->toArray();

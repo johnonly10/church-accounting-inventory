@@ -1,7 +1,7 @@
 @extends('layouts.staff')
 
 @php
-    // Seven largest groups, and the rest together.
+    // Seven largest groups, and the rest together
     $topAndOther = fn($rows) => $rows->count() <= 8
         ? $rows
         : $rows->take(7)->push(['label' => 'Other', 'amount' => $rows->skip(7)->sum('amount')]);

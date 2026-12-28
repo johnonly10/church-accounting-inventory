@@ -25,7 +25,6 @@ class PepsolUserLessonProgress extends Model
         'completed_at' => 'datetime',
     ];
 
-    // Relationships
     public function user()
     {
         return $this->belongsTo(User::class);

@@ -11,12 +11,9 @@ return new class extends Migration
         'audience', 'speaker', 'program', 'reminders', 'fee', 'capacity', 'join_until', 'contact_person', 'contact_number',
     ];
 
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        // Each event gets a page of its own, so two events can no longer share one address.
+        // Each event gets a page of its own, so two events can no longer share one address
         $seen = [];
 
         foreach (DB::table('events')->orderBy('id')->get(['id', 'slug']) as $event) {
@@ -43,9 +40,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::table('events', function (Blueprint $table) {

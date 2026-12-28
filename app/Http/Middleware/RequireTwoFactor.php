@@ -5,9 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 
-/**
- * Roles that must use two-step sign-in set it up before they can open the back office.
- */
+// Roles that must use two-step sign-in set it up before they can open the back office
 class RequireTwoFactor
 {
     public function handle(Request $request, Closure $next)

@@ -5,10 +5,7 @@ namespace App\Policies\Shared;
 use App\Models\Shared\MinistryApplication;
 use App\Models\User;
 
-/**
- * An admin manages the applications to their own ministry, and no others.
- * Not named after the model, because Laravel would then use this class itself as its policy.
- */
+// Admins only manage their own ministry. Do not name this after the model, or Laravel picks it as the policy
 abstract class BaseApplicationPolicy
 {
     abstract protected function role(): string;

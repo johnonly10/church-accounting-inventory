@@ -218,16 +218,6 @@
                 <span class="info-value">{{ $methodLabel }}</span>
             </div>
         @endif
-        {{-- <div class="info-row">
-            <span class="info-label">Total Records</span>
-            <span class="info-separator">:</span>
-            <span class="info-value">{{ $revenues->count() }}</span>
-        </div> --}}
-        {{-- <div class="info-row">
-            <span class="info-label">Grand Total</span>
-            <span class="info-separator">:</span>
-            <span class="info-value">₱{{ number_format((float) $grandTotal, 2) }}</span>
-        </div> --}}
     </div>
     <table class="report-table">
         <thead>

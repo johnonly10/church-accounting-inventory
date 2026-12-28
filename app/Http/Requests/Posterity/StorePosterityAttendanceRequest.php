@@ -6,9 +6,7 @@ use App\Models\Posterity\PosterityAttendance;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/**
- * The attendance of an event: a status for each registration, empty when not marked yet.
- */
+// The attendance of an event: a status for each registration, empty when not marked yet
 class StorePosterityAttendanceRequest extends FormRequest
 {
     public function authorize(): bool

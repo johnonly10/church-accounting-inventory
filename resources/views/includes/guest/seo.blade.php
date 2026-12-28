@@ -1,10 +1,9 @@
-{{-- Title, description, canonical, JSON-LD and WebMCP tools for the public pages --}}
 @php
     use App\Support\SiteSeo;
 
     $seoModule = $pepsolName ?? null;
     $seoLesson = $lesson ?? null;
-    // From the address: a page that lists events also has an $event
+    // Use the route, because event lists also have an $event
     $seoEvent = Route::is('events.show') ? request()->route('event') : null;
     $seoPage = SiteSeo::page(Route::currentRouteName(), $seoModule, $seoLesson, $seoEvent);
     $seoPageNumber = (int) request()->query('page', 1);

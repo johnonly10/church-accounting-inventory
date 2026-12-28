@@ -16,9 +16,7 @@ class MusicAssignmentService
         private MusicPracticeService $practices,
     ) {}
 
-    /**
-     * Returns why the person cannot be assigned, or null when it is saved.
-     */
+    // Returns an error message, or null when saved
     public function assign(MusicEvent $event, array $data): ?string
     {
         $person = User::findOrFail($data['user_id']);

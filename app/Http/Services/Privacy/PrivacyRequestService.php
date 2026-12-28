@@ -17,10 +17,7 @@ class PrivacyRequestService
 {
     public function __construct(private NotificationSender $sender, private SecurityAlertService $alerts) {}
 
-    /**
-     * A signed-in person with a checked address is known. Everyone else confirms by email first,
-     * so nobody can ask for the data of someone else.
-     */
+    // Guests confirm by email first, so nobody can ask for someone else's data
     public function submit(array $data, ?User $user): PrivacyRequest
     {
         $known = (bool) $user?->hasVerifiedEmail();
@@ -39,7 +36,7 @@ class PrivacyRequestService
         if ($known) {
             $this->received($request);
         } elseif (RateLimiter::attempt('privacy-confirm|' . mb_strtolower($request->email), 3, fn() => true, 86400)) {
-            // At most three a day, so the form cannot be used to fill someone's inbox.
+            // At most three a day, so the form cannot be used to fill someone's inbox
             $this->mail($request, new ConfirmPrivacyRequestNotification($request));
         }
 
@@ -48,7 +45,7 @@ class PrivacyRequestService
 
     public function confirm(PrivacyRequest $request): void
     {
-        // Only the first click counts.
+        // Only the first click counts
         if (PrivacyRequest::whereKey($request->id)->where('status', 'unconfirmed')->update(['status' => 'new', 'confirmed_at' => now()])) {
             $this->received($request->refresh());
         }
@@ -64,7 +61,7 @@ class PrivacyRequestService
         return PrivacyRequest::with('handler')
             ->where('status', '!=', 'unconfirmed')
             ->when($request->filled('status'), fn($query) => $query->where('status', $request->input('status')))
-            // Names are encrypted, so only the reference can be searched.
+            // Names are encrypted, so only the reference can be searched
             ->when($request->filled('search'), fn($query) => $query->where('reference', 'like', "%{$request->input('search')}%"))
             ->orderByRaw("CASE WHEN status IN ('new', 'in_progress') THEN 0 ELSE 1 END")
             ->latest('id')

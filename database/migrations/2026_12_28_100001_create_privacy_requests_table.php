@@ -14,7 +14,7 @@ return new class extends Migration
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
             $table->string('type', 20);
             $table->string('status', 20)->default('unconfirmed')->index();
-            // Encrypted by the model.
+            // Encrypted by the model
             $table->text('name');
             $table->text('email');
             $table->text('details');

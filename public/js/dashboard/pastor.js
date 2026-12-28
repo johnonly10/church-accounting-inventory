@@ -1,4 +1,4 @@
-// Runs after the page's modules, where ApexCharts is loaded.
+// Runs after the page's modules, where ApexCharts is loaded
 window.addEventListener('load', function () {
     'use strict';
 

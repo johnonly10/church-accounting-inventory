@@ -15,9 +15,7 @@ class PosterityAttendanceService
 {
     public function __construct(private PosterityNotificationService $notifications, private AuditLogger $audit) {}
 
-    /**
-     * Events of today and before, with how many children were there.
-     */
+    // Events of today and before, with how many children were there
     public function getPaginatedEvents(Request $request)
     {
         $marked = fn($status) => fn($query) => $query->active()->whereHas('attendance', fn($mark) => $mark->where('status', $status));
@@ -38,7 +36,7 @@ class PosterityAttendanceService
 
     public function registrations(PosterityEvent $event): Collection
     {
-        // This list shows health notes and emergency contacts.
+        // This list shows health notes and emergency contacts
         $this->audit->logOnce(auth()->id() . "|{$event->id}", 'viewed', $event);
 
         return $event->registrations()
@@ -49,12 +47,7 @@ class PosterityAttendanceService
             ->values();
     }
 
-    /**
-     * Mark the children who are not marked yet. Each guardian gets one email.
-     * Returns why nothing was saved, or null when it worked.
-     *
-     * @param  array<int, ?string>  $marks  status by registration
-     */
+    // Returns an error message, or null when saved. Each guardian gets one email
     public function mark(PosterityEvent $event, array $marks, User $admin): ?string
     {
         if (!$event->takesAttendance()) {
@@ -64,7 +57,7 @@ class PosterityAttendanceService
         $marks = array_filter($marks);
 
         $result = DB::transaction(function () use ($event, $marks, $admin) {
-            // The lock stops two people who save at the same moment from sending every email twice.
+            // The lock stops two people who save at the same moment from sending every email twice
             $registrations = $event->registrations()->active()->whereKey(array_keys($marks))
                 ->lockForUpdate()->with(['participant', 'consent', 'event'])->get();
             $registrations->load('attendance');
@@ -91,9 +84,7 @@ class PosterityAttendanceService
         return null;
     }
 
-    /**
-     * Correct a child who was marked wrong. The guardian gets a new email.
-     */
+    // The guardian gets a new email
     public function correct(PosterityAttendance $attendance, string $status, User $admin): ?string
     {
         if ($problem = $this->problem($attendance->registration, $status)) {
@@ -109,9 +100,7 @@ class PosterityAttendanceService
         return null;
     }
 
-    /**
-     * Before the event starts a child can still arrive, so no parent hears "not in the event" too early.
-     */
+    // Not before the event starts, because the child can still arrive
     private function problem(PosterityRegistration $registration, string $status): ?string
     {
         $child = $registration->participant->name;

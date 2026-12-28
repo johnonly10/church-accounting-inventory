@@ -31,9 +31,6 @@ class Event extends Model
         'contact_number',
     ];
 
-    /**
-     * What members need to know before they join. All of it is optional.
-     */
     public const DETAILS = [
         'audience', 'speaker', 'program', 'reminders', 'fee', 'capacity', 'join_until', 'contact_person', 'contact_number',
     ];
@@ -51,17 +48,12 @@ class Event extends Model
         return count(array_filter(self::DETAILS, fn($detail) => filled($this->{$detail})));
     }
 
-    /**
-     * The members who joined.
-     */
     public function members()
     {
         return $this->belongsToMany(User::class, 'event_registrations')->withTimestamps();
     }
 
-    /**
-     * The date and time in words. The end shows its date only when it is on another day.
-     */
+    // The date and time in words. The end shows its date only when it is on another day
     public function schedule(): string
     {
         $end = $this->ends_at->isSameDay($this->start_at) ? 'g:i A' : 'F j, Y, g:i A';
@@ -74,9 +66,7 @@ class Event extends Model
         return $this->capacity === null ? null : max(0, $this->capacity - $this->members()->count());
     }
 
-    /**
-     * Why nobody can join any more, or null while joining is open.
-     */
+    // Why nobody can join any more, or null while joining is open
     public function closedReason(): ?string
     {
         return match (true) {

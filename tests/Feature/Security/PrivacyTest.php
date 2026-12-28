@@ -30,7 +30,7 @@ it('keeps health notes, emergency contacts and phone numbers encrypted', functio
     expect(DB::table('ministry_applications')->where('contact_number', '0917')->exists())->toBeFalse()
         ->and(MinistryApplication::first()->contact_number)->toBe('0917');
 
-    // Text from before the migration can still be read.
+    // Text from before the migration can still be read
     DB::table('posterity_participants')->where('id', $this->world->child->id)->update(['medical_notes' => 'Old text']);
     expect($this->world->child->fresh()->medical_notes)->toBe('Old text');
 });

@@ -1,4 +1,4 @@
-{{-- A side menu item that opens. links: [['Label', 'route.name'], ...], where route.name.index is the page. --}}
+{{-- links: [['Label', 'route.name'], ...] --}}
 @props(['title', 'icon', 'links'])
 
 <x-navigation.sidebar-item :title="$title" :icon="$icon" :hasArrow="true">

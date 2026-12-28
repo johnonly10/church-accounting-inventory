@@ -39,9 +39,7 @@ class MediaAssignmentService
             ->withQueryString();
     }
 
-    /**
-     * Events that are not over, for the lists on forms. The current one is always there.
-     */
+    // Events that are not over, for the lists on forms. The current one is always there
     public function eventOptions(?int $current = null): Collection
     {
         return Event::withTrashed()
@@ -52,10 +50,7 @@ class MediaAssignmentService
             ->mapWithKeys(fn($event) => [$event->id => "{$event->name} ({$event->start_at->format('M j, Y')})"]);
     }
 
-    /**
-     * Services of the music ministry and events on the website, for the form of an assignment.
-     * A service that belongs to an event on the website is there once, as that event.
-     */
+    // A service linked to a website event is listed once, as that event
     public function occasionOptions(?MediaAssignment $assignment = null): Collection
     {
         return MusicEvent::where(fn($query) => $query->upcoming()->whereNull('event_id'))
@@ -66,9 +61,7 @@ class MediaAssignmentService
             ->union($this->eventOptions($assignment?->event_id));
     }
 
-    /**
-     * Returns why the person cannot be assigned, or null when it is saved.
-     */
+    // Returns an error message, or null when saved
     public function create(array $data): ?string
     {
         if ($problem = $this->problem($data)) {
@@ -80,9 +73,7 @@ class MediaAssignmentService
         return null;
     }
 
-    /**
-     * People get an email only when the person or the event is another one.
-     */
+    // People get an email only when the person or the event is another one
     public function update(MediaAssignment $assignment, array $data): ?string
     {
         if ($problem = $this->problem($data)) {
@@ -105,12 +96,10 @@ class MediaAssignmentService
         $assignment->delete();
     }
 
-    /**
-     * How many people serve. A service that belongs to an event on the website has its media team there.
-     */
+    // Events on the website keep their own media team
     public function countFor(MusicEvent $service): int
     {
-        // Read once for the whole page, not once for every service.
+        // Read once for the whole page, not once for every service
         $this->counts ??= MediaAssignment::toBase()
             ->selectRaw('event_id, music_event_id, COUNT(DISTINCT user_id) AS people')
             ->groupBy('event_id', 'music_event_id')
@@ -127,7 +116,7 @@ class MediaAssignmentService
 
     private function problem(array $data): ?string
     {
-        // Not saved, only to read when it is.
+        // Not saved, only to read when it is
         $assignment = new MediaAssignment($data);
         $conflict = $this->availability->conflict((int) $data['user_id'], $assignment->startsAt(), $assignment->occasion()->ends_at, array_filter([
             'media' => $assignment->event_id,

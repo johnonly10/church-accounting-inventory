@@ -9,9 +9,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
-/**
- * Tells an applicant that the application arrived, about the interview, or whether they were accepted.
- */
+// Sent when they apply, for the interview, and with the answer
 class ApplicationUpdated extends Mailable
 {
     use Queueable, SerializesModels;

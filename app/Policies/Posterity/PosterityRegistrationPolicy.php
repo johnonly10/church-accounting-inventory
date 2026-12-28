@@ -13,9 +13,7 @@ class PosterityRegistrationPolicy extends MinistryPolicy
         return 'POSTERITY';
     }
 
-    /**
-     * Guardians cancel the registrations of their own children only.
-     */
+    // Guardians cancel the registrations of their own children only
     public function cancel(User $user, PosterityRegistration $registration): bool
     {
         return $registration->participant->guardian_id === $user->id;

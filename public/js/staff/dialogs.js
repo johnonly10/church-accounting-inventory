@@ -1,5 +1,4 @@
-// Messages and confirmations for the staff, leader and profile pages.
-// Same functions as the public SwalKit in components/sweet-alert.blade.php.
+// Messages for the office pages
 window.SwalKit = (function ($) {
     'use strict';
 
@@ -19,7 +18,7 @@ window.SwalKit = (function ($) {
         }, options));
     }
 
-    // A small message in the corner that leaves on its own.
+    // A small message in the corner that leaves on its own
     function success(message, options) {
         return Swal.fire($.extend(true, {
             toast: true,

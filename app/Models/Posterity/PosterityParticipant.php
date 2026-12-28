@@ -6,9 +6,7 @@ use App\Casts\EncryptedText;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * A child. The guardian is the member who registered the child and gets the emails.
- */
+// A child. The guardian is the member who registered the child and gets the emails
 class PosterityParticipant extends Model
 {
     protected $fillable = [

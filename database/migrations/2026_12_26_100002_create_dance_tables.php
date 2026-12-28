@@ -6,9 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('dance_choreographies', function (Blueprint $table) {
@@ -20,7 +17,7 @@ return new class extends Migration
             $table->unique(['song_id', 'name']);
         });
 
-        // Dancers serve at a music event, on a song of its lineup or during the whole event.
+        // Dancers serve at a music event, on a song of its lineup or during the whole event
         Schema::create('dance_assignments', function (Blueprint $table) {
             $table->id();
             $table->foreignId('music_event_id')->constrained('music_events')->cascadeOnDelete();
@@ -51,9 +48,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('dance_practice_attendances');

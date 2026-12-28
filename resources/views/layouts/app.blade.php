@@ -1,15 +1,4 @@
-{{--
-    The HTML document around every page. Role layouts extend this one, and pages extend a role layout:
-
-    app
-    ├── guest   public and sign-in pages
-    │   └── member
-    └── office  menu bar, side menu and footer of the back office
-        ├── staff
-        ├── leader
-        ├── pastor
-        └── ushering, music, dance, media, maintenance, posterity
---}}
+{{-- Base layout. guest, member and office layouts extend this --}}
 <!DOCTYPE html>
 <html lang="en">
 

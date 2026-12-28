@@ -1,7 +1,4 @@
-/*
- * Phone layout (up to 767px) of sign in, register, forgot and reset password.
- * The church photo and name lead, the form sits in a full-width panel below. Wider screens: auth.css
- */
+/* Sign-in pages on phones (up to 767px) */
 
 .lp-phone-brand {
     display: none;
@@ -76,7 +73,7 @@
         text-align: left;
     }
 
-    /* Fields: 52px high and 16px text, so iPhones do not zoom in on focus */
+    /* 16px text, so iPhones do not zoom in */
     .lp-body .lp-field {
         margin-bottom: 18px;
     }

@@ -1,4 +1,3 @@
-{{-- The signed-in person's picture in the menu bar, with a dropdown --}}
 @php
     $user = auth()->user();
 @endphp

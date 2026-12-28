@@ -7,10 +7,7 @@ use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Crypt;
 
-/**
- * Kept encrypted in the database. Text from before the encryption can still be read,
- * so the site keeps working between putting the new code online and running the migration.
- */
+// Encrypted in the database. Old plain text can still be read
 class EncryptedText implements CastsAttributes
 {
     public function get(Model $model, string $key, mixed $value, array $attributes): ?string

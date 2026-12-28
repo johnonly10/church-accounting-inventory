@@ -13,9 +13,7 @@ use App\Models\Music\MusicEvent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
-/**
- * Dancers for the events of the music ministry. Events and songs are only read here.
- */
+// Dancers for the events of the music ministry. Events and songs are only read here
 class DanceAssignmentController extends Controller
 {
     public function __construct(private DanceAssignmentService $assignmentService) {}

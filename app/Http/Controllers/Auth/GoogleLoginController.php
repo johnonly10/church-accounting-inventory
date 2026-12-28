@@ -24,7 +24,7 @@ class GoogleLoginController extends Controller
 
             return redirect()->to($this->loginService->signIn($user, true));
         } catch (\Throwable $e) {
-            // Pressing Cancel at Google is not a problem of the site.
+            // Pressing Cancel at Google is not a problem of the site
             if (!$request->has('error')) {
                 report($e);
             }

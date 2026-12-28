@@ -6,11 +6,7 @@ pest()->extend(Tests\TestCase::class)
     ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
     ->in('Feature');
 
-/**
- * The site's own routes, without the ones of the packages and the signed links of emails.
- *
- * @return Illuminate\Support\Collection<int, Illuminate\Routing\Route>
- */
+// The site's own routes, without the ones of the packages and the signed links of emails
 function siteRoutes(string $method): Illuminate\Support\Collection
 {
     return collect(Route::getRoutes()->getRoutesByMethod()[$method] ?? [])
@@ -18,7 +14,7 @@ function siteRoutes(string $method): Illuminate\Support\Collection
         ->values();
 }
 
-/** The roles that may open a route, or null when it is not only for some roles. */
+// The roles that may open a route, or null when it is not only for some roles
 function rolesFor(Illuminate\Routing\Route $route): ?array
 {
     $guard = collect($route->gatherMiddleware())->first(fn($name) => is_string($name) && str_starts_with($name, 'roletype:'));

@@ -20,7 +20,7 @@ class SaveLessonRequest extends FormRequest
         $rules = [
             'category' => 'nullable|exists:pepsol_categories,id',
             'type' => 'nullable|exists:pepsol_types,id',
-            // The lessons table needs both.
+            // The lessons table needs both
             'pepsol_name_id' => 'required|exists:pepsol_names,id',
             'pepsol_topic_id' => 'required|exists:pepsol_topics,id',
             'lesson_id' => 'nullable|integer',
@@ -37,7 +37,7 @@ class SaveLessonRequest extends FormRequest
             'remove_lesson_cover' => 'nullable|boolean',
         ];
 
-        // "parts" is the create form. "existing_parts" and "new_parts" are the edit form.
+        // "parts" is the create form. "existing_parts" and "new_parts" are the edit form
         foreach (['parts', 'existing_parts', 'new_parts'] as $group) {
             $rules[$group] = 'nullable|array';
             $rules["{$group}.*.part_key"] = 'required|in:' . self::PARTS;

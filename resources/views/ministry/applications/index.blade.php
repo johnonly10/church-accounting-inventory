@@ -10,7 +10,7 @@
     <div class="container-fluid p-0">
         <x-page-title title="Applications" />
 
-        {{-- Open right away when something in it still has to be corrected. --}}
+        {{-- Open right away when something in it still has to be corrected --}}
         <details class="white_card staff-card ministry-settings mb_20" @if ($errors->any()) open @endif>
             <summary>
                 <strong>Applications</strong>

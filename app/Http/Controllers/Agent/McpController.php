@@ -8,10 +8,7 @@ use Illuminate\Http\Request;
 use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * A small, stateless MCP server (Streamable HTTP, JSON responses only).
- * Every tool is read-only and returns only what the public pages already show.
- */
+// Read-only MCP server with public data only
 class McpController extends Controller
 {
     public function __construct(private McpService $mcpService) {}

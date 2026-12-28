@@ -1,4 +1,4 @@
-{{-- Song and choreography. Needs $event with its lineup, and $assignment or null. --}}
+{{-- Needs $event and $assignment (or null) --}}
 <x-staff.field name="music_lineup_id" label="Song" :value="$assignment?->music_lineup_id" placeholder="The whole event"
     :options="$event->lineup->mapWithKeys(fn($item) => [$item->id => $item->position . '. ' . $item->label()])" />
 <x-staff.field name="choreography" label="Choreography" :value="$assignment?->choreography?->name" list="choreographies" maxlength="255"

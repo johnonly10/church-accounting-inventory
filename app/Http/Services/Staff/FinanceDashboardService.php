@@ -12,9 +12,6 @@ class FinanceDashboardService
 {
     public function __construct(private FinanceReportService $reports) {}
 
-    /**
-     * Everything on the dashboard for this week, month or year.
-     */
     public function summary(?string $period): array
     {
         $period = in_array($period, ['weekly', 'monthly', 'yearly'], true) ? $period : 'yearly';
@@ -74,9 +71,7 @@ class FinanceDashboardService
             ->map(fn($row) => ['label' => $row->label, 'amount' => (float) $row->amount]);
     }
 
-    /**
-     * Revenue beside expenses for every month of the year, or every day of the month or week.
-     */
+    // Revenue beside expenses for every month of the year, or every day of the month or week
     private function trend(array $filters, string $period, CarbonImmutable $start, CarbonImmutable $end): array
     {
         $revenue = Revenue::join('revenue_collections', 'revenues.revenue_collection_id', '=', 'revenue_collections.id')

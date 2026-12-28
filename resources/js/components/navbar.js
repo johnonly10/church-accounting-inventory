@@ -4,11 +4,11 @@ const navbar = document.getElementById('navbar');
 const drawer = document.getElementById('navDrawer');
 const toggle = document.getElementById('navToggle');
 
-// Glass after the first few pixels. The browser tells when, so nothing runs on every scroll.
+// Turns to glass after scrolling a little
 new IntersectionObserver(([top]) => navbar.classList.toggle('is-scrolled', !top.isIntersecting))
     .observe(document.getElementById('navTop'));
 
-// The line below the current page follows the pointer and the keyboard, then goes back
+// The line follows the pointer, then goes back
 const links = document.getElementById('navLinks');
 const line = document.getElementById('navLine');
 const current = links.querySelector('[aria-current]');
@@ -46,10 +46,10 @@ links.addEventListener('focusin', (event) => {
     if (event.target.matches(':focus-visible')) slideTo(event.target);
 });
 links.addEventListener('focusout', slideBack);
-// The links change place with the width of the page. Their own line is always right.
+// The links change place with the width of the page. Their own line is always right
 window.addEventListener('resize', () => links.classList.remove('is-sliding'));
 
-// The office pages do not fade in. Without this, Chrome writes that as an error in their console.
+// Stops a Chrome console error on office pages
 window.addEventListener('pageswap', (event) => {
     const page = event.activation?.entry?.url;
 
@@ -93,7 +93,7 @@ if (account) {
     });
 }
 
-// Phone menu. A modal dialog keeps the focus inside and closes with Escape by itself.
+// Phone menu. The dialog handles focus and Escape itself
 export function closeMenu() {
     if (drawer.open) drawer.close();
 }
@@ -106,7 +106,7 @@ drawer.addEventListener('close', () => toggle.setAttribute('aria-expanded', 'fal
 document.getElementById('navClose').addEventListener('click', closeMenu);
 
 drawer.addEventListener('click', (event) => {
-    // A click on the dialog itself, left of its edge, is a click on the dark area.
+    // A click on the dark area
     if (event.target.closest('a') || (event.target === drawer && event.clientX < drawer.getBoundingClientRect().left)) closeMenu();
 });
 
@@ -119,10 +119,10 @@ drawer.addEventListener('touchend', (event) => {
     if (right > 80 && right > 2 * Math.abs(touch.clientY - touchStart.clientY)) closeMenu();
 }, { passive: true });
 
-// The menu does not exist on a wide screen.
+// The menu does not exist on a wide screen
 matchMedia('(min-width: 821px)').addEventListener('change', closeMenu);
 
-// Going back to a page shows it with everything closed.
+// Going back to a page shows it with everything closed
 window.addEventListener('pageshow', (event) => {
     if (event.persisted) closeMenu();
 });

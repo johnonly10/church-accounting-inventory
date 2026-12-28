@@ -37,9 +37,7 @@ class PosterityEventService
         return PosterityEvent::upcoming()->count();
     }
 
-    /**
-     * How many of the registered children came to each of the last events.
-     */
+    // How many of the registered children came to each of the last events
     public function attendanceBars(int $limit = 5): Collection
     {
         return PosterityEvent::where('starts_at', '<', now())
@@ -58,9 +56,7 @@ class PosterityEventService
             ]);
     }
 
-    /**
-     * Events that guardians can see.
-     */
+    // Events that guardians can see
     public function open(): Collection
     {
         return PosterityEvent::where('is_open', true)->where('starts_at', '>', now())->orderBy('starts_at')->get();
@@ -71,9 +67,7 @@ class PosterityEventService
         return PosterityEvent::create($data);
     }
 
-    /**
-     * Guardians get an email when the time or the place is different.
-     */
+    // Guardians get an email when the time or the place is different
     public function update(PosterityEvent $event, array $data): void
     {
         $event->update($data);
@@ -85,9 +79,7 @@ class PosterityEventService
         }
     }
 
-    /**
-     * An event with registrations stays, because consent and attendance belong to it.
-     */
+    // An event with registrations stays, because consent and attendance belong to it
     public function delete(PosterityEvent $event): ?string
     {
         if ($event->registrations()->exists()) {

@@ -13,9 +13,7 @@ class PosterityConsentPolicy extends MinistryPolicy
         return 'POSTERITY';
     }
 
-    /**
-     * Only the guardian of the child gives consent. An admin can read it, never sign it.
-     */
+    // Only the guardian of the child gives consent. An admin can read it, never sign it
     public function create(User $user, PosterityRegistration $registration): bool
     {
         return $registration->participant->guardian_id === $user->id;

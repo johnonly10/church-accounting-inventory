@@ -27,16 +27,9 @@ class User extends Authenticatable implements MustVerifyEmail
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
-    /**
-     * Roles that work in the back office. Members use the public site.
-     */
+    // Roles that work in the back office. Members use the public site
     public const OFFICE_ROLES = ['STAFF', 'LEADER', 'PASTOR', 'USHERING', 'MUSIC', 'DANCE', 'MEDIA', 'MAINTENANCE', 'POSTERITY'];
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     protected $fillable = [
         'department_id',
         'leader_id',
@@ -51,11 +44,6 @@ class User extends Authenticatable implements MustVerifyEmail
         'roletype'
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
     protected $hidden = [
         'password',
         'two_factor_secret',
@@ -63,11 +51,6 @@ class User extends Authenticatable implements MustVerifyEmail
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -79,7 +62,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected static function booted(): void
     {
-        // A new address has to be checked again.
+        // A new address has to be checked again
         static::updating(function (self $user) {
             if ($user->isDirty('email') && !$user->isDirty('email_verified_at')) {
                 $user->email_verified_at = null;
@@ -102,17 +85,12 @@ class User extends Authenticatable implements MustVerifyEmail
         return in_array($this->roletype, self::OFFICE_ROLES, true);
     }
 
-    /**
-     * Whether this account may only work after two-step sign-in is turned on.
-     */
+    // Whether this account may only work after two-step sign-in is turned on
     public function mustUseTwoFactor(): bool
     {
         return in_array($this->roletype, config('security.two_factor.required_roles'), true);
     }
 
-    /**
-     * Get the user's initials
-     */
     public function initials(): string
     {
         return Str::of($this->name)
@@ -122,9 +100,7 @@ class User extends Authenticatable implements MustVerifyEmail
             ->implode('');
     }
 
-    /**
-     * Route name of the first page of this user's role.
-     */
+    // Route name of the first page of this user's role
     public function homeRoute(): string
     {
         return match ($this->roletype) {
@@ -153,10 +129,7 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
-    /**
-     * Address of a person's photo, or null when there is none or its file is missing.
-     * Members' photos are saved with their folder. The others are saved by file name, in Profile.
-     */
+    // Photo address, or null when there is none
     public function photoUrl(): ?string
     {
         foreach ($this->path ? [$this->path, 'Profile/' . $this->path] : [] as $path) {
@@ -169,17 +142,13 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
 
-    /**
-     * People who serve as ushers.
-     */
+    // People who serve as ushers
     public function scopeUshers($query)
     {
         return $query->servingIn('USHERING');
     }
 
-    /**
-     * The admins of a ministry and its members.
-     */
+    // The admins of a ministry and its members
     public function scopeServingIn($query, string $role)
     {
         return $query->where(fn($q) => $q
@@ -237,9 +206,7 @@ class User extends Authenticatable implements MustVerifyEmail
             ->exists();
     }
 
-    /**
-     * Archived events stay in the member's history.
-     */
+    // Archived events stay in the member's history
     public function joinedEvents()
     {
         return $this->belongsToMany(Event::class, 'event_registrations')->withTrashed()->withTimestamps();

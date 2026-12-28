@@ -7,9 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateProfileRequest extends FormRequest
 {
-    /**
-     * People can only change their own profile. A pastor can change anyone's.
-     */
+    // People can only change their own profile. A pastor can change anyone's
     public function authorize(ProfileService $profiles): bool
     {
         $profiles->ensureCanEdit($this->user(), $this->route('profile'));

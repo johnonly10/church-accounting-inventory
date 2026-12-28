@@ -1,9 +1,7 @@
 (function ($) {
     "use strict";
 
-    // metisMenu 
 $("#sidebar_menu").metisMenu();
-// metisMenu 
 $("#admin_profile_active").metisMenu();
 	
 $(".open_miniSide").click(function () {
@@ -20,7 +18,6 @@ $(window).on('scroll', function () {
 	}
 });
 
-// back to top 
 $('#back-top a').on("click", function () {
     $('body,html').animate({
       scrollTop: 0
@@ -29,12 +26,11 @@ $('#back-top a').on("click", function () {
   });
 
 
-// PAGE ACTIVE 
 $( "#sidebar_menu" ).find( "a" ).removeClass("active");
 $( "#sidebar_menu" ).find( "li" ).removeClass("mm-active");
 $( "#sidebar_menu" ).find( "li ul" ).removeClass("mm-show");
 
-// The server marks the current link. Pages without a mark fall back to the closest matching address.
+// The server marks the current link, this is only the fallback
 var currentPath = window.location.pathname.replace(/\/+$/, '');
 var $currentLink = $('#sidebar_menu a[data-current="true"]').first();
 
@@ -60,8 +56,6 @@ $currentLink.addClass('active')
     .parentsUntil('#sidebar_menu', 'li').addClass('mm-active')
     .children('a.has-arrow').attr('aria-expanded', 'true');
 
-// #NOTIFICATION_ 
-	// for MENU notification
 	$('.bell_notification_clicker').on('click', function () {
 		$('.Menu_NOtification_Wrap').toggleClass('active');
 	});
@@ -71,7 +65,6 @@ $currentLink.addClass('active')
             $("body").find(".Menu_NOtification_Wrap").removeClass("active");
         }
     });
-    	// CHAT_MENU_OPEN 
         $('.CHATBOX_open').on('click', function() {
             $('.CHAT_MESSAGE_POPUPBOX').toggleClass('active');
         });
@@ -84,7 +77,6 @@ $currentLink.addClass('active')
             }
         });
 
-    	// CHAT_MENU_OPEN 
         $('.serach_button').on('click', function() {
             $('.serach_field-area ').addClass('active');
         });
@@ -94,7 +86,6 @@ $currentLink.addClass('active')
                 $("body").find(".serach_field-area").removeClass("active");
             }
         });
-    //progressbar js
     $(document).ready(function(){
         var proBar = $('#bar1');
         if(proBar.length){
@@ -128,13 +119,11 @@ $currentLink.addClass('active')
     });
     
     
-    //notification section js
     $(".close_icon").click(function () {
       $(this).parents(".hide_content").slideToggle("0");
     });
 
 
-    //count up js
     var count= $('.counter');
         if(count.length){
         count.counterUp({
@@ -143,16 +132,12 @@ $currentLink.addClass('active')
         });
     }
 
-    // data table     
-
-    // niceSelect 
     var niceSelect = $('.nice_Select');
     if (niceSelect.length) {
         niceSelect.niceSelect();
     };
 
 
-    // datepicker 
     $(document).ready(function() {
         var date_picker = $('#start_datepicker');
         if(date_picker.length){
@@ -167,7 +152,6 @@ $currentLink.addClass('active')
 
 
 
-    //progressbar js
     var delay = 500;
     $(".progress-bar").each(function(i){
         $(this).delay( delay*i ).animate( { width: $(this).attr('aria-valuenow') + '%' }, delay );
@@ -183,7 +167,6 @@ $currentLink.addClass('active')
         });
     });
 
-    //active sidebar
     $('.sidebar_icon').on('click', function(){
         $('.sidebar').toggleClass('active_sidebar');
     });
@@ -191,7 +174,6 @@ $currentLink.addClass('active')
         $('.sidebar').removeClass('active_sidebar');
     });
     
-    //active menu
     $('.troggle_icon').on('click', function(){
         $('.setting_navbar_bar').toggleClass('active_menu');
     });
@@ -210,20 +192,17 @@ $currentLink.addClass('active')
             $("body").find(".custom_select").removeClass("active");
         }
     });
-    //remove sidebar
     $(document).click(function(event){
         if (!$(event.target).closest(".sidebar_icon, .sidebar").length) {
             $("body").find(".sidebar").removeClass("active_sidebar");
         }
     });
     
-    // check all
     $("#checkAll").click(function () {
         $('input:checkbox').not(this).prop('checked', this.checked);
     });
     
     
-    //custom file
     $('.input-file').each(function() {
         var $input = $(this),
             $label = $input.next('.js-labelFile'),
@@ -236,7 +215,6 @@ $currentLink.addClass('active')
        });
     });
     
-    //custom file
     $('.input-file2').each(function() {
         var $input = $(this),
             $label = $input.next('.js-labelFile1'),
@@ -249,7 +227,6 @@ $currentLink.addClass('active')
        });
     });
 
-    // meta_keywords 
     var bootstrapTag =  $("#meta_keywords");
     if(bootstrapTag.length){
         bootstrapTag.tagsinput();
@@ -318,7 +295,6 @@ if ($('.lms_table_active3').length) {
         paging: true
     });
 }
-//   layout select
   $('.layout_style').click( function(){
     if ( $(this).hasClass('layout_style_selected') ) {
         $(this).removeClass('layout_style_selected');
@@ -330,8 +306,6 @@ if ($('.lms_table_active3').length) {
 
 
 
-// switcher menu 
-// anly for side switcher menu 
 $('.switcher_wrap li.Horizontal').click( function(){
     $('.sidebar').addClass('hide_vertical_menu');
     $('.main_content ').addClass('main_content_padding_hide');
@@ -348,9 +322,6 @@ $('.switcher_wrap li.vertical').click( function(){
     $('.footer_part').removeClass('pl-0');
 });
 
-// switcher_wrap 
-// anly for side switcher menu 
-
 $('.switcher_wrap li').click(function(){
     $('li').removeClass("active");
     $(this).addClass("active");
@@ -363,11 +334,10 @@ $('.custom_lms_choose li').click(function(){
 
 
 $('.spin_icon_clicker').on('click', function(e) {
-    $('.switcher_slide_wrapper').toggleClass("swith_show"); //you can list several class names 
+    $('.switcher_slide_wrapper').toggleClass("swith_show"); 
     e.preventDefault();
   });
 
-//   color skin 
   $(document).ready(function(){
     $(function () {
         "use strict";

@@ -41,9 +41,7 @@ class ContactService
         return Contact::with('latestReply.user')->findOrFail($id);
     }
 
-    /**
-     * Save the reply and email it. False when one of them failed, so nothing was saved.
-     */
+    // Save the reply and email it. False when one of them failed, so nothing was saved
     public function sendReply(Contact $contact, User $sender, string $reply): bool
     {
         try {
@@ -64,9 +62,7 @@ class ContactService
         return true;
     }
 
-    /**
-     * The "log" and "array" mailers only write to a file. Nothing reaches the person.
-     */
+    // The "log" and "array" mailers only write to a file. Nothing reaches the person
     public function canEmail(): bool
     {
         return !in_array(config('mail.default'), ['log', 'array'], true);

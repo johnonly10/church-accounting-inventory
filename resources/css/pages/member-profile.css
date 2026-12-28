@@ -1,8 +1,4 @@
-/* ==========================================================
-   MEMBER PROFILE: overview, lessons, quizzes, edit, password
-   Built on the shared pieces in css/pepsol/index.css
-   (pp-card, pp-btn, pp-field, pp-badge, pp-note, pp-bar).
-   ========================================================== */
+/* Member profile. Uses the shared styles in pepsol.css */
 
 .ewmc-pepsol [hidden] {
     display: none !important;
@@ -26,7 +22,7 @@
     color: #14532d;
 }
 
-/* ---------- Side ---------- */
+/* Side */
 .mp-side {
     position: sticky;
     top: 110px;
@@ -116,7 +112,7 @@
     }
 }
 
-/* ---------- Overview ---------- */
+/* Overview */
 .mp-head {
     display: flex;
     flex-wrap: wrap;
@@ -198,7 +194,7 @@
     flex: none;
 }
 
-/* ---------- Lessons and quizzes ---------- */
+/* Lessons and quizzes */
 .mp-search {
     max-width: 280px;
 }
@@ -266,7 +262,7 @@
     color: var(--ew-muted);
 }
 
-/* ---------- Forms ---------- */
+/* Forms */
 .mp-form {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -379,7 +375,7 @@
     outline-offset: 2px;
 }
 
-/* ---------- Small laptop ---------- */
+/* Small laptop */
 @media (max-width: 1199.98px) {
     .mp-layout {
         grid-template-columns: 248px minmax(0, 1fr);
@@ -387,7 +383,7 @@
     }
 }
 
-/* ---------- Tablet and mobile: the side becomes a header with tabs ---------- */
+/* Tablet and mobile */
 @media (max-width: 991.98px) {
     .mp-layout {
         grid-template-columns: minmax(0, 1fr);

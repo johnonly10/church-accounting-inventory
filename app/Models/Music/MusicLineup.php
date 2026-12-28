@@ -5,9 +5,6 @@ namespace App\Models\Music;
 use App\Models\Dance\DanceAssignment;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * One song of a music event.
- */
 class MusicLineup extends Model
 {
     protected $fillable = [

@@ -1,5 +1,3 @@
-// Sign in, register, forgot and reset password
-
 document.querySelectorAll('[data-password-toggle]').forEach((button) => {
     const input = button.parentElement.querySelector('input');
     const name = button.dataset.passwordToggle;

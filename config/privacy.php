@@ -1,23 +1,20 @@
 <?php
 
-// Settings of the legal pages and of the personal data that the site keeps.
+// Settings of the legal pages and of the personal data that the site keeps
 
 $days = fn(string $name) => is_numeric(env($name)) && (int) env($name) > 0 ? (int) env($name) : null;
 
 return [
-    // Shown on the pages. Set it when the church has approved the text.
+    // Shown on the pages. Set it when the church has approved the text
     'effective_date' => env('PRIVACY_EFFECTIVE_DATE'),
 
-    // Saved with every agreement. Raise it when the text of the pages changes in a way that matters.
+    // Raise this when the legal text really changes
     'version' => '2026-12-29',
 
-    // People without an account confirm a request by email within this many hours.
+    // People without an account confirm a request by email within this many hours
     'confirm_hours' => 48,
 
-    /*
-    | How many days records are kept. Empty: nothing is deleted. Ask which records the law tells the church to keep
-    | first. Finance records are never deleted by this.
-    */
+    // Days to keep records. Empty means keep forever. Finance records are never deleted
     'retention_days' => [
         'contacts' => $days('RETENTION_CONTACTS_DAYS'),
         'closed_applications' => $days('RETENTION_APPLICATIONS_DAYS'),

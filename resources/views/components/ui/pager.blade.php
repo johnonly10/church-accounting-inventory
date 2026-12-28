@@ -1,15 +1,10 @@
-{{--
-    Page links that are always there, also with one page, and on a phone too.
-
-    rows  the paginator
-    item  what is counted, like 'application'
---}}
+{{-- Shows page links, even with one page. item: the word for what is counted --}}
 @props(['rows', 'item' => 'result'])
 
 @php
     $last = $rows->lastPage();
     $current = $rows->currentPage();
-    // The first, the last, and the ones next to the current page.
+    // The first, the last, and the ones next to the current page
     $pages = collect([1, $current - 1, $current, $current + 1, $last])->filter(fn($page) => $page >= 1 && $page <= $last)->unique()->sort()->values();
 @endphp
 

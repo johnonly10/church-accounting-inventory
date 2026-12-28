@@ -6,9 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('seating_plans', function (Blueprint $table) {
@@ -24,7 +21,7 @@ return new class extends Migration
             $table->softDeletes();
         });
 
-        // One record is one or more rows of chairs that look the same: left seats, gap, middle seats, gap, right seats.
+        // One record is one or more rows of chairs that look the same
         Schema::create('seating_plan_rows', function (Blueprint $table) {
             $table->id();
             $table->foreignId('seating_plan_id')->constrained('seating_plans')->cascadeOnDelete();
@@ -39,9 +36,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('seating_plan_rows');

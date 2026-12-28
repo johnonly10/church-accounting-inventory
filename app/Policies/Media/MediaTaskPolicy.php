@@ -13,9 +13,7 @@ class MediaTaskPolicy extends MinistryPolicy
         return 'MEDIA';
     }
 
-    /**
-     * The person who has the task can say how far it is.
-     */
+    // The person who has the task can say how far it is
     public function respond(User $user, MediaTask $task): bool
     {
         return $task->user_id === $user->id;

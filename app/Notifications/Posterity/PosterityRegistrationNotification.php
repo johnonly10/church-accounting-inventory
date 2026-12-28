@@ -9,9 +9,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-/**
- * For a new registration, or when the time or place of the event changed.
- */
+// For a new registration, or when the time or place of the event changed
 class PosterityRegistrationNotification extends Notification
 {
     use Queueable, WarmEmail;

@@ -15,7 +15,7 @@ class UpdateProfileRequest extends FormRequest
 
     public function rules(): array
     {
-        // Members join these ministries with an application. Their own ministry can stay.
+        // Members join these ministries with an application. Their own ministry can stay
         $applyFirst = Ministry::withApplications()->pluck('id')->diff([$this->user()->ministry_id]);
 
         return [

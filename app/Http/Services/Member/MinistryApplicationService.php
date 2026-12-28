@@ -11,16 +11,11 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
-/**
- * The member's side of joining a ministry.
- */
 class MinistryApplicationService
 {
     public function __construct(private NotificationSender $sender) {}
 
-    /**
-     * What the profile page shows about joining.
-     */
+    // What the profile page shows about joining
     public function overview(User $user): array
     {
         $ministries = Ministry::withApplications()->keyBy('id');
@@ -38,16 +33,13 @@ class MinistryApplicationService
         ];
     }
 
-    /**
-     * Returns why the member cannot apply, or null when the application was sent.
-     * One application at a time, because a member belongs to one ministry. The member gets an email that it arrived.
-     */
+    // Returns an error message, or null when sent. Only one application at a time
     public function apply(User $user, array $data): ?string
     {
         $application = null;
 
         $problem = DB::transaction(function () use ($user, $data, &$application) {
-            // Two quick clicks wait for each other here, so only one application is made.
+            // Two quick clicks wait for each other here, so only one application is made
             $user = User::lockForUpdate()->findOrFail($user->id);
 
             $problem = match (true) {

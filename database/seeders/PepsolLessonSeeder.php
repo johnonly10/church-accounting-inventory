@@ -20,7 +20,14 @@ class PepsolLessonSeeder extends Seeder
         $category = PepsolCategory::where('code', 'B-1')->first();
         $type = PepsolType::where('code', 'SOL 1-A')->first();
         $pepsolName = PepsolName::where('code', 'CON-1')->first();
-        $user = User::first();
+        $user = User::where('roletype', 'PASTOR')->first() ?? User::first();
+
+        // Every lesson needs an account as its creator, and UserSeeder adds none on the live site
+        if (!$user) {
+            $this->command?->warn('PepsolLessonSeeder skipped: there are no accounts yet. Add one, then run this seeder again.');
+
+            return;
+        }
 
         $pepsol = Pepsol::create([
             'pepsol_category_id' => $category->id,

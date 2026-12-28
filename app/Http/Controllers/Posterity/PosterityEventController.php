@@ -30,9 +30,6 @@ class PosterityEventController extends Controller
         return $this->saved($this->eventService->create($request->validated()), 'Event Successfully Created');
     }
 
-    /**
-     * The registered children and their attendance.
-     */
     public function show(PosterityEvent $event, PosterityAttendanceService $attendance)
     {
         Gate::authorize('manage', $event);

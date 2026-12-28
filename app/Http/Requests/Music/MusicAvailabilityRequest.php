@@ -5,9 +5,6 @@ namespace App\Http\Requests\Music;
 use App\Models\Music\MusicEvent;
 use Illuminate\Foundation\Http\FormRequest;
 
-/**
- * The time to check who is free.
- */
 class MusicAvailabilityRequest extends FormRequest
 {
     public function authorize(): bool

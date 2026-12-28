@@ -1,4 +1,3 @@
-{{-- A person's photo, or their initials when there is none --}}
 @props(['user'])
 
 @if ($photo = $user->photoUrl())

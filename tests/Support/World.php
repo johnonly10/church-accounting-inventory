@@ -40,9 +40,7 @@ use App\Models\Staff\Signature;
 use App\Models\Ushering\SeatingPlan;
 use App\Models\User;
 
-/**
- * One of everything on the site, so every page has something to show.
- */
+// One of everything on the site, so every page has something to show
 class World
 {
     /** @var array<string, User> one person for each role */
@@ -142,7 +140,7 @@ class World
         ];
     }
 
-    /** A published quiz with one question. The first option is the right one. */
+    // A published quiz with one question. The first option is the right one
     public static function quiz(int $lesson, array $data = []): PepsolQuiz
     {
         $quiz = PepsolQuiz::create($data + [
@@ -200,7 +198,7 @@ class World
         }
     }
 
-    /** The address of a route, with a real record in every {place}. */
+    // The address of a route, with a real record in every {place}
     public function url(string $uri): string
     {
         $area = explode('/', $uri)[0];

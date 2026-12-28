@@ -48,7 +48,7 @@
                     </form>
                     @if ($children->isNotEmpty())
                         <script>
-                            // The details are only for a child who is not in the list yet.
+                            // The details are only for a child who is not in the list yet
                             (function () {
                                 var select = document.getElementById('participant_id');
                                 var details = document.getElementById('new-child');

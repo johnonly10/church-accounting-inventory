@@ -3,15 +3,7 @@
     'resultsContainerId' => 'ajax-results-container',
 ])
 
-{{--
-    One filter row for every list and report. It updates the results by itself (public/js/staff/filters.js).
-
-    Keys in $filters:
-      searchPlaceholder, searchName, searchValue
-      dateFromLabel, dateFromName, dateFromValue, dateToLabel, dateToName, dateToValue
-      filter1Label, filter1Name, filter1Value, filter1Options (also filter2 to filter4)
-      keepEmptyDates: send empty dates too, for reports where no dates in the address means "this month"
---}}
+{{-- Filter row for lists and reports. filters.js updates the results --}}
 
 @php
     $searchName = $filters['searchName'] ?? 'search';
@@ -32,7 +24,6 @@
         </label>
     @endif
 
-    {{-- On phones the other filters open with this button. --}}
     <button type="button" class="staff-btn staff-btn--plain staff-filters__toggle" data-toggle-filters aria-expanded="false">
         <i class="fas fa-sliders" aria-hidden="true"></i> <span data-filter-count>Filters</span>
     </button>

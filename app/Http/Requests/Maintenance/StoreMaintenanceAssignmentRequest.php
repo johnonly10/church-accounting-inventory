@@ -6,9 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/**
- * Everyone who works on a task. No boxes checked means nobody.
- */
+// Everyone who works on a task. No boxes checked means nobody
 class StoreMaintenanceAssignmentRequest extends FormRequest
 {
     public function authorize(): bool

@@ -162,7 +162,7 @@ it('changes a password only with the current one, and signs out other devices', 
     $this->actingAs($user)->put('/member/password', ['current_password' => 'wrong'] + $form)->assertSessionHasErrors();
     expect(Hash::check('password', $user->fresh()->password))->toBeTrue();
 
-    // This session is another device: it was opened with the old password.
+    // This session is another device: it was opened with the old password
     $this->actingAs($user)->get('/member/profiles')->assertOk();
     User::find($user->id)->update(['password' => 'Another123!']);
     app('auth')->forgetGuards();
@@ -184,7 +184,7 @@ it('brings a parent from the home page to the page for children, also after sign
     $link = 'href="' . $children . '">Enroll Your Child';
     $user = World::user();
 
-    expect(substr_count($this->get('/')->getContent(), $link))->toBe(2);
+    expect(substr_count($this->get('/')->getContent(), $link))->toBe(3);
     $this->get($children)->assertRedirect(route('login'));
     $this->post('/login', ['email' => $user->email, 'password' => 'password'])->assertRedirect($children);
     $this->get($children)->assertOk();

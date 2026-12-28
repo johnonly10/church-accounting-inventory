@@ -1,4 +1,3 @@
-{{-- Input with label, icon and error message. Password fields get a show/hide button. --}}
 @props(['name', 'label', 'icon', 'type' => 'text', 'toggle' => 'password'])
 
 @php

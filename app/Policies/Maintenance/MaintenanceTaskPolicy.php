@@ -13,9 +13,7 @@ class MaintenanceTaskPolicy extends MinistryPolicy
         return 'MAINTENANCE';
     }
 
-    /**
-     * People who work on a task can say how far it is.
-     */
+    // People who work on a task can say how far it is
     public function respond(User $user, MaintenanceTask $task): bool
     {
         return $task->assignments()->where('user_id', $user->id)->exists();

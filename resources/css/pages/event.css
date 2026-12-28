@@ -1,8 +1,4 @@
-/* ==========================================================
-   EVENT PAGE: details of one event, and joining it
-   Built on the shared pieces in css/pages/pepsol.css
-   (pp-card, pp-btn, pp-note).
-   ========================================================== */
+/* Event page. Uses the shared styles in pepsol.css */
 
 .ev-layout {
     display: grid;
@@ -82,7 +78,7 @@
     font-weight: 600;
 }
 
-/* ---------- All events ---------- */
+/* All events */
 .ev-sections {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

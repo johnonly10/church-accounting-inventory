@@ -15,9 +15,7 @@ class SearchController extends Controller
         return view('guest.search.index', $this->searchService->search($request->term(), 30));
     }
 
-    /**
-     * The same results as a small piece of HTML, for the search box while typing.
-     */
+    // The same results as a small piece of HTML, for the search box while typing
     public function suggest(SearchRequest $request)
     {
         return view('guest.search.results', $this->searchService->search($request->term(), 6));

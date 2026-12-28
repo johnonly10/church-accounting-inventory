@@ -33,9 +33,6 @@ class SeatingPlanController extends Controller
         return redirect()->route('ushering.seating-plans.show', $plan)->with('success', 'Seating Plan Successfully Created');
     }
 
-    /**
-     * The drawing of the room, ready to print.
-     */
     public function show(SeatingPlan $seatingPlan)
     {
         return view('ushering.seating-plans.show', ['plan' => $seatingPlan->load(['rows', 'event', 'facilitators.user'])]);

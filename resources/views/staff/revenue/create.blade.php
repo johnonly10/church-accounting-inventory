@@ -1,8 +1,8 @@
 @extends('layouts.staff')
 
 @php
-    // After a mistake, every row comes back as it was typed.
-    // Row numbers are kept, because the error messages point to them.
+    // After a mistake, every row comes back as it was typed
+    // Row numbers are kept, because the error messages point to them
     $rows = old('revenues') ?: [['name' => '', 'amount' => '']];
 @endphp
 

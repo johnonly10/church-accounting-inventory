@@ -1,7 +1,4 @@
-/*
- * Staff area look. Loaded by layouts/staff.blade.php, after the theme.
- * Made for laptop and desktop screens. Leader and profile pages share this layout.
- */
+/* Staff, leader and profile pages. Loaded after the theme */
 .staff-shell {
     --st-primary: #4f46e5;
     --st-primary-dark: #4338ca;
@@ -24,7 +21,7 @@
     outline-offset: 2px;
 }
 
-/* ---------- Sidebar ---------- */
+/* Sidebar */
 .staff-shell .sidebar {
     width: var(--st-sidebar);
     border-right: 1px solid var(--st-border);
@@ -103,7 +100,7 @@
     font-size: 13.5px;
 }
 
-/* ---------- Page frame ---------- */
+/* Page frame */
 @media (min-width: 992px) {
     .staff-shell .main_content {
         padding-left: var(--st-sidebar);
@@ -276,7 +273,7 @@
     color: var(--st-muted);
 }
 
-/* ---------- Buttons ---------- */
+/* Buttons */
 .staff-shell .staff-btn {
     display: inline-flex;
     align-items: center;
@@ -346,7 +343,7 @@
     color: var(--st-primary) !important;
 }
 
-/* ---------- Cards and tables ---------- */
+/* Cards and tables */
 .staff-shell .white_card {
     background: #fff;
     border: 1px solid var(--st-border);
@@ -507,7 +504,7 @@
     color: var(--st-muted);
 }
 
-/* ---------- Pagination ---------- */
+/* Pagination */
 .staff-shell .text-muted {
     color: var(--st-muted) !important;
 }
@@ -532,7 +529,7 @@
     color: #9ca3af;
 }
 
-/* ---------- Filters ---------- */
+/* Filters */
 .staff-filters {
     display: flex;
     flex: 1 1 560px;
@@ -576,7 +573,7 @@
     transition: opacity .15s;
 }
 
-/* ---------- Forms ---------- */
+/* Forms */
 .staff-shell .form-control,
 .staff-shell .form-select {
     height: 38px;
@@ -676,7 +673,7 @@
     border-top: 1px solid var(--st-border);
 }
 
-/* ---------- Add Revenue ---------- */
+/* Add Revenue */
 .staff-entry-table .staff-entry-number {
     width: 44px;
     color: var(--st-muted);
@@ -711,7 +708,7 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Denominations ---------- */
+/* Denominations */
 .staff-count-groups {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -724,7 +721,7 @@
     margin-left: auto;
 }
 
-/* ---------- Totals on dashboard and reports ---------- */
+/* Totals on dashboard and reports */
 .staff-stats {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -899,7 +896,7 @@
     border-radius: 4px;
 }
 
-/* ---------- Profile ---------- */
+/* Profile */
 .staff-profile-head {
     display: flex;
     align-items: center;
@@ -945,7 +942,7 @@
     overflow-wrap: anywhere;
 }
 
-/* ---------- Messages ---------- */
+/* Messages */
 .staff-dialog.swal2-popup {
     width: 440px;
     padding: 24px;
@@ -1001,7 +998,7 @@
     color: #111827;
 }
 
-/* ---------- Phones ---------- */
+/* Phones */
 .staff-stats--six {
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -1054,7 +1051,7 @@
         justify-content: center;
     }
 
-    /* Wide tables scroll sideways inside their card. */
+    /* Wide tables scroll sideways inside their card */
     .staff-card .white_card_body {
         overflow-x: auto;
     }

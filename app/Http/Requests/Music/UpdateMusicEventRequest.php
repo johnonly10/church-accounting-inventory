@@ -4,9 +4,7 @@ namespace App\Http\Requests\Music;
 
 use Illuminate\Validation\Rule;
 
-/**
- * Changes to an event. Practices and songs that stay bring their id, so their attendance and dancers stay too.
- */
+// Rows that stay send their id, so attendance and dancers are kept
 class UpdateMusicEventRequest extends StoreMusicEventRequest
 {
     public function rules(): array
@@ -19,9 +17,7 @@ class UpdateMusicEventRequest extends StoreMusicEventRequest
         ];
     }
 
-    /**
-     * Someone who is already in the team can stay, also after leaving the ministry.
-     */
+    // Someone who is already in the team can stay, also after leaving the ministry
     protected function people(): array
     {
         return [...parent::people(), ...$this->route('event')->assignments()->pluck('user_id')];

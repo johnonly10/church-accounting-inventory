@@ -53,17 +53,11 @@ class PepsolService
         return $query->latest()->latest('id')->paginate(12)->withQueryString();
     }
 
-    /**
-     * Choices for the filter, with how many modules each category has.
-     */
     public function categoriesWithCount()
     {
         return PepsolCategory::withCount('pepsols')->orderBy('name')->get();
     }
 
-    /**
-     * The lists on the create and edit forms.
-     */
     public function formOptions(string $namesBy = 'id'): array
     {
         return [
@@ -85,9 +79,7 @@ class PepsolService
         ])->findOrFail($id);
     }
 
-    /**
-     * A module can hold several sessions. The first one opens unless another is chosen.
-     */
+    // A module can hold several sessions. The first one opens unless another is chosen
     public function lessonToEdit(Pepsol $pepsol, Request $request): ?PepsolLesson
     {
         return $request->filled('lesson')
@@ -95,9 +87,7 @@ class PepsolService
             : $pepsol->lessons->first();
     }
 
-    /**
-     * The session the edit form was sent for.
-     */
+    // The session the edit form was sent for
     public function lessonToUpdate(Pepsol $pepsol, Request $request): ?PepsolLesson
     {
         return $request->filled('lesson_id')
@@ -105,9 +95,7 @@ class PepsolService
             : $pepsol->lessons()->orderBy('id')->first();
     }
 
-    /**
-     * Save a module with its first session. Pictures already saved are removed again when it fails.
-     */
+    // Uploaded pictures are removed again if saving fails
     public function create(Request $request): void
     {
         $newFiles = [];
@@ -186,10 +174,7 @@ class PepsolService
         $this->deleteUnusedFiles($oldFiles);
     }
 
-    /**
-     * False when members have studied the module, so it was kept. The database deletes
-     * the members' progress and quiz results together with the lessons.
-     */
+    // Returns false when members studied it, because deleting would remove their progress too
     public function delete($id): bool
     {
         $pepsol = Pepsol::with('lessons.parts.blocks')->findOrFail($id);
@@ -228,9 +213,7 @@ class PepsolService
         ];
     }
 
-    /**
-     * Add sections with their blocks. A block can also be an image, sent as the "content" file.
-     */
+    // Add sections with their blocks. A block can also be an image, sent as the "content" file
     private function addParts(PepsolLesson $lesson, array $parts, array $files, array &$newFiles): void
     {
         foreach ($parts as $partKey => $partData) {
@@ -249,9 +232,7 @@ class PepsolService
         }
     }
 
-    /**
-     * Save the sections that were already there, and delete the sections and blocks removed on the page.
-     */
+    // Updates the kept sections and deletes the removed ones
     private function updateParts(PepsolLesson $lesson, array $parts): void
     {
         $lesson->parts()->whereNotIn('id', array_keys($parts))->delete();
@@ -283,9 +264,7 @@ class PepsolService
         ];
     }
 
-    /**
-     * Lessons added by the seeders can share one picture, so keep a file that is still in use.
-     */
+    // Lessons added by the seeders can share one picture, so keep a file that is still in use
     private function deleteUnusedFiles(array $files): void
     {
         foreach ($files as $file) {

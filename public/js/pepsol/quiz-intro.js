@@ -1,5 +1,3 @@
-// Pepsol quiz intro
-
 document.addEventListener('DOMContentLoaded', function() {
     var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
     var tooltipList = tooltipTriggerList.map(function(tooltipTriggerEl) {
@@ -15,12 +13,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
     animateProgressBar();
 
-    // The form sends itself, and guest.js makes sure it is sent once.
+    // The form sends itself, and guest.js makes sure it is sent once
     const confirmStartBtn = document.getElementById('confirmStartQuiz');
 
     const startQuizBtn = document.querySelector('.start-quiz-btn');
 
-    // Enter on a focused link or button (Back, Cancel, Close) should only do that control's own job
+    // Enter on a link or button only does its own job
     const isOnControl = (e) => e.target.closest('a, button, input, select, textarea') !== null;
 
     if (startQuizBtn) {

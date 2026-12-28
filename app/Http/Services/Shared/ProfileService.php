@@ -15,17 +15,12 @@ class ProfileService
 {
     private const PHOTOS = 'storage/Profile';
 
-    /**
-     * People can only change their own profile. A pastor can change anyone's.
-     */
+    // People can only change their own profile. A pastor can change anyone's
     public function ensureCanEdit(User $user, $id): void
     {
         abort_if($user->id != $id && $user->roletype != 'PASTOR', 403, 'Unauthorized action.');
     }
 
-    /**
-     * The lists on the edit form.
-     */
     public function formOptions(): array
     {
         return [

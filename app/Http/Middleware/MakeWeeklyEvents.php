@@ -6,10 +6,7 @@ use App\Http\Services\Shared\Ministry\WeeklyEventService;
 use Closure;
 use Illuminate\Http\Request;
 
-/**
- * Keeps the coming Sundays and Saturdays filled when someone opens a page of a ministry,
- * so it also works on a server without a scheduler.
- */
+// Makes the weekly events when a ministry page opens, for servers without a scheduler
 class MakeWeeklyEvents
 {
     public function __construct(private WeeklyEventService $weeklyEvents) {}
@@ -20,7 +17,7 @@ class MakeWeeklyEvents
             try {
                 $this->weeklyEvents->create();
             } catch (\Throwable $e) {
-                // The page itself still works.
+                // The page itself still works
                 report($e);
             }
         }

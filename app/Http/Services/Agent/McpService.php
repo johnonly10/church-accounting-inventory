@@ -8,12 +8,10 @@ use App\Support\SiteSeo;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
-/**
- * What the MCP server offers. Every tool is read-only and returns only what the public pages already show.
- */
+// Read-only tools with public data only
 class McpService
 {
-    /** Newest first. */
+    // Newest first
     public const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18'];
 
     public static function serverInfo(): array
@@ -26,7 +24,7 @@ class McpService
         return ['tools' => ['listChanged' => false]];
     }
 
-    /** Also printed into the public pages for WebMCP (see public/js/webmcp.js). */
+    // Also printed into the public pages for WebMCP (see public/js/webmcp.js)
     public static function tools(): array
     {
         $readOnly = ['readOnlyHint' => true, 'openWorldHint' => false];
@@ -61,11 +59,7 @@ class McpService
         ];
     }
 
-    /**
-     * Run a tool. Returns null when there is no tool with this name.
-     *
-     * @throws InvalidArgumentException when an argument is not valid
-     */
+    // Run a tool. Returns null when there is no tool with this name
     public function call(?string $tool, array $arguments): ?array
     {
         return match ($tool) {

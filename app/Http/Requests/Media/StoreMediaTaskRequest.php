@@ -7,9 +7,7 @@ use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/**
- * For a new task and for changes to one.
- */
+// For a new task and for changes to one
 class StoreMediaTaskRequest extends FormRequest
 {
     public function authorize(): bool

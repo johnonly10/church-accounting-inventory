@@ -1,12 +1,4 @@
-{{--
-    The first page of a ministry.
-
-    actions  ['Button' => url, ...], the first is the main one
-    stats    ['Label' => number, ...]
-    bars     title, subTitle and rows of label, total and 'of' (the full length of the bar)
-    todo     [[count, 'one thing waits', 'many things wait', url], ...]
-    events with eventUrl and eventTag, practices, tasks with taskUrl: only for the ministries that have them
---}}
+{{-- Shared dashboard of the ministries. The first action is the main button --}}
 @extends('layouts.' . $area)
 
 @section('content')

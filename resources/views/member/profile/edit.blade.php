@@ -116,7 +116,7 @@
             const LONGEST_SIDE = 800;
             const MAX_BYTES = 2 * 1024 * 1024;
 
-            // Phone photos are often over the 2 MB limit, so send a smaller copy.
+            // Phone photos are often over the 2 MB limit, so send a smaller copy
             async function shrink(file) {
                 if (file.type === 'image/gif' && file.size <= MAX_BYTES) return file;
 

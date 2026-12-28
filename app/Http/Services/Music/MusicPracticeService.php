@@ -32,11 +32,7 @@ class MusicPracticeService extends PracticeService
         return new MusicPracticeNotification(collect([$practice]), $practice->musicEvent);
     }
 
-    /**
-     * One email with all coming practices of an event and the role of the person.
-     *
-     * @param  bool  $cancelled  also say so when there are none any more
-     */
+    // One email with all coming practices of an event and the role of the person
     public function tellTeam(MusicEvent $event, iterable $people, bool $cancelled = false): void
     {
         $practices = $event->practices()->where('ends_at', '>', now())->orderBy('starts_at')->get();

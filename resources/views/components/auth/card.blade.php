@@ -1,4 +1,3 @@
-{{-- The page around a sign-in form: church photo, card and heading --}}
 @props(['title', 'subtitle', 'background' => null])
 
 @push('styles')

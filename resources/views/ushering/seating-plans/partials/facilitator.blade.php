@@ -1,4 +1,3 @@
-{{-- One person on the form. Needs $i, $row and $people. --}}
 <tr>
     <td data-label="Person">
         <select class="form-select" name="facilitators[{{ $i }}][user_id]" aria-label="Person" required>

@@ -15,7 +15,7 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// Pastors give everyone else their role on the website. This is for making the first pastor.
+// Pastors give everyone else their role on the website. This is for making the first pastor
 Artisan::command('user:role {email} {role}', function (string $email, string $role) {
     $role = strtoupper($role);
     $user = User::where('email', $email)->first();
@@ -30,7 +30,7 @@ Artisan::command('user:role {email} {role}', function (string $email, string $ro
     $this->info("{$user->name} is now " . User::getRoleOptions()[$role] . '.');
 })->purpose('Change the role of a user, for example to make the first pastor');
 
-// Also happens when a page of a ministry is opened, see the MakeWeeklyEvents middleware.
+// Also happens when a page of a ministry is opened, see the MakeWeeklyEvents middleware
 Artisan::command('ministry:weekly-events', function (WeeklyEventService $weeklyEvents) {
     $this->info($weeklyEvents->create() . ' made.');
 })->purpose('Make the Sunday services and Saturday events of the coming weeks')->daily();
@@ -40,7 +40,7 @@ Artisan::command('backup:key', function () {
     $this->warn('Put this line in .env, and keep a copy somewhere else, like a password manager. Without it no backup can be opened.');
 })->purpose('Make a key for the encrypted backups');
 
-// For someone who lost both the phone and the recovery codes. Be sure who is asking.
+// For someone who lost both the phone and the recovery codes. Be sure who is asking
 Artisan::command('user:reset-two-factor {email}', function (string $email, TwoFactorService $twoFactor) {
     if (!$user = User::firstWhere('email', $email)) {
         $this->error('No user has this email.');

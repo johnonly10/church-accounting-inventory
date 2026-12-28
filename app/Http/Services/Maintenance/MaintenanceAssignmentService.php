@@ -12,11 +12,7 @@ class MaintenanceAssignmentService
 {
     public function __construct(private NotificationSender $sender) {}
 
-    /**
-     * Only people who are new on the task get an email.
-     *
-     * @param  array<int>  $people
-     */
+    // Only people who are new on the task get an email
     public function assign(MaintenanceTask $task, array $people): void
     {
         $new = DB::transaction(function () use ($task, $people) {

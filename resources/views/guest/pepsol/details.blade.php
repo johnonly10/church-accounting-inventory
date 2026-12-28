@@ -53,7 +53,6 @@
                         <p class="pp-article__summary">{{ $lesson->summary }}</p>
                     @endif
 
-                    {{-- Lesson parts: Opening / Teaching / Reflection / Closing --}}
                     @forelse ($orderedParts as $part)
                         <section class="lesson-part" aria-labelledby="part-{{ $part->id }}">
                             <h2 class="lesson-part-title" id="part-{{ $part->id }}">

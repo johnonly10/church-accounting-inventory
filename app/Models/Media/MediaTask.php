@@ -7,9 +7,6 @@ use App\Models\Leader\Event;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * Work outside the service itself, like a poster or a video.
- */
 class MediaTask extends Model
 {
     use IsTask;

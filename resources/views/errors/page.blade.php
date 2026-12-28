@@ -1,7 +1,4 @@
-{{--
-    Every error page. It uses no database, no session and no built files, so it also opens when those are the problem.
-    The texts are in App\Support\FriendlyError.
---}}
+{{-- No database, session or built files here, so it works when those fail --}}
 @php
     $error = App\Support\FriendlyError::for($status);
     $reference = $status >= 500 ? App\Http\Middleware\RequestReference::current() : null;

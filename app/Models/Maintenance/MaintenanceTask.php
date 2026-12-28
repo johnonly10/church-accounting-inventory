@@ -5,9 +5,6 @@ namespace App\Models\Maintenance;
 use App\Models\Concerns\IsTask;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * Something in the building that needs repair or care.
- */
 class MaintenanceTask extends Model
 {
     use IsTask;

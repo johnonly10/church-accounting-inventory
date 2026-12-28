@@ -4,14 +4,10 @@ namespace Database\Seeders;
 
 use App\Models\Staff\Ministry;
 use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
         $this->call([
@@ -21,9 +17,7 @@ class DatabaseSeeder extends Seeder
             LeaderSeeder::class,
             UserSeeder::class,
             CategorySeeder::class,
-            // RevenueCollectionSeeder::class,
             RevenueTypeSeeder::class,
-            // RevenueSeeder::class,
 
             PositionSeeder::class,
             ExpenseSeeder::class,
@@ -38,7 +32,6 @@ class DatabaseSeeder extends Seeder
             PepsolQuizSeeder::class,
             PepsolWinSeeder::class,
             PepsolDiscipleshipSeeder::class,
-            // PepsolProgressSeeder::class, // sample members with quiz results
         ]);
     }
 }

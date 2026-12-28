@@ -7,9 +7,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
@@ -17,12 +14,9 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        // The old list has no ushering role, so these accounts become members, which can do the least.
+        // The old list has no ushering role, so these accounts become members, which can do the least
         DB::table('users')->where('roletype', 'USHERING')->update(['roletype' => 'MEMBER']);
 
         Schema::table('users', function (Blueprint $table) {

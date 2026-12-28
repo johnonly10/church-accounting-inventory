@@ -16,7 +16,7 @@ use Tests\Support\World;
 
 beforeEach(fn() => Notification::fake());
 
-/** An account with two-step sign-in, and its secret. */
+// An account with two-step sign-in, and its secret
 function protectedUser(string $role = 'STAFF'): array
 {
     $user = World::user($role);
@@ -48,7 +48,7 @@ it('signs in only after the second step', function () {
     $this->post('/two-factor', ['code' => $code])->assertRedirect();
     $this->assertAuthenticatedAs($user);
 
-    // The same code does not work a second time.
+    // The same code does not work a second time
     $this->post('/logout');
     $this->post('/login', ['email' => $user->email, 'password' => 'password']);
     $this->post('/two-factor', ['code' => $code])->assertSessionHasErrors('code');
@@ -143,7 +143,7 @@ it('does not remember office accounts on a device, but remembers members', funct
 });
 
 it('gives an account made with someone else\'s email to its owner', function () {
-    // An attacker registers first and knows the password.
+    // An attacker registers first and knows the password
     $this->post('/register', ['name' => 'X', 'email' => 'owner@example.com', 'password' => 'Attacker1!', 'password_confirmation' => 'Attacker1!', 'privacy' => 1]);
     googleSays('owner@example.com');
     $this->get('/auth/google/callback?code=x')->assertRedirect('/');
@@ -221,7 +221,6 @@ it('asks a pastor for the own password before giving rights or changing an email
     $this->put("/pastor/users/{$member->id}", ['roletype' => 'MEMBER', 'email' => 'x@example.com'] + $form)->assertSessionHasErrors('current_password');
     expect($member->fresh()->roletype)->toBe('MEMBER');
 
-    // A new name needs no password.
     $this->put("/pastor/users/{$member->id}", ['roletype' => 'MEMBER'] + $form)->assertSessionHasNoErrors();
     $this->put("/pastor/users/{$member->id}", ['current_password' => 'password'] + $form)->assertSessionHasNoErrors();
     expect($member->fresh()->roletype)->toBe('PASTOR')->and($member->fresh()->email_verified_at)->not->toBeNull();

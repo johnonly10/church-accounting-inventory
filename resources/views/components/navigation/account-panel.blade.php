@@ -1,4 +1,3 @@
-{{-- Who is signed in, their pages and the way out. Shown in the menu bar's dropdown and in the phone menu. --}}
 @php
     $user = auth()->user();
     $isOffice = in_array($user->roletype, \App\Models\User::OFFICE_ROLES, true);

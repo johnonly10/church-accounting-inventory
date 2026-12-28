@@ -4,9 +4,6 @@ namespace App\Models\Posterity;
 
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * A child at an event.
- */
 class PosterityRegistration extends Model
 {
     protected $fillable = [

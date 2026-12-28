@@ -19,9 +19,6 @@ class PepsolService
         'conclusion' => 'Closing',
     ];
 
-    /**
-     * One page of the names that have lessons, for the chosen filters and order.
-     */
     public function getPaginatedNames(Request $request)
     {
         $namesQuery = PepsolName::withCount(['lessons' => fn($query) => $query->published()])
@@ -71,9 +68,7 @@ class PepsolService
         ];
     }
 
-    /**
-     * The lessons of a name grouped by topic, with the ones this person finished.
-     */
+    // The lessons of a name grouped by topic, with the ones this person finished
     public function lessonList(PepsolName $pepsolName, ?int $userId): array
     {
         $pepsolName->load([
@@ -94,9 +89,6 @@ class PepsolService
         ];
     }
 
-    /**
-     * One lesson with its sections in reading order, and the lessons before and after it.
-     */
     public function lessonDetails(PepsolName $pepsolName, PepsolLesson $lesson): array
     {
         $this->ensureVisible($pepsolName, $lesson);
@@ -124,9 +116,7 @@ class PepsolService
         ];
     }
 
-    /**
-     * The lesson list beside a lesson or quiz.
-     */
+    // The lesson list beside a lesson or quiz
     public function sidebar(PepsolName $pepsolName): array
     {
         $pepsolName->load([
@@ -142,9 +132,7 @@ class PepsolService
         ];
     }
 
-    /**
-     * Drafts, and lessons opened under another name, are not found.
-     */
+    // Drafts, and lessons opened under another name, are not found
     public function ensureVisible(PepsolName $pepsolName, PepsolLesson $lesson): void
     {
         abort_unless($lesson->pepsol_name_id === $pepsolName->id && $lesson->isPublished(), 404);

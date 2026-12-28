@@ -8,9 +8,6 @@ use App\Models\Music\MusicEvent;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * Who does the camera, sound or slides, at an event on the website or at a service of the music ministry.
- */
 class MediaAssignment extends Model
 {
     use IsAssignment;
@@ -33,9 +30,7 @@ class MediaAssignment extends Model
         return $this->belongsTo(MusicEvent::class);
     }
 
-    /**
-     * What the person serves at. Both kinds have a name, a location, ends_at and schedule().
-     */
+    // What the person serves at. Both kinds have a name, a location, ends_at and schedule()
     public function occasion(): Event|MusicEvent
     {
         return $this->musicEvent ?? $this->event;

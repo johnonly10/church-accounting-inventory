@@ -20,7 +20,7 @@ class ForgotPasswordController extends Controller
     {
         $this->accountService->sendResetLink($request->validated('email'));
 
-        // The same answer for every address, so nobody can find out who has an account here.
+        // The same answer for every address, so nobody can find out who has an account here
         return back()->with('status', 'If this email address has an account, a link is on its way. Nothing in a few minutes? Please look in your spam folder, or try again.');
     }
 }

@@ -32,9 +32,7 @@ class SignatureService
             ->withQueryString();
     }
 
-    /**
-     * An unticked box is not sent by the browser, so a missing value means not active.
-     */
+    // An unticked box is not sent by the browser, so a missing value means not active
     public function update(Model $record, array $data): Model
     {
         $record->update(['is_active' => (bool) ($data['is_active'] ?? false)] + $data);

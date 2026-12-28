@@ -14,9 +14,6 @@ use App\Models\Ushering\SeatingPlanFacilitator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
-/**
- * Everything a member does for a ministry, from all ministries together.
- */
 class MinistryScheduleService
 {
     private const TASKS = [
@@ -61,9 +58,7 @@ class MinistryScheduleService
         $task->update(['status' => $status]);
     }
 
-    /**
-     * Services from today on where this person facilitates, the nearest first.
-     */
+    // Services from today on where this person facilitates, the nearest first
     private function duties(User $user): Collection
     {
         return SeatingPlanFacilitator::with('plan.event')

@@ -10,9 +10,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
-/**
- * One set of filters for the reports on screen and their PDFs, so both always match.
- */
+// One set of filters for the reports on screen and their PDFs, so both always match
 class FinanceReportService
 {
     public function revenues(array $filters): Builder
@@ -41,9 +39,7 @@ class FinanceReportService
             ->orderByDesc('expenses.id');
     }
 
-    /**
-     * Revenues and expenses in one list, newest first.
-     */
+    // Revenues and expenses in one list, newest first
     public function combined(array $filters): QueryBuilder
     {
         $revenues = $this->revenues($filters)
@@ -81,9 +77,7 @@ class FinanceReportService
             ->orderByDesc('id');
     }
 
-    /**
-     * Revenue, expense and net totals for every matching record, not only the current page.
-     */
+    // Revenue, expense and net totals for every matching record, not only the current page
     public function totals(array $filters): array
     {
         $revenue = (float) $this->revenues($filters)->sum('revenues.amount');
@@ -96,9 +90,6 @@ class FinanceReportService
         ];
     }
 
-    /**
-     * Details that every finance PDF prints.
-     */
     public function pdfDetails(array $filters, ?string $method): array
     {
         $format = fn(string $date) => Carbon::parse($date)->format('F j, Y');

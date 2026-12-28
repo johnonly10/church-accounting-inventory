@@ -12,9 +12,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
-/**
- * The applications of members who want to join a ministry. Each ministry extends this and names its role.
- */
 abstract class MinistryApplicationService
 {
     abstract public function role(): string;
@@ -39,17 +36,13 @@ abstract class MinistryApplicationService
         return MinistryApplication::active()->where('ministry_id', $this->ministry()->id)->count();
     }
 
-    /**
-     * The line for the "Waiting for you" list of a dashboard.
-     */
+    // The line for the "Waiting for you" list of a dashboard
     public function todo(): array
     {
         return [$this->countActive(), 'application is open', 'applications are open', route(strtolower($this->role()) . '.applications.index')];
     }
 
-    /**
-     * The ones that wait for an answer come first, the oldest at the top.
-     */
+    // The ones that wait for an answer come first, the oldest at the top
     public function getPaginatedApplications(Request $request)
     {
         return MinistryApplication::with('user.ministry')
@@ -64,9 +57,6 @@ abstract class MinistryApplicationService
             ->withQueryString();
     }
 
-    /**
-     * People who can interview.
-     */
     public function team()
     {
         return User::servingIn($this->role())->orderBy('name')->pluck('name', 'id');
@@ -81,9 +71,7 @@ abstract class MinistryApplicationService
         });
     }
 
-    /**
-     * Put the member in the ministry and take one slot.
-     */
+    // Put the member in the ministry and take one slot
     public function accept(MinistryApplication $application, User $admin, ?string $reply): ?string
     {
         return $this->answer($application, function ($application) use ($admin, $reply) {
@@ -110,12 +98,10 @@ abstract class MinistryApplicationService
         });
     }
 
-    /**
-     * Email the applicant what is saved now. False when nothing reached them; the saved answer stays.
-     */
+    // Returns false when the email was not sent
     public function notify(MinistryApplication $application): bool
     {
-        // These mailers only write to a file.
+        // These mailers only write to a file
         if (in_array(config('mail.default'), ['log', 'array'], true)) {
             return false;
         }
@@ -142,10 +128,7 @@ abstract class MinistryApplicationService
         ]);
     }
 
-    /**
-     * Run a change on an application that still waits. Returns why it could not be done, or null when it worked.
-     * The lock stops two admins, or an admin and the member, from answering at the same moment.
-     */
+    // Returns an error message, or null when it worked. The lock stops two people from answering at once
     private function answer(MinistryApplication $application, Closure $change): ?string
     {
         return DB::transaction(function () use ($application, $change) {

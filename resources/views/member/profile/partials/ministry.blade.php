@@ -1,4 +1,3 @@
-{{-- What the member does for a ministry, and joining one. --}}
 @php
     $open = $canApply ? $joinable->filter(fn($item) => !$item->opening->closedReason()) : collect();
     $declined = $application?->status === 'declined';
@@ -159,7 +158,7 @@
     </section>
 @endif
 
-{{-- Only shown while at least one ministry accepts applications. --}}
+{{-- Only shown while at least one ministry accepts applications --}}
 @if ($open->isNotEmpty())
     <section class="pp-card" aria-labelledby="join-title">
         <div class="mp-head">
@@ -222,7 +221,7 @@
                     @enderror
                 </div>
                 <script>
-                    // Only the music ministry asks for an instrument or voice.
+                    // Only the music ministry asks for an instrument or voice
                     (function () {
                         var ministry = document.getElementById('ministry_id');
                         var field = document.getElementById('music-part');

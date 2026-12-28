@@ -7,12 +7,9 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        // The weeks that were already made for a ministry. An event that is deleted by hand is not made again.
+        // Weeks already made, so a deleted event is not made again
         Schema::create('weekly_events', function (Blueprint $table) {
             $table->id();
             $table->string('area', 20);
@@ -21,7 +18,7 @@ return new class extends Migration
             $table->unique(['area', 'date']);
         });
 
-        // The media ministry serves at an event on the website, or at a service of the music ministry.
+        // The media ministry serves at an event on the website, or at a service of the music ministry
         Schema::table('media_assignments', function (Blueprint $table) {
             $table->unsignedBigInteger('event_id')->nullable()->change();
             $table->foreignId('music_event_id')->nullable()->after('event_id')->constrained('music_events')->cascadeOnDelete();
@@ -29,12 +26,9 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        // The old table cannot hold these.
+        // The old table cannot hold these
         DB::table('media_assignments')->whereNull('event_id')->delete();
 
         Schema::table('media_assignments', function (Blueprint $table) {

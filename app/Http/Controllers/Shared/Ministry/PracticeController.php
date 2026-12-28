@@ -8,9 +8,7 @@ use App\Models\Shared\Practice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
-/**
- * Practices of a ministry. Each ministry extends this with its own service, requests and records.
- */
+// Shared by the music and dance ministries
 abstract class PracticeController extends Controller
 {
     public function __construct(protected PracticeService $practiceService) {}
@@ -20,9 +18,7 @@ abstract class PracticeController extends Controller
         return $this->page('index', ['practices' => $this->practiceService->getPaginatedPractices($request)]);
     }
 
-    /**
-     * The page of an event links here with the event already chosen.
-     */
+    // The page of an event links here with the event already chosen
     public function create()
     {
         return $this->form(null);

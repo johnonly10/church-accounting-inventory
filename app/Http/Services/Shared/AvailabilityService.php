@@ -8,16 +8,10 @@ use App\Models\Music\MusicAssignment;
 use App\Models\Ushering\SeatingPlan;
 use Carbon\CarbonInterface;
 
-/**
- * Whether a person already serves somewhere at a certain time, in any ministry.
- */
+// Whether a person already serves somewhere at a certain time, in any ministry
 class AvailabilityService
 {
-    /**
-     * The name of what the person is already assigned to, or null when they are free.
-     *
-     * @param  array<string, int>  $ignore  event id by ministry, for more than one task at the same event
-     */
+    // The name of what the person is already assigned to, or null when they are free
     public function conflict(int $userId, CarbonInterface $start, CarbonInterface $end, array $ignore = []): ?string
     {
         $overlaps = fn($event) => $event->where('starts_at', '<', $end)->where('ends_at', '>', $start);

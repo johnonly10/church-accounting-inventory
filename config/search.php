@@ -1,11 +1,9 @@
 <?php
 
-/*
-| What the search of the public site knows besides the lessons, modules and events in the database.
-*/
+// Extra pages and words for the public search
 
 return [
-    // Pages that can be found, by words visitors may use for them.
+    // Pages that can be found, by words visitors may use for them
     'pages' => [
         ['title' => 'Service times', 'text' => 'When we meet every week.', 'route' => 'contact.index', 'services' => true,
             'keywords' => 'schedule time hours when worship service sunday wednesday friday mass'],
@@ -29,7 +27,7 @@ return [
             'keywords' => 'rules conditions account'],
     ],
 
-    // Words with the same meaning, so English finds the Filipino lessons and the other way around.
+    // Words with the same meaning, so English finds the Filipino lessons and the other way around
     'same' => [
         ['prayer', 'pray', 'praying', 'panalangin', 'dalangin'],
         ['salvation', 'saved', 'save', 'kaligtasan', 'ligtas'],
@@ -67,10 +65,10 @@ return [
         ['event', 'gathering', 'activity'],
     ],
 
-    // Too common to search for, unless nothing else was typed.
+    // Too common to search for, unless nothing else was typed
     'ignored' => ['a', 'an', 'the', 'of', 'in', 'on', 'to', 'is', 'are', 'and', 'or', 'for', 'about', 'with', 'how', 'what',
         'do', 'does', 'can', 'i', 'my', 'your', 'you', 'me', 'we', 'ang', 'ng', 'mga', 'sa', 'at', 'ay', 'na', 'ni', 'kay', 'si'],
 
-    // Offered before a search and when nothing is found. One that finds nothing is not shown.
+    // Offered before a search and when nothing is found. One that finds nothing is not shown
     'popular' => ['Prayer', 'Salvation', 'Forgiveness', 'Faith', 'Service times', 'Events', 'Cellgroup'],
 ];

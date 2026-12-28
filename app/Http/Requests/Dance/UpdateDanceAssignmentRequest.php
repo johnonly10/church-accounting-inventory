@@ -7,9 +7,6 @@ use App\Models\Music\MusicEvent;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/**
- * The song and the choreography of a dancer.
- */
 class UpdateDanceAssignmentRequest extends FormRequest
 {
     public function authorize(): bool

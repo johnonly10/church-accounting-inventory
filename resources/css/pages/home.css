@@ -1,13 +1,4 @@
-/* Homepage */
-
-/* ==========================================================
-               HOME PAGE
-               1. Tokens and base          4. Desktop and tablet sections
-               2. Shared components        5. Mobile sections (up to 767px)
-               3. Hero                     6. Motion
-               ========================================================== */
-
-/* ---------- 1. Tokens and base ---------- */
+/* 1. Tokens and base */
 .ewmc-home {
     --ew-indigo: #6366f1;
     --ew-indigo-dark: #4338ca;
@@ -36,7 +27,7 @@
     line-height: 1.65;
 }
 
-/* :where() keeps these resets easy to override: any class below wins */
+/* :where() makes these easy to override */
 .ewmc-home :where(h1, h2, h3, p, ul) {
     margin: 0;
     padding: 0;
@@ -87,7 +78,7 @@
     padding: 0 32px;
 }
 
-/* ---------- 2. Shared components ---------- */
+/* 2. Shared components */
 .ew-badge {
     display: inline-flex;
     align-items: center;
@@ -251,8 +242,8 @@
     text-align: center;
 }
 
-/* ---------- 3. Hero ---------- */
-/* The photo is cut to the gable of the church's own ceiling line. */
+/* 3. Hero */
+/* The photo is cut to the gable of the church's own ceiling line */
 .ew-house {
     position: relative;
 }
@@ -363,7 +354,7 @@
     margin-right: 26px;
 }
 
-/* ---------- 4. Desktop and tablet sections ---------- */
+/* 4. Desktop and tablet sections */
 .ew-section {
     padding: 104px 0;
 }
@@ -1058,7 +1049,7 @@
     }
 }
 
-/* ---------- 5. Mobile sections (320px to 767px) ---------- */
+/* 5. Mobile sections (320px to 767px) */
 @media (max-width: 767px) {
     .home-desktop-layout {
         display: none;
@@ -1423,7 +1414,7 @@
     }
 }
 
-/* ---------- 6. Motion (only when the visitor allows it) ---------- */
+/* 6. Motion (only when the visitor allows it) */
 @media (prefers-reduced-motion: no-preference) {
     .ew-enter {
         animation: ewRise .7s cubic-bezier(.2, .7, .2, 1) both;

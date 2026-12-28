@@ -34,7 +34,7 @@
             ->when($status === 'completed', fn($c) => $c->filter($isDone))
             ->when($status === 'incomplete', fn($c) => $c->reject($isDone));
 
-        // The topic holds the lesson number ("Lesson 1"). Natural order puts Lesson 10 after Lesson 9.
+        // Natural order, so Lesson 10 comes after Lesson 9
         $filtered = match ($sort) {
             'newest' => $filtered->sortByDesc('created_at'),
             'lesson-desc' => $filtered->sortByDesc('topicName', SORT_NATURAL | SORT_FLAG_CASE),

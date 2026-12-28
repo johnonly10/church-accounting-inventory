@@ -8,10 +8,9 @@ use App\Models\Leader\PepsolName;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
-/** Titles, descriptions and JSON-LD for the public pages. */
+// Titles, descriptions and JSON-LD for the public pages
 class SiteSeo
 {
-    /** @return array{title: string, description: string} */
     public static function page(?string $route, ?PepsolName $module = null, ?PepsolLesson $lesson = null, ?Event $event = null): array
     {
         $name = config('church.name');
@@ -86,7 +85,6 @@ class SiteSeo
         };
     }
 
-    /** @return list<array{day: string, time: string}> */
     public static function services(): array
     {
         return array_map(fn ($service) => [
@@ -199,7 +197,7 @@ class SiteSeo
         return ['@context' => 'https://schema.org', '@graph' => $graph];
     }
 
-    /** JSON that is safe to print inside a <script> element. */
+    // JSON that is safe to print inside a <script> element
     public static function encode(array $data): string
     {
         return json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);

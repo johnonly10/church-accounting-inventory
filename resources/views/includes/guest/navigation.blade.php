@@ -1,5 +1,5 @@
 @php
-    // The one list of public links, for the menu bar and the phone menu.
+    // Links for the menu bar and the phone menu
     $links = [
         ['label' => 'Home', 'route' => 'home', 'icon' => 'fa-home', 'current' => request()->routeIs('home')],
         ['label' => 'Pepsol', 'route' => 'pepsol.index', 'icon' => 'fa-book-open', 'current' => request()->routeIs('pepsol.*')],
@@ -9,7 +9,7 @@
     ];
 @endphp
 
-{{-- The menu bar turns to glass when this line at the top of the page is out of view, see resources/js/components/navbar.js --}}
+{{-- navbar.js watches this line to change the menu bar --}}
 <span class="nav-top" id="navTop" aria-hidden="true"></span>
 
 <header class="navbar" id="navbar" data-office="profile {{ strtolower(implode(' ', \App\Models\User::OFFICE_ROLES)) }}">
@@ -44,7 +44,7 @@
     </div>
 </header>
 
-{{-- The phone and tablet menu --}}
+{{-- Phone menu --}}
 <dialog class="nav-drawer" id="navDrawer" aria-label="Menu">
     <div class="nav-drawer__top">
         <a href="{{ route('home') }}" class="nav-logo" aria-label="{{ config('app.name') }}, home page">

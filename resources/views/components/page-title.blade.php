@@ -10,7 +10,6 @@
     $dashboard ??= route(auth()->user()?->homeRoute() ?? 'home');
 @endphp
 
-{{-- Browser tab title --}}
 @push('page-title')
 {{ trim($title) }} | @endpush
 
