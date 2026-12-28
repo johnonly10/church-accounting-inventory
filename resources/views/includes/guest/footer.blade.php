@@ -1,5 +1,10 @@
 @php
-    $ministries = \App\Models\Staff\Ministry::orderBy('id')->limit(7)->get();
+    $address = config('church.address');
+    $place = "{$address['street']}, {$address['city']}, {$address['region']}";
+    $mapUrl = 'https://www.google.com/maps/search/?api=1&query=' . urlencode(config('church.name') . ', ' . $place);
+    $facebook = collect(config('church.profiles'))->first(fn($url) => str_contains($url, 'facebook.com'));
+    // Office accounts cannot open the page for children
+    $enrollRoute = auth()->user()?->worksInOffice() ? 'contact.index' : 'member.posterity.index';
 @endphp
 
 <footer class="church-footer">
@@ -24,23 +29,19 @@
                     and spreading the Gospel of Jesus Christ. Join us as we walk together in spiritual growth and
                     fellowship.
                 </p>
-                <div class="social-links">
-                    <a href="https://www.facebook.com/emmanuelworldmissionchurch" class="social-link" target="__blank"
-                        aria-label="Facebook">f</a>
-                    <a href="#" class="social-link" aria-label="Instagram">📷</a>
-                    <a href="#" class="social-link" aria-label="YouTube">▶</a>
-                    <a href="#" class="social-link" aria-label="Podcast">🎙</a>
-                </div>
+                @if ($facebook)
+                    <a href="{{ $facebook }}" class="social-link" target="_blank" rel="noopener">Follow us on Facebook</a>
+                @endif
             </div>
 
             <div class="footer-column">
-                <h3 class="column-title">Ministries</h3>
+                <h3 class="column-title">Explore</h3>
                 <ul class="footer-links">
-                    @forelse ($ministries as $ministry)
-                        <li><a href="#">{{ $ministry->name }}</a></li>
-                    @empty
-                        <li><a href="#">No ministries available</a></li>
-                    @endforelse
+                    <li><a href="{{ route('home') }}">Home</a></li>
+                    <li><a href="{{ route('about') }}">About Us</a></li>
+                    <li><a href="{{ route('events.index') }}">Events</a></li>
+                    <li><a href="{{ route('pepsol.index') }}">Pepsol Lessons</a></li>
+                    <li><a href="{{ route($enrollRoute) }}">Enroll Your Child</a></li>
                 </ul>
             </div>
 
@@ -60,7 +61,7 @@
                 <h3 class="column-title">Contact Us</h3>
                 <div class="contact-item">
                     <i class="fa-solid fa-location-dot contact-icon" aria-hidden="true"></i>
-                    <span>Block 6 Section 2 <br>1st Street</span>
+                    <span>{{ $place }}</span>
                 </div>
 
                 @if (config('church.phone'))
@@ -78,8 +79,8 @@
                     </div>
                 @endif
                 <ul class="footer-links" style="margin-top: 20px;">
-                    <li><a href="#">Get Directions</a></li>
-                    <li><a href="#">Plan Your Visit</a></li>
+                    <li><a href="{{ $mapUrl }}" target="_blank" rel="noopener">Get Directions</a></li>
+                    <li><a href="{{ route('contact.index') }}">Send Us a Message</a></li>
                 </ul>
             </div>
         </div>
@@ -97,8 +98,6 @@
                 <a href="{{ route('copyright') }}">Copyright</a>
                 <a href="{{ route('guidelines') }}">Community Guidelines</a>
                 <a href="{{ route('privacy-requests.create') }}">Data Privacy Requests</a>
-                <a href="#">Donations</a>
-                <a href="{{ route('sitemap') }}">Sitemap</a>
             </div>
         </div>
     </div>
