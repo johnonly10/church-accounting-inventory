@@ -15,6 +15,8 @@ class MediaAssignmentService
 {
     public const DUTIES = ['Camera', 'Sound', 'Lights', 'Slides', 'Livestream', 'Photos'];
 
+    private ?Collection $counts = null;
+
     public function __construct(
         private AvailabilityService $availability,
         private NotificationSender $sender,
@@ -108,9 +110,14 @@ class MediaAssignmentService
      */
     public function countFor(MusicEvent $service): int
     {
-        $assignments = $service->event_id ? MediaAssignment::where('event_id', $service->event_id) : $service->mediaAssignments();
+        // Read once for the whole page, not once for every service.
+        $this->counts ??= MediaAssignment::toBase()
+            ->selectRaw('event_id, music_event_id, COUNT(DISTINCT user_id) AS people')
+            ->groupBy('event_id', 'music_event_id')
+            ->get();
+        $column = $service->event_id ? 'event_id' : 'music_event_id';
 
-        return $assignments->distinct()->count('user_id');
+        return (int) $this->counts->firstWhere($column, $service->event_id ?? $service->id)?->people;
     }
 
     public function countServicesWithoutTeam(): int

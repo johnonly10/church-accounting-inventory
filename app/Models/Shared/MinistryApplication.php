@@ -2,6 +2,7 @@
 
 namespace App\Models\Shared;
 
+use App\Casts\EncryptedText;
 use App\Models\Staff\Ministry;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -39,6 +40,7 @@ class MinistryApplication extends Model
     ];
 
     protected $casts = [
+        'contact_number' => EncryptedText::class,
         'interview_at' => 'datetime',
         'decided_at' => 'datetime',
     ];

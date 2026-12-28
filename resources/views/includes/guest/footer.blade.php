@@ -63,24 +63,20 @@
                     <span>Block 6 Section 2 <br>1st Street</span>
                 </div>
 
-                <div class="contact-item">
-                    <i class="fa-solid fa-phone contact-icon"></i>
-                    @if (config('church.phone'))
+                @if (config('church.phone'))
+                    <div class="contact-item">
+                        <i class="fa-solid fa-phone contact-icon"></i>
                         <a href="tel:{{ preg_replace('/[^\d+]/', '', config('church.phone')) }}"
                             style="color: inherit;">{{ config('church.phone') }}</a>
-                    @else
-                        <span>(555) 123-4567</span>
-                    @endif
-                </div>
-                <div class="contact-item">
-                    <i class="fa-solid fa-envelope contact-icon"></i>
-                    @if (config('church.email'))
+                    </div>
+                @endif
+                @if (config('church.email'))
+                    <div class="contact-item">
+                        <i class="fa-solid fa-envelope contact-icon"></i>
                         <a href="mailto:{{ config('church.email') }}"
                             style="color: inherit;">{{ config('church.email') }}</a>
-                    @else
-                        <span>emwc.com</span>
-                    @endif
-                </div>
+                    </div>
+                @endif
                 <ul class="footer-links" style="margin-top: 20px;">
                     <li><a href="#">Get Directions</a></li>
                     <li><a href="#">Plan Your Visit</a></li>
@@ -96,7 +92,11 @@
             </p>
             <div class="footer-bottom-links">
                 <a href="{{ route('privacy') }}">Privacy Policy</a>
-                <a href="{{ route('terms') }}">Terms of Use</a>
+                <a href="{{ route('terms') }}">Terms and Conditions</a>
+                <a href="{{ route('cookies') }}">Cookies</a>
+                <a href="{{ route('copyright') }}">Copyright</a>
+                <a href="{{ route('guidelines') }}">Community Guidelines</a>
+                <a href="{{ route('privacy-requests.create') }}">Data Privacy Requests</a>
                 <a href="#">Donations</a>
                 <a href="{{ route('sitemap') }}">Sitemap</a>
             </div>

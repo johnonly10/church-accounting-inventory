@@ -11,7 +11,6 @@ class PepsolTopic extends Model
 
     protected $fillable = [
         'name',
-        'code',
     ];
 
     public function lessons()

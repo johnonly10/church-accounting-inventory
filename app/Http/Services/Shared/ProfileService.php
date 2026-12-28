@@ -8,6 +8,8 @@ use App\Models\Staff\Ministry;
 use App\Models\Staff\Position;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class ProfileService
 {
@@ -36,32 +38,34 @@ class ProfileService
 
     public function update(User $user, array $data, ?UploadedFile $photo): void
     {
-        if ($photo) {
-            $user->path = $this->replacePhoto($user, $photo);
-        }
+        $oldPhoto = $user->path;
+        $newPhoto = $photo ? $this->savePhoto($user, $photo) : null;
 
         $user->update([
             'department_id' => $data['department_id'] ?? null,
             'leader_id' => $data['leader_id'] ?? null,
             'ministry_id' => $data['ministry_id'] ?? null,
             'position_id' => $data['position_id'] ?? null,
-            'path' => $user->path,
+            'path' => $newPhoto ?? $oldPhoto,
         ]);
+
+        if ($newPhoto) {
+            $this->deletePhoto($oldPhoto);
+        }
     }
 
-    private function replacePhoto(User $user, UploadedFile $photo): string
+    private function savePhoto(User $user, UploadedFile $photo): string
     {
-        if ($user->path && $user->path != 'default.jpg') {
-            $oldPhoto = public_path(self::PHOTOS . '/' . $user->path);
-
-            if (file_exists($oldPhoto)) {
-                unlink($oldPhoto);
-            }
-        }
-
-        $name = time() . '_' . $user->id . '.' . $photo->extension();
+        $name = time() . '_' . $user->id . '_' . Str::random(8) . '.' . $photo->extension();
         $photo->move(public_path(self::PHOTOS), $name);
 
         return $name;
+    }
+
+    private function deletePhoto(?string $name): void
+    {
+        if ($name && basename($name) === $name && $name !== 'default.jpg') {
+            File::delete(public_path(self::PHOTOS . '/' . $name));
+        }
     }
 }

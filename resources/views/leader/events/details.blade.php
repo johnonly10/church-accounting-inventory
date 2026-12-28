@@ -1,4 +1,4 @@
-@extends('layouts.' . $area)
+@extends('layouts.leader')
 
 @section('content')
     <div class="container-fluid p-0">
@@ -17,7 +17,7 @@
                         <td>{{ $event->location }}</td>
                         <td class="text-nowrap">{{ $filled ? $filled . ' of ' . count($event::DETAILS) . ' filled in' : 'None yet' }}</td>
                         <td class="staff-actions">
-                            <a href="{{ route($area . '.event-details.edit', $event->id) }}" class="staff-btn staff-btn--plain"
+                            <a href="{{ route('leader.event-details.edit', $event->id) }}" class="staff-btn staff-btn--plain"
                                 aria-label="{{ $filled ? 'Edit' : 'Add' }} details of {{ $event->name }}">{{ $filled ? 'Edit details' : 'Add details' }}</a>
                         </td>
                     </tr>

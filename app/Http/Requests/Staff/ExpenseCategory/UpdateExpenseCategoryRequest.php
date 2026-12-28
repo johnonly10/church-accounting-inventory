@@ -15,7 +15,7 @@ class UpdateExpenseCategoryRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'code' => 'required|string|unique:expense_categories,code,' . $this->route('expense_category')->id,
+            'code' => 'required|string|max:255|unique:expense_categories,code,' . $this->route('expense_category')->id,
         ];
     }
 }

@@ -18,8 +18,8 @@
     .lp-body #lp-page {
         justify-content: flex-start;
         gap: 0;
-        min-height: calc(100vh - 60px);
-        min-height: calc(100svh - 60px);
+        min-height: calc(100vh - var(--nav-height));
+        min-height: calc(100svh - var(--nav-height));
         padding: 0;
     }
 

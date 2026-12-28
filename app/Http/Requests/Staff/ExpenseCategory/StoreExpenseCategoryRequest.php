@@ -15,7 +15,7 @@ class StoreExpenseCategoryRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'code' => 'required|string|unique:expense_categories,code',
+            'code' => 'required|string|max:255|unique:expense_categories,code',
         ];
     }
 }

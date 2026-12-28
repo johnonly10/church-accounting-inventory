@@ -7,6 +7,8 @@ use App\Http\Controllers\Auth\GoogleLoginController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\Auth\TwoFactorChallengeController;
+use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\Staff\CategoryController;
 use App\Http\Controllers\Staff\DepartmentController;
 use App\Http\Controllers\Staff\ExpenseCategoryController;
@@ -42,8 +44,12 @@ use App\Http\Controllers\Member\MProfileController;
 use App\Http\Controllers\Member\MSeatingPlanController;
 use App\Http\Controllers\Staff\MinistryController;
 use App\Http\Controllers\Staff\PositionController;
+use App\Http\Controllers\Pastor\PAuditLogController;
 use App\Http\Controllers\Pastor\PDashboardController;
+use App\Http\Controllers\Pastor\PPrivacyRequestController;
 use App\Http\Controllers\Pastor\PUserController;
+use App\Http\Controllers\Privacy\PrivacyRequestController;
+use App\Http\Controllers\Security\AccountSecurityController;
 use App\Http\Controllers\Shared\ProfileController;
 use App\Http\Controllers\Shared\SeatController;
 use App\Http\Controllers\Staff\RevenueCashCountController;
@@ -59,7 +65,6 @@ use App\Http\Controllers\Ushering\UsheringDashboardController;
 use App\Http\Controllers\Ushering\UsheringMemberController;
 use App\Http\Middleware\AgentFriendly;
 use App\Models\User;
-use FontLib\Table\Type\name;
 use Illuminate\Support\Facades\Route;
 
 
@@ -70,25 +75,40 @@ Route::middleware(AgentFriendly::class)->group(function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
     Route::get('/about', [AboutController::class, 'index'])->name('about');
     Route::resource('/contact', ContactController::class)->only(['index', 'store'])->names('contact')
-        ->middlewareFor('store', ['auth', 'throttle:5,1']);
+        ->middlewareFor('store', ['auth', 'verified.email', 'throttle:5,1,contact']);
     Route::get('/pepsol', [PepsolController::class, 'index'])->name('pepsol.index');
     Route::get('/pepsol/{pepsolName}/lessons', [PepsolController::class, 'lesson'])->name('pepsol.lessons');
     Route::get('/pepsol/{pepsolName}/lessons/{lesson}', [PepsolController::class, 'details'])
         ->name('pepsol.details');
     Route::get('/events', [EventController::class, 'index'])->name('events.index');
     Route::get('/events/{event:slug}', [EventController::class, 'show'])->name('events.show');
-    Route::get('/search', [SearchController::class, 'index'])->name('search')->middleware('throttle:60,1');
-    Route::view('/terms', 'guest.terms')->name('terms');
-    Route::view('/privacy', 'guest.privacy')->name('privacy');
+    Route::get('/search', [SearchController::class, 'index'])->name('search')->middleware('throttle:60,1,search');
+    Route::view('/privacy-policy', 'guest.legal.privacy')->name('privacy');
+    Route::view('/terms-and-conditions', 'guest.legal.terms')->name('terms');
+    Route::view('/cookie-policy', 'guest.legal.cookies')->name('cookies');
+    Route::view('/copyright', 'guest.legal.copyright')->name('copyright');
+    Route::view('/community-guidelines', 'guest.legal.guidelines')->name('guidelines');
 });
+
+// The old addresses of these pages
+Route::permanentRedirect('/privacy', '/privacy-policy');
+Route::permanentRedirect('/terms', '/terms-and-conditions');
+
+// Rights of the Data Privacy Act: everyone can ask, also without an account
+Route::get('/data-privacy-requests', [PrivacyRequestController::class, 'create'])->name('privacy-requests.create');
+Route::post('/data-privacy-requests', [PrivacyRequestController::class, 'store'])->middleware('throttle:5,60,privacy')->name('privacy-requests.store');
+Route::get('/data-privacy-requests/confirm/{reference}', [PrivacyRequestController::class, 'confirm'])->middleware(['signed:relative', 'throttle:20,1,privacy-confirm'])->name('privacy-requests.confirm');
+
+// The link in the email that checks an address
+Route::get('/email/verify/{id}/{hash}', VerifyEmailController::class)->whereNumber('id')->middleware(['signed:relative', 'throttle:20,1,verify'])->name('verification.verify');
 
 // Results for the search box while typing
 Route::get('/search/suggest', [SearchController::class, 'suggest'])->name('search.suggest')->middleware('throttle:120,1,suggest');
 
 // Joining an event
 Route::get('/events/{event:slug}/sign-in', [EventController::class, 'signIn'])->name('events.sign-in')->middleware('auth');
-Route::middleware(['auth', 'roletype:MEMBER', 'throttle:20,1'])->group(function () {
-    Route::post('/events/{event:slug}/join', [EventController::class, 'join'])->name('events.join');
+Route::middleware(['auth', 'roletype:MEMBER', 'throttle:20,1,join'])->group(function () {
+    Route::post('/events/{event:slug}/join', [EventController::class, 'join'])->middleware('verified.email')->name('events.join');
     Route::delete('/events/{event:slug}/join', [EventController::class, 'leave'])->name('events.leave');
 });
 
@@ -97,39 +117,37 @@ Route::withoutMiddleware('web')->group(function () {
     Route::get('/sitemap.xml', [DiscoveryController::class, 'sitemap'])->name('sitemap');
     Route::get('/llms.txt', [DiscoveryController::class, 'llms'])->name('llms');
     Route::get('/.well-known/mcp/server-card.json', [DiscoveryController::class, 'card'])->name('mcp.card');
-    Route::post('/mcp', McpController::class)->middleware('throttle:60,1')->name('mcp');
+    Route::post('/mcp', McpController::class)->middleware('throttle:60,1,mcp')->name('mcp');
 });
 
 
 Route::get('/{pepsolName}/lesson/{lesson}/quiz/{quiz}', [PepsolQuizController::class, 'showQuiz'])->name('pepsol.quiz.show');
-Route::post('/{pepsolName}/lesson/{lesson}/quiz/{quiz}/start', [PepsolQuizController::class, 'startQuiz'])->name('pepsol.quiz.start');
-Route::get('/{pepsolName}/lesson/{lesson}/quiz/{quiz}/take/{attempt}', [PepsolQuizController::class, 'takeQuiz'])->name('pepsol.quiz.take');
-Route::post('/{pepsolName}/lesson/{lesson}/quiz/{quiz}/submit/{attempt}', [PepsolQuizController::class, 'submitQuiz'])->name('pepsol.quiz.submit');
-Route::get('/{pepsolName}/lesson/{lesson}/quiz/{quiz}/result/{attempt}', [PepsolQuizController::class, 'quizResult'])->name('pepsol.quiz.result');
+Route::post('/{pepsolName}/lesson/{lesson}/quiz/{quiz}/start', [PepsolQuizController::class, 'startQuiz'])->name('pepsol.quiz.start')->middleware('auth');
+Route::get('/{pepsolName}/lesson/{lesson}/quiz/{quiz}/take/{attempt}', [PepsolQuizController::class, 'takeQuiz'])->name('pepsol.quiz.take')->middleware('auth');
+Route::post('/{pepsolName}/lesson/{lesson}/quiz/{quiz}/submit/{attempt}', [PepsolQuizController::class, 'submitQuiz'])->name('pepsol.quiz.submit')->middleware('auth');
+Route::get('/{pepsolName}/lesson/{lesson}/quiz/{quiz}/result/{attempt}', [PepsolQuizController::class, 'quizResult'])->name('pepsol.quiz.result')->middleware('auth');
 
 Route::post('/pepsol/{pepsolName}/lesson/{lesson}/complete', [PepsolLessonProgressController::class, 'complete'])->name('pepsol.lesson.complete')->middleware('auth');
 Route::post('/pepsol/{pepsolName}/lesson/{lesson}/uncomplete', [PepsolLessonProgressController::class, 'uncomplete'])->name('pepsol.lesson.uncomplete')->middleware('auth');
 
 
 
-Route::get('/maintenance', function () {
-    return view('maintenance');
-})->name('maintenance.index');
-
-
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
-    Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
+    Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:60,1,login')->name('login.submit');
 
     Route::get('/register', [RegisterController::class, 'show'])->name('register');
-    Route::post('/register', [RegisterController::class, 'register'])->name('register.submit');
+    Route::post('/register', [RegisterController::class, 'register'])->middleware('throttle:20,1,register')->name('register.submit');
 
     Route::get('/forgot-password', [ForgotPasswordController::class, 'create'])->name('password.request');
-    Route::post('/forgot-password', [ForgotPasswordController::class, 'store'])->name('password.email');
+    Route::post('/forgot-password', [ForgotPasswordController::class, 'store'])->middleware('throttle:10,1,forgot')->name('password.email');
 
     Route::get('/reset-password/{token}', [ResetPasswordController::class, 'create'])->name('password.reset');
 
-    Route::post('/reset-password', [ResetPasswordController::class, 'store'])->name('password.update');
+    Route::post('/reset-password', [ResetPasswordController::class, 'store'])->middleware('throttle:10,1,reset')->name('password.update');
+
+    Route::get('/two-factor', [TwoFactorChallengeController::class, 'create'])->name('two-factor.challenge');
+    Route::post('/two-factor', [TwoFactorChallengeController::class, 'store'])->middleware('throttle:20,1,two-factor')->name('two-factor.check');
 
     Route::get('/auth/google', [GoogleLoginController::class, 'redirectToGoogle'])->name('login.google');
     Route::get('/auth/google/callback', [GoogleLoginController::class, 'handleGoogleCallback']);
@@ -140,6 +158,17 @@ Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->
 // Profile for everyone in the back office
 Route::middleware(['auth', 'roletype:' . implode(',', User::OFFICE_ROLES)])->group(function () {
     Route::resource('profile', ProfileController::class)->only(['index', 'edit', 'update'])->names('profile');
+
+    Route::prefix('security')->name('security.')->controller(AccountSecurityController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::middleware('throttle:10,1,security')->group(function () {
+            Route::put('password', 'password')->name('password');
+            Route::post('two-factor', 'enable')->name('two-factor.enable');
+            Route::post('two-factor/confirm', 'confirm')->name('two-factor.confirm');
+            Route::post('two-factor/recovery-codes', 'recoveryCodes')->name('two-factor.recovery-codes');
+            Route::post('two-factor/disable', 'disable')->name('two-factor.disable');
+        });
+    });
 });
 
 // Occupied chairs of a seating plan, for ushering admins and members who usher
@@ -154,10 +183,10 @@ Route::middleware(['auth', 'roletype:MEMBER'])->prefix('member')->name('member.'
     Route::resource('profiles', MProfileController::class)->only(['index', 'edit', 'update']);
     Route::get('certificates/{certificate}', [MCertificateController::class, 'show'])->name('certificates.show');
     Route::get('seating-plans/{seatingPlan}', [MSeatingPlanController::class, 'show'])->name('seating-plans.show');
-    Route::post('ministry-application', [MMinistryApplicationController::class, 'store'])->middleware('throttle:10,1')->name('ministry-application.store');
+    Route::post('ministry-application', [MMinistryApplicationController::class, 'store'])->middleware(['verified.email', 'throttle:10,1,apply'])->name('ministry-application.store');
     Route::delete('ministry-application', [MMinistryApplicationController::class, 'destroy'])->name('ministry-application.destroy');
     Route::put('ministry-tasks/{ministry}/{id}', [MMinistryScheduleController::class, 'task'])->whereNumber('id')->name('ministry-tasks.update');
-    Route::put('password', [MProfileController::class, 'updatePassword'])->middleware('throttle:6,1')->name('password.update');
+    Route::put('password', [MProfileController::class, 'updatePassword'])->middleware('throttle:6,1,password')->name('password.update');
 });
 
 
@@ -245,6 +274,8 @@ Route::middleware(['auth', 'roletype:LEADER'])->prefix('leader')->name('leader.'
 Route::middleware(['auth', 'roletype:PASTOR'])->prefix('pastor')->name('pastor.')->group(function () {
     Route::get('/', [PDashboardController::class, 'index'])->name('index');
     Route::resource('users', PUserController::class)->only(['index', 'create', 'store', 'edit', 'update']);
+    Route::resource('privacy-requests', PPrivacyRequestController::class)->only(['index', 'edit', 'update'])->parameters(['privacy-requests' => 'privacyRequest']);
+    Route::get('activity', PAuditLogController::class)->name('activity');
 });
 
 // Ushering-only routes
@@ -270,16 +301,6 @@ Route::middleware(['auth', 'roletype:USHERING', 'weekly'])->prefix('ushering')->
 // Staff-only routes
 Route::middleware(['auth', 'roletype:STAFF'])->prefix('staff')->name('staff.')->group(function () {
     Route::get('/', [FinanceDashboardController::class, 'index'])->name('index');
-
-    // Event Routes: the same pages as the leaders have
-    Route::resource('events', LEventController::class)->except('destroy');
-    Route::get('events-archive', [LEventController::class, 'archived'])->name('events.archived');
-    Route::patch('events/{event}/archive', [LEventController::class, 'archive'])->name('events.archive');
-    Route::patch('events/{id}/restore', [LEventController::class, 'restore'])->name('events.restore');
-    Route::delete('events/{id}/force-delete', [LEventController::class, 'forceDelete'])->name('events.forceDelete');
-    Route::get('event-details', [LEventController::class, 'details'])->name('event-details.index');
-    Route::get('event-details/{event}', [LEventController::class, 'editDetails'])->name('event-details.edit');
-    Route::put('event-details/{event}', [LEventController::class, 'updateDetails'])->name('event-details.update');
 
     // Revenue Type Routes
     Route::resource('revenue-types', RevenueTypeController::class)->only(['index', 'create', 'store', 'edit', 'update'])->names('revenue-types');

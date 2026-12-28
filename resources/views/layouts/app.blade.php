@@ -22,6 +22,7 @@
 </head>
 
 <body class="@yield('body-class')">
+    @include('includes.shared.notice')
     @yield('body')
     @stack('scripts')
 </body>

@@ -2,167 +2,57 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
-use App\Models\User;
 use App\Models\Staff\Department;
 use App\Models\Staff\Leader;
 use App\Models\Staff\Ministry;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
+/**
+ * One account for each role, for trying the site on a new computer. The passwords come from SEED_PASSWORD in .env,
+ * because everyone can read this file on GitHub. Running it again sets the passwords back.
+ */
 class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        $deptLeaders = Department::where('name', 'Leader')->first();
-        $deptYouth   = Department::where('name', 'youth')->first();
+        // Known accounts with office rights must never appear on the real site.
+        if (app()->isProduction()) {
+            $this->command?->warn('UserSeeder does nothing on the live site. Pastors add accounts on the Users page.');
 
-        $leaderJoshua  = Leader::where('name', 'Joshua Addangna')->first();
-        $leaderJhaezel = Leader::where('name', 'Jhaezel Advincula')->first();
+            return;
+        }
 
-        $music = Ministry::where('name', 'Music Ministry')->first();
-        $media = Ministry::where('name', 'Media Ministry')->first();
+        $users = [
+            // email, name, role, department, leader, ministry
+            ['staff@example.com', 'Staff User', 'STAFF', 'youth', 'Jhaezel Advincula', 'Media Ministry'],
+            ['leader@example.com', 'Leader User', 'LEADER', 'Leader', 'Joshua Addangna', 'Music Ministry'],
+            ['pastor@example.com', 'Pastor User', 'PASTOR', 'Leader', 'Joshua Addangna', 'Music Ministry'],
+            ['ushering@example.com', 'Usher User', 'USHERING', 'Leader', 'Joshua Addangna', 'Ushering Ministry'],
+            ['music@example.com', 'Music User', 'MUSIC', 'Leader', 'Joshua Addangna', 'Music Ministry'],
+            ['dance@example.com', 'Dance User', 'DANCE', 'Leader', 'Joshua Addangna', 'Dance Ministry'],
+            ['media@example.com', 'Media User', 'MEDIA', 'Leader', 'Joshua Addangna', 'Media Ministry'],
+            ['maintenance@example.com', 'Maintenance User', 'MAINTENANCE', 'Leader', 'Joshua Addangna', 'Maintenance Ministry'],
+            ['posterity@example.com', 'Posterity User', 'POSTERITY', 'Leader', 'Joshua Addangna', 'Posterity Ministry'],
+        ];
 
-        // User::updateOrCreate(
-        //     ['email' => 'pastor@example.com'],
-        //     [
-        //         'name' => 'Main Pastor',
-        //         'password' => Hash::make('password'),
-        //         'roletype' => 'PASTOR',
-        //         'department_id' => $deptLeaders?->id,
-        //         'leader_id' => $leaderJoshua?->id,
-        //         'ministry_id' => $music?->id,
-        //         'email_verified_at' => now(),
-        //     ]
-        // );
-
-        User::updateOrCreate(
-            ['email' => 'staff@example.com'],
-            [
-                'name' => 'John Smith',
-                'password' => Hash::make('password'),
-                'roletype' => 'STAFF',
-                'department_id' => $deptYouth?->id,
-                'leader_id' => $leaderJhaezel?->id,
-                'ministry_id' => $media?->id,
+        foreach ($users as [$email, $name, $role, $department, $leader, $ministry]) {
+            $password = str_replace('{role}', strtolower($role), (string) config('security.seed_password')) ?: Str::password(16);
+            User::updateOrCreate(['email' => $email], [
+                'name' => $name,
+                'password' => Hash::make($password),
+                'roletype' => $role,
+                'department_id' => Department::where('name', $department)->value('id'),
+                'leader_id' => Leader::where('name', $leader)->value('id'),
+                'ministry_id' => Ministry::where('name', $ministry)->value('id'),
                 'email_verified_at' => now(),
-            ]
-        );
+            ]);
 
-        User::updateOrCreate(
-            ['email' => 'leader@example.com'],
-            [
-                'name' => 'Leader User',
-                'password' => Hash::make('password'),
-                'roletype' => 'LEADER',
-                'department_id' => $deptLeaders?->id,
-                'leader_id' => $leaderJoshua?->id,
-                'ministry_id' => $music?->id,
-                'email_verified_at' => now(),
-            ]
-        );
-
-        User::updateOrCreate(
-            ['email' => 'pastor@example.com'],
-            [
-                'name' => 'Pastor User',
-                'password' => Hash::make('password'),
-                'roletype' => 'PASTOR',
-                'department_id' => $deptLeaders?->id,
-                'leader_id' => $leaderJoshua?->id,
-                'ministry_id' => $music?->id,
-                'email_verified_at' => now(),
-            ]
-        );
-
-        User::updateOrCreate(
-            ['email' => 'ushering@example.com'],
-            [
-                'name' => 'Usher User',
-                'password' => Hash::make('password'),
-                'roletype' => 'USHERING',
-                'department_id' => $deptLeaders?->id,
-                'leader_id' => $leaderJoshua?->id,
-                'ministry_id' => Ministry::where('name', 'Ushering Ministry')->value('id'),
-                'email_verified_at' => now(),
-            ]
-        );
-
-        User::updateOrCreate(
-            ['email' => 'music@example.com'],
-            [
-                'name' => 'Music User',
-                'password' => Hash::make('password'),
-                'roletype' => 'MUSIC',
-                'department_id' => $deptLeaders?->id,
-                'leader_id' => $leaderJoshua?->id,
-                'ministry_id' => Ministry::where('name', 'Music Ministry')->value('id'),
-                'email_verified_at' => now(),
-            ]
-        );
-
-        User::updateOrCreate(
-            ['email' => 'dance@example.com'],
-            [
-                'name' => 'Dance User',
-                'password' => Hash::make('password'),
-                'roletype' => 'DANCE',
-                'department_id' => $deptLeaders?->id,
-                'leader_id' => $leaderJoshua?->id,
-                'ministry_id' => Ministry::where('name', 'Dance Ministry')->value('id'),
-                'email_verified_at' => now(),
-            ]
-        );
-
-        User::updateOrCreate(
-            ['email' => 'media@example.com'],
-            [
-                'name' => 'Media User',
-                'password' => Hash::make('password'),
-                'roletype' => 'MEDIA',
-                'department_id' => $deptLeaders?->id,
-                'leader_id' => $leaderJoshua?->id,
-                'ministry_id' => Ministry::where('name', 'Media Ministry')->value('id'),
-                'email_verified_at' => now(),
-            ]
-        );
-
-        User::updateOrCreate(
-            ['email' => 'maintenance@example.com'],
-            [
-                'name' => 'Maintenance User',
-                'password' => Hash::make('password'),
-                'roletype' => 'MAINTENANCE',
-                'department_id' => $deptLeaders?->id,
-                'leader_id' => $leaderJoshua?->id,
-                'ministry_id' => Ministry::where('name', 'Maintenance Ministry')->value('id'),
-                'email_verified_at' => now(),
-            ]
-        );
-
-        User::updateOrCreate(
-            ['email' => 'posterity@example.com'],
-            [
-                'name' => 'Posterity User',
-                'password' => Hash::make('password'),
-                'roletype' => 'POSTERITY',
-                'department_id' => $deptLeaders?->id,
-                'leader_id' => $leaderJoshua?->id,
-                'ministry_id' => Ministry::where('name', 'Posterity Ministry')->value('id'),
-                'email_verified_at' => now(),
-            ]
-        );
-
-        User::updateOrCreate(
-            ['email' => 'member@example.com'],
-            [
-                'name' => 'John Smith',
-                'password' => Hash::make('password'),
-                'roletype' => 'MEMBER',
-                'department_id' => $deptYouth?->id,
-                'leader_id' => $leaderJhaezel?->id,
-                'ministry_id' => $media?->id,
-                'email_verified_at' => now(),
-            ]
-        );
+            if (!config('security.seed_password')) {
+                $this->command?->line("{$email}: {$password}");
+            }
+        }
     }
 }

@@ -57,7 +57,38 @@
 }
 
 .sr-dialog::backdrop {
-    background: rgba(30, 27, 75, .5);
+    background: rgba(30, 27, 75, .4);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+/* It grows from the menu bar and goes back the same way */
+.sr-dialog,
+.sr-dialog::backdrop {
+    opacity: 0;
+    transition: opacity .2s ease, transform .35s cubic-bezier(.22, 1, .36, 1), display .3s allow-discrete, overlay .3s allow-discrete;
+}
+
+.sr-dialog {
+    transform: translateY(-14px) scale(.97);
+    transform-origin: top;
+}
+
+.sr-dialog[open],
+.sr-dialog[open]::backdrop {
+    opacity: 1;
+    transform: none;
+}
+
+@starting-style {
+    .sr-dialog[open],
+    .sr-dialog[open]::backdrop {
+        opacity: 0;
+    }
+
+    .sr-dialog[open] {
+        transform: translateY(-14px) scale(.97);
+    }
 }
 
 /* Form */

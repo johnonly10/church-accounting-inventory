@@ -308,7 +308,8 @@
 
 .footer-bottom-links {
     display: flex;
-    gap: 28px;
+    flex-wrap: wrap;
+    gap: 10px 28px;
 }
 
 .footer-bottom-links a {

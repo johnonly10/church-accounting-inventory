@@ -6,6 +6,9 @@
 
 .page-hero {
     width: 100%;
+    /* Starts behind the transparent menu bar */
+    margin-top: calc(-1 * var(--nav-height));
+    padding-top: var(--nav-height);
     overflow: hidden;
     background: radial-gradient(700px 420px at 92% 0%, rgba(139, 92, 246, .2), rgba(139, 92, 246, 0) 70%), linear-gradient(180deg, #fff 0%, #eef2ff 100%);
     color: #111827;

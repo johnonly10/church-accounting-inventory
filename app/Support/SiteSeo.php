@@ -59,12 +59,28 @@ class SiteSeo
                 'description' => "Search the lessons, events and pages of {$name}.",
             ],
             'terms' => [
-                'title' => "Terms of Use | {$name}",
+                'title' => "Terms and Conditions | {$name}",
                 'description' => "The terms that apply when you use the {$name} website.",
             ],
             'privacy' => [
                 'title' => "Privacy Policy | {$name}",
                 'description' => "What personal information the {$name} website collects and how it is used.",
+            ],
+            'cookies' => [
+                'title' => "Cookie Policy | {$name}",
+                'description' => "The cookies that the {$name} website needs to work.",
+            ],
+            'copyright' => [
+                'title' => "Copyright Notice | {$name}",
+                'description' => "Who owns the content of the {$name} website and how you may use it.",
+            ],
+            'guidelines' => [
+                'title' => "Community Guidelines | {$name}",
+                'description' => "How we treat each other on the {$name} website.",
+            ],
+            'privacy-requests.create' => [
+                'title' => "Data Privacy Requests | {$name}",
+                'description' => "Ask {$name} to show, correct or delete your personal information.",
             ],
             default => ['title' => $name, 'description' => config('church.description')],
         };

@@ -2,6 +2,7 @@
 
 namespace App\Http\Services\Posterity;
 
+use App\Http\Services\Security\AuditLogger;
 use App\Models\Posterity\PosterityAttendance;
 use App\Models\Posterity\PosterityEvent;
 use App\Models\Posterity\PosterityRegistration;
@@ -12,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 
 class PosterityAttendanceService
 {
-    public function __construct(private PosterityNotificationService $notifications) {}
+    public function __construct(private PosterityNotificationService $notifications, private AuditLogger $audit) {}
 
     /**
      * Events of today and before, with how many children were there.
@@ -37,6 +38,9 @@ class PosterityAttendanceService
 
     public function registrations(PosterityEvent $event): Collection
     {
+        // This list shows health notes and emergency contacts.
+        $this->audit->logOnce(auth()->id() . "|{$event->id}", 'viewed', $event);
+
         return $event->registrations()
             ->active()
             ->with(['participant.guardian', 'consent', 'attendance' => ['notifications', 'marker']])

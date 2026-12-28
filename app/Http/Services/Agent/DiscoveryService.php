@@ -12,7 +12,7 @@ class DiscoveryService
     public function sitemap(): string
     {
         $urls = [];
-        foreach (['home', 'about', 'contact.index', 'pepsol.index', 'events.index', 'terms', 'privacy'] as $name) {
+        foreach (['home', 'about', 'contact.index', 'pepsol.index', 'events.index', 'terms', 'privacy', 'cookies', 'copyright', 'guidelines', 'privacy-requests.create'] as $name) {
             $urls[] = ['loc' => route($name)];
         }
 
@@ -93,7 +93,7 @@ class DiscoveryService
             '',
             '## Optional',
             '',
-            '- [Terms of Use](' . route('terms') . ')',
+            '- [Terms and Conditions](' . route('terms') . ')',
             '- [Privacy Policy](' . route('privacy') . ')',
             '',
         );

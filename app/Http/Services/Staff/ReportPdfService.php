@@ -2,6 +2,7 @@
 
 namespace App\Http\Services\Staff;
 
+use App\Http\Services\Security\AuditLogger;
 use App\Models\Staff\Category;
 use App\Models\Staff\RevenueType;
 use Barryvdh\DomPDF\Facade\Pdf as DomPdf;
@@ -12,7 +13,7 @@ use Illuminate\Support\Carbon;
  */
 class ReportPdfService
 {
-    public function __construct(private FinanceReportService $reports) {}
+    public function __construct(private FinanceReportService $reports, private AuditLogger $audit) {}
 
     public function expenses(array $filters, bool $download)
     {
@@ -52,6 +53,7 @@ class ReportPdfService
 
     private function respond(string $view, array $data, string $name, bool $download)
     {
+        $this->audit->log('exported', null, ['report' => $name, 'as' => $download ? 'download' : 'preview']);
         $pdf = DomPdf::loadView($view, $data)->setPaper('a4', 'portrait');
         $filename = $name . '_' . Carbon::now('Asia/Manila')->format('Y-m-d_His') . '.pdf';
 

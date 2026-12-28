@@ -15,21 +15,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     animateProgressBar();
 
-    const startQuizForm = document.getElementById('startQuizForm');
+    // The form sends itself, and guest.js makes sure it is sent once.
     const confirmStartBtn = document.getElementById('confirmStartQuiz');
-
-    if (confirmStartBtn && startQuizForm) {
-        confirmStartBtn.addEventListener('click', function(e) {
-            const originalText = confirmStartBtn.innerHTML;
-            confirmStartBtn.disabled = true;
-            confirmStartBtn.innerHTML =
-                '<span class="spinner-border spinner-border-sm me-2" role="status"><span class="visually-hidden">Loading...</span></span>Starting Quiz...';
-
-            setTimeout(() => {
-                startQuizForm.submit();
-            }, 300);
-        });
-    }
 
     const startQuizBtn = document.querySelector('.start-quiz-btn');
 

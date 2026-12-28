@@ -19,11 +19,14 @@ class UserService extends StaffUserService
 
     public function create(array $data): User
     {
+        unset($data['current_password']);
+
         return User::create($data);
     }
 
     public function update(User $user, array $data): void
     {
+        unset($data['current_password']);
         $user->update($data);
     }
 }

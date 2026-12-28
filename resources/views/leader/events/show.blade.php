@@ -1,10 +1,10 @@
-@extends('layouts.' . $area)
+@extends('layouts.leader')
 
 @section('content')
     <div class="container-fluid p-0">
-        <x-page-title :title="'Who Joined ' . $event->name" active="Who Joined" home="Events" :home-route="route($area . '.events.index')" />
+        <x-page-title :title="'Who Joined ' . $event->name" active="Who Joined" home="Events" :home-route="route('leader.events.index')" />
 
-        <x-white-card title="Events" home-label="Back to" :home-route="route($area . '.events.index')" :showFilters="true" :filterProps="[
+        <x-white-card title="Events" home-label="Back to" :home-route="route('leader.events.index')" :showFilters="true" :filterProps="[
             'searchPlaceholder' => 'Name of the member',
         ]">
             <p class="mb-3">

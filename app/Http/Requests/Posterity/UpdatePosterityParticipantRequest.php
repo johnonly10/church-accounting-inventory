@@ -15,6 +15,7 @@ class UpdatePosterityParticipantRequest extends FormRequest
         'medical_notes' => 'nullable|string|max:2000',
         'emergency_contact' => 'required|string|max:255',
         'emergency_number' => 'required|string|max:50',
+        'health_consent' => 'exclude_without:medical_notes|accepted',
     ];
 
     public const ATTRIBUTES = [
@@ -25,6 +26,7 @@ class UpdatePosterityParticipantRequest extends FormRequest
     ];
 
     public const MESSAGES = [
+        'health_consent.accepted' => 'Please check the box, so we may keep these medical notes. You can also leave the notes empty.',
         'birthdate.after' => 'Children and young people up to 21 can be registered.',
         'birthdate.before' => 'The birthdate must be in the past.',
     ];

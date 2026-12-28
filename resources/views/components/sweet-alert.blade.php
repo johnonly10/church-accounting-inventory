@@ -4,7 +4,7 @@
 
 {{-- Back office pages use the small messages in public/js/staff/dialogs.js. Public pages keep the large popup. --}}
 @once
-    @if (request()->routeIs('staff.*', 'leader.*', 'pastor.*', 'ushering.*', 'music.*', 'dance.*', 'media.*', 'maintenance.*', 'posterity.*', 'profile.*'))
+    @if (request()->routeIs('staff.*', 'leader.*', 'pastor.*', 'ushering.*', 'music.*', 'dance.*', 'media.*', 'maintenance.*', 'posterity.*', 'profile.*', 'security.*'))
     @push('scripts')
         <script src="{{ asset('js/staff/dialogs.js') }}?v={{ @filemtime(public_path('js/staff/dialogs.js')) }}"></script>
     @endpush

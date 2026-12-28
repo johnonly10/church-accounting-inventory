@@ -23,7 +23,7 @@ class UpdateTypeRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'code' => 'required|string|max:255|unique:pepsol_types,code,' . $this->pepsol_type->id,
+            'code' => 'required|string|max:255|unique:pepsol_types,code,' . $this->route('pepsol_type')->id,
         ];
     }
 }

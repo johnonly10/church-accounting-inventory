@@ -16,6 +16,9 @@
                     <a href="{{ route('profile.edit', $user->id) }}" class="staff-btn staff-btn--primary">
                         <i class="fas fa-pen"></i> Edit Profile
                     </a>
+                    <a href="{{ route('security.index') }}" class="staff-btn staff-btn--plain">
+                        <i class="fas fa-lock"></i> Security
+                    </a>
                 </div>
 
                 <dl class="staff-details">

@@ -1,10 +1,10 @@
-@extends('layouts.' . $area)
+@extends('layouts.leader')
 
 @section('content')
     <div class="container-fluid p-0">
         <x-page-title title="Events" />
 
-        <x-white-card title="Event" :create-route="route($area . '.events.create')" :archive-route="route($area . '.events.archived')" :showFilters="true" :filterProps="[
+        <x-white-card title="Event" :create-route="route('leader.events.create')" :archive-route="route('leader.events.archived')" :showFilters="true" :filterProps="[
             'searchPlaceholder' => 'Name or location',
         ]">
             <x-ui.table :rows="$events" empty="No events found."
@@ -16,10 +16,10 @@
                         <td class="text-nowrap">{{ $event->ends_at->format('M j, Y, g:i A') }}</td>
                         <td>{{ $event->location }}</td>
                         <td class="text-nowrap">
-                            <a href="{{ route($area . '.events.show', $event->id) }}"
+                            <a href="{{ route('leader.events.show', $event->id) }}"
                                 aria-label="See who joined {{ $event->name }}">{{ $event->members_count }}{{ $event->capacity ? ' of ' . $event->capacity : '' }}</a>
                         </td>
-                        <x-staff.row-actions :edit="route($area . '.events.edit', $event->id)" :archive="route($area . '.events.archive', $event->id)" />
+                        <x-staff.row-actions :edit="route('leader.events.edit', $event->id)" :archive="route('leader.events.archive', $event->id)" />
                     </tr>
                 @endforeach
             </x-ui.table>

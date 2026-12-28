@@ -24,15 +24,13 @@ class LoginController extends Controller
 
     public function login(LoginRequest $request)
     {
-        $error = $this->loginService->attempt($request->validated(), $request->boolean('remember'), $request->ip());
+        $user = $this->loginService->check($request->validated(), $request->ip());
 
-        if ($error) {
-            return back()->withErrors(['email' => $error])->withInput($request->except('password'));
+        if (is_string($user)) {
+            return back()->withErrors(['email' => $user])->withInput($request->except('password'));
         }
 
-        $request->session()->regenerate();
-
-        return redirect()->intended(route('home'));
+        return redirect()->to($this->loginService->signIn($user, $request->boolean('remember')));
     }
 
     public function logout(Request $request)

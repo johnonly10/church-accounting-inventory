@@ -125,9 +125,21 @@ abstract class PracticeService
      */
     public function forUser(User $user): Collection
     {
-        return $this->model()::upcoming()->with('musicEvent')->orderBy('starts_at')->get()
-            ->filter(fn($practice) => $this->people($practice)->contains($user))
-            ->values();
+        $practices = $this->model()::upcoming()->with('musicEvent')
+            ->withExists(['attendances as is_listed' => fn($query) => $query->where('user_id', $user->id)])
+            ->orderBy('starts_at')
+            ->get();
+        $assigned = $this->assignment()::whereIn('music_event_id', $practices->pluck('music_event_id')->filter())
+            ->get(['music_event_id', 'user_id'])
+            ->groupBy('music_event_id');
+        $serves = User::servingIn($this->role())->whereKey($user->id)->exists();
+
+        // The same rule as people(), without asking the database again for every practice.
+        return $practices->filter(function ($practice) use ($assigned, $serves, $user) {
+            $people = $assigned->get($practice->music_event_id);
+
+            return $practice->is_listed || ($people ? $people->contains('user_id', $user->id) : $serves);
+        })->values();
     }
 
     private function tell(Practice $practice): void
