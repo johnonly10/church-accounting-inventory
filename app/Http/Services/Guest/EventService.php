@@ -8,9 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 class EventService
 {
-    /**
-     * Every event: the next one first, then the past ones a page at a time, the latest first.
-     */
+    // Every event: the next one first, then the past ones a page at a time, the latest first
     public function all(): array
     {
         return [
@@ -19,9 +17,6 @@ class EventService
         ];
     }
 
-    /**
-     * Everything on the page of one event.
-     */
     public function details(Event $event, ?User $user): array
     {
         return [
@@ -33,13 +28,11 @@ class EventService
         ];
     }
 
-    /**
-     * Returns why the member could not join, or null when it worked.
-     */
+    // Returns an error message, or null when it worked
     public function join(Event $event, User $user): ?string
     {
         return DB::transaction(function () use ($event, $user) {
-            // Locked, so two members cannot take the last place together.
+            // Locked, so two members cannot take the last place together
             $event = Event::lockForUpdate()->findOrFail($event->id);
 
             if ($event->members()->whereKey($user->id)->exists()) {
@@ -56,9 +49,7 @@ class EventService
         });
     }
 
-    /**
-     * Returns why the member could not leave, or null when it worked.
-     */
+    // Returns an error message, or null when it worked
     public function leave(Event $event, User $user): ?string
     {
         if ($event->start_at->isPast()) {

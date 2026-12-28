@@ -11,9 +11,7 @@ use App\Models\Shared\MinistryApplication;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
-/**
- * Applications to a ministry. Each ministry extends this with its own service.
- */
+// Applications to a ministry. Each ministry extends this with its own service
 abstract class MinistryApplicationController extends Controller
 {
     public function __construct(protected MinistryApplicationService $applicationService) {}
@@ -22,7 +20,7 @@ abstract class MinistryApplicationController extends Controller
     {
         $applications = $this->applicationService->getPaginatedApplications($request);
 
-        // The list got shorter since this address was opened.
+        // The list got shorter since this address was opened
         if ($applications->isEmpty() && $applications->currentPage() > 1) {
             return redirect($applications->url($applications->lastPage()));
         }
@@ -33,9 +31,7 @@ abstract class MinistryApplicationController extends Controller
         ]);
     }
 
-    /**
-     * Open or close applications, and set the number of slots.
-     */
+    // Open or close applications, and set the number of slots
     public function opening(SaveOpeningRequest $request)
     {
         $this->applicationService->saveOpening($request->validated());
@@ -87,9 +83,7 @@ abstract class MinistryApplicationController extends Controller
             ->with($problem ? 'error' : 'success', $problem ?? "{$message}. The applicant was emailed.");
     }
 
-    /**
-     * An admin only opens the applications of their own ministry.
-     */
+    // An admin only opens the applications of their own ministry
     private function authorizeFor(MinistryApplication $application): void
     {
         Gate::authorize("{$this->area()}.applications", $application);

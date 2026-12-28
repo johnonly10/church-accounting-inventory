@@ -17,14 +17,10 @@ class Ministry extends Model
         'roletype',
     ];
 
-    /**
-     * Roles of the ministries that members join with an application.
-     */
+    // Roles of the ministries that members join with an application
     public const APPLICATION_ROLES = ['USHERING', 'MUSIC', 'DANCE', 'MEDIA', 'MAINTENANCE', 'POSTERITY'];
 
-    /**
-     * The ministries that members join with an application.
-     */
+    // The ministries that members join with an application
     public static function withApplications(): Collection
     {
         $found = self::withTrashed()->whereIn('roletype', self::APPLICATION_ROLES)->get()->keyBy('roletype');
@@ -32,9 +28,7 @@ class Ministry extends Model
         return collect(self::APPLICATION_ROLES)->map(fn($role) => $found->get($role) ?? self::forRole($role));
     }
 
-    /**
-     * The ministry that a role manages. It is made when it is missing.
-     */
+    // The ministry that a role manages. It is made when it is missing
     public static function forRole(string $role): self
     {
         $ministry = self::withTrashed()->firstWhere('roletype', $role);

@@ -38,7 +38,7 @@
         refresh();
     });
 
-    // Enter moves through the rows and never saves the form by accident.
+    // Enter moves through the rows and never saves the form by accident
     rows.addEventListener('keydown', function (event) {
         if (event.key !== 'Enter' || !event.target.matches('input')) return;
 
@@ -54,7 +54,7 @@
         }
     });
 
-    // Ctrl+Shift+Plus adds a row, Ctrl+Shift+Minus removes the last one.
+    // Ctrl+Shift+Plus adds a row, Ctrl+Shift+Minus removes the last one
     document.addEventListener('keydown', function (event) {
         if (!event.ctrlKey || !event.shiftKey) return;
 
@@ -69,7 +69,7 @@
         }
     });
 
-    // The mouse wheel must not change an amount.
+    // The mouse wheel must not change an amount
     rows.addEventListener('wheel', function (event) {
         if (event.target.matches('[data-amount]') && event.target === document.activeElement) event.target.blur();
     }, { passive: true });

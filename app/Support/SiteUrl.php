@@ -2,10 +2,7 @@
 
 namespace App\Support;
 
-/**
- * Links in emails. On the live site they always start with the church's own address, never with the
- * address of the request, which a visitor could fake to steal a reset link.
- */
+// Never uses the request's address, because a visitor could fake it to steal a reset link
 class SiteUrl
 {
     public static function to(string $path): string

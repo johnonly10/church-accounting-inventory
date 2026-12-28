@@ -1,4 +1,3 @@
-{{-- To an applicant: that it arrived, the interview or tryout, or the answer. The welcome of each ministry is in partials/accepted. --}}
 <!DOCTYPE html>
 <html lang="en">
 

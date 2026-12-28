@@ -42,9 +42,6 @@ class EventService
         return $this->applyFilters(Event::onlyTrashed()->withCount('members'), $request)->orderBy('deleted_at', 'desc')->paginate(10)->withQueryString();
     }
 
-    /**
-     * The members who joined, the latest first.
-     */
     public function getMembers(Event $event, Request $request)
     {
         return $event->members()
@@ -56,9 +53,7 @@ class EventService
             ->withQueryString();
     }
 
-    /**
-     * The address of an event's page. A number is added when another event already has it.
-     */
+    // The address of an event's page. A number is added when another event already has it
     private function slug(string $name, ?int $ignore = null): string
     {
         $base = Str::limit(Str::slug($name) ?: 'event', 240, '');
@@ -76,9 +71,7 @@ class EventService
         return PublicImage::store($image, 'Images/Events');
     }
 
-    /**
-     * Remove a picture that no event uses any more. Older events can share one picture.
-     */
+    // Remove a picture that no event uses any more. Older events can share one picture
     private function delete(?string $imagePath): void
     {
         if ($imagePath && !Event::withTrashed()->where('image_path', $imagePath)->exists()) {
@@ -106,7 +99,7 @@ class EventService
             $data['image_path'] = $this->upload($image);
         }
 
-        // The address only changes with the name, so shared links keep working.
+        // The address only changes with the name, so shared links keep working
         if ($data['name'] !== $record->name) {
             $data['slug'] = $this->slug($data['name'], $record->id);
         }
@@ -118,9 +111,7 @@ class EventService
         return $record;
     }
 
-    /**
-     * Save only the details for members, and leave the rest of the event as it is.
-     */
+    // Save only the details for members, and leave the rest of the event as it is
     public function updateDetails(Event $event, array $data): void
     {
         $event->update($data);

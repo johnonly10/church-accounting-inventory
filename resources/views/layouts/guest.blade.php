@@ -1,4 +1,3 @@
-{{-- Public pages. Add page styles with @push('styles') and page scripts with @push('scripts'). --}}
 @extends('layouts.app')
 
 @section('head')

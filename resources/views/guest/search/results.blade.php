@@ -1,4 +1,4 @@
-{{-- Results and recommendations. Used by the search page and, while typing, by the search box. --}}
+{{-- Used by the search page and the search box --}}
 @php
     $icons = ['Lesson' => 'fa-book-open', 'Module' => 'fa-th-large', 'Event' => 'fa-users', 'Page' => 'fa-file-alt'];
 @endphp

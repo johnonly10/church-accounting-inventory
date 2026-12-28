@@ -1,4 +1,4 @@
-{{-- One practice on the form of a new event. $i is its number, or __i__ in the template. --}}
+{{-- $i is __i__ in the template --}}
 <div class="practice-row">
     <input type="hidden" name="practices[{{ $i }}][id]" value="{{ $row['id'] ?? '' }}">
     @foreach ([

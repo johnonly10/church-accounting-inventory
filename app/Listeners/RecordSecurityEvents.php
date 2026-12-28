@@ -17,9 +17,7 @@ use Laravel\Fortify\Events\RecoveryCodeReplaced;
 use Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed;
 use Laravel\Fortify\Events\TwoFactorAuthenticationDisabled;
 
-/**
- * Puts everything around signing in into the audit log, and warns people when it looks wrong.
- */
+// Puts everything around signing in into the audit log, and warns people when it looks wrong
 class RecordSecurityEvents
 {
     public function __construct(private AuditLogger $audit, private SecurityAlertService $alerts) {}

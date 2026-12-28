@@ -7,10 +7,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Health notes of children, emergency contacts and the phone numbers of applicants are kept encrypted.
- * They are read with APP_KEY: when that key is lost, so are they.
- */
+// Encrypted with APP_KEY. If that key is lost, this data is lost too
 return new class extends Migration
 {
     private const COLUMNS = [
@@ -20,7 +17,7 @@ return new class extends Migration
 
     public function up(): void
     {
-        // Encrypted text is longer than the old columns.
+        // Encrypted text is longer than the old columns
         Schema::table('posterity_participants', function (Blueprint $table) {
             $table->text('emergency_contact')->change();
             $table->text('emergency_number')->change();
@@ -54,7 +51,7 @@ return new class extends Migration
         });
     }
 
-    /** The text of an encrypted value, or null when it is not encrypted, so running this twice is safe. */
+    // The text of an encrypted value, or null when it is not encrypted, so running this twice is safe
     private function read(string $value): ?string
     {
         try {

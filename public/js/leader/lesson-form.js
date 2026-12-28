@@ -1,5 +1,3 @@
-// Lesson form: create and edit. The parts that differ are in the pages.
-
 let partCounter = 0;
 
 let blockCounter = 0;
@@ -285,7 +283,7 @@ document.getElementById('pepsolForm').addEventListener('submit', function(e) {
         firstInvalid = firstInvalid || field;
     });
 
-    // A section without a type cannot be saved.
+    // A section without a type cannot be saved
     document.querySelectorAll('#parts-1 .part-card').forEach(card => {
         if (card.querySelector('.part-type-pills input:checked')) return;
         toast('Please choose a type for ' + card.querySelector('[id^="pname-"]').textContent + '.', 'bad');
@@ -306,7 +304,7 @@ document.getElementById('pepsolForm').addEventListener('submit', function(e) {
     });
 });
 
-// Put back sections typed before the page came back with an error.
+// Put back sections typed before the page came back with an error
 function restoreBlocks(partId, blocks) {
     Object.values(blocks || {}).forEach(block => {
         if (!BLOCK_TYPES.some(type => type.key === block.block_type)) return;

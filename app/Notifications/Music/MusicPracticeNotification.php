@@ -10,16 +10,11 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Collection;
 
-/**
- * When and where to practice, for which event, and what the person sings or plays there.
- */
+// When and where to practice, for which event, and what the person sings or plays there
 class MusicPracticeNotification extends Notification
 {
     use Queueable, WarmEmail;
 
-    /**
-     * @param  Collection<int, \App\Models\Music\MusicPractice>  $practices  empty when the practices of the event are cancelled
-     */
     public function __construct(public Collection $practices, public ?MusicEvent $event = null) {}
 
     public function via(object $notifiable): array
@@ -76,9 +71,7 @@ class MusicPracticeNotification extends Notification
         return $this->website($mail, $notifiable);
     }
 
-    /**
-     * Members see their schedule in their account, the admins on the pages of the ministry.
-     */
+    // Members see their schedule in their account, the admins on the pages of the ministry
     private function website(MailMessage $mail, object $notifiable): MailMessage
     {
         $url = match ($notifiable->roletype) {

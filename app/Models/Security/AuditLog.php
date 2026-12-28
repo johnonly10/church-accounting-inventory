@@ -6,10 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
 
-/**
- * One line of who did what. Lines are only added: the site has no way to change one,
- * and the signature shows when it was changed in the database.
- */
+// Logs are only added, never changed. The signature shows if someone edited one
 class AuditLog extends Model
 {
     public const UPDATED_AT = null;

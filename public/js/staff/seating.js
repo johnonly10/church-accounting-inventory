@@ -1,4 +1,4 @@
-// Draws a seating plan, and runs the seat table of its form. The form and the plan page share the same drawing.
+// Draws the seating plan for the form and the plan page
 (function () {
     'use strict';
 
@@ -14,7 +14,7 @@
         return node;
     }
 
-    // 0 is A, 25 is Z, 26 is AA.
+    // 0 is A, 25 is Z, 26 is AA
     function letters(index) {
         var name = '';
         for (var n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) {
@@ -50,7 +50,7 @@
         return chair;
     }
 
-    // The rows below each other with big chairs, for phones.
+    // The rows below each other with big chairs, for phones
     function drawList(target, plan) {
         var index = 0;
 
@@ -96,7 +96,7 @@
         });
     }
 
-    // On phones the whole room fits the width of the screen.
+    // On phones the whole room fits the width of the screen
     function fit(room) {
         room.style.zoom = '';
         if (phone.matches) room.style.zoom = Math.min(1, room.parentElement.parentElement.clientWidth / room.offsetWidth);
@@ -108,7 +108,7 @@
 
     window.addEventListener('resize', fitAll);
 
-    // One row: label, left seats, the aisles with the middle seats, right seats.
+    // One row: label, left seats, the aisles with the middle seats, right seats
     function drawRow(line, name, index, live) {
         var number = 0;
         var row = el('seating-row');
@@ -126,7 +126,7 @@
 
         var groups = [line.left_seats, line.middle_seats, line.right_seats].filter(Boolean).length;
 
-        // One group of chairs without a gap belongs in the center.
+        // One group of chairs without a gap belongs in the center
         if (groups === 1 && !line.left_gap && !line.right_gap) {
             chairs(core, seatsInRow(line));
         } else {
@@ -141,7 +141,7 @@
         return row;
     }
 
-    // On a live drawing every chair is a button that marks it as occupied.
+    // On a live drawing every chair is a button that marks it as occupied
     function draw(target, setup, sections, live) {
         var room = el('seating-room seating-room--' + setup);
         var stage = el('seating-stage');
@@ -182,11 +182,11 @@
         }
     });
 
-    // Marks chairs, and shows what other ushers mark.
+    // Marks chairs, and shows what other ushers mark
     function follow(box) {
         var url = box.dataset.seatingLive;
         var version = Number(box.dataset.version);
-        // Every chair is on the drawing and in the list.
+        // Every chair is on the drawing and in the list
         var map = box.querySelector('.seating-room');
         var chairs = Array.from(map.querySelectorAll('[data-seat]'));
         var twins = {};
@@ -256,7 +256,7 @@
 
             var before = taps;
             ask().then(function (state) {
-                // A chair was tapped while this was loading, so this answer is already old.
+                // A chair was tapped while this was loading, so this answer is already old
                 if (before !== taps) return;
                 show(state);
                 say('');
@@ -267,7 +267,7 @@
             var tapped = event.target.closest('[data-seat]');
             if (!tapped) return;
 
-            // On a phone the chairs of the map are too small to mark, so they lead to their row.
+            // On a phone the chairs of the map are too small to mark, so they lead to their row
             if (phone.matches && map.contains(tapped)) {
                 var row = twins[tapped.dataset.seat].closest('[data-row]');
                 row.scrollIntoView({ block: 'center' });
@@ -299,7 +299,7 @@
             });
         });
 
-        // With a keyboard or screen reader, a phone only needs the list.
+        // With a keyboard or screen reader, a phone only needs the list
         function adapt() {
             map.setAttribute('aria-hidden', String(phone.matches));
             chairs.forEach(function (chair) {
@@ -315,7 +315,7 @@
         document.addEventListener('visibilitychange', refresh);
     }
 
-    // A wide or long plan is made smaller to fit on one landscape page.
+    // A wide or long plan is made smaller to fit on one landscape page
     window.addEventListener('beforeprint', function () {
         document.querySelectorAll('.seating-print .seating-room').forEach(function (room) {
             room.style.zoom = '';
@@ -353,7 +353,7 @@
         return row;
     }
 
-    // What is typed, kept inside the limits of each field.
+    // What is typed, kept inside the limits of each field
     function readLine(row) {
         var line = {};
         FIELDS.forEach(function (field) {
@@ -397,7 +397,7 @@
         if (total <= max) draw(drawing, setup, sections);
     }
 
-    // An event fills in the start and end, but never changes what is already typed.
+    // An event fills in the start and end, but never changes what is already typed
     var eventField = form.elements.event_id;
     var eventTimes = JSON.parse(eventField.dataset.eventTimes);
 
@@ -447,7 +447,7 @@
             button.closest('tr').remove();
             group.querySelector('[data-add-line]').focus();
         } else if (button.matches('[data-add-line]')) {
-            // A new line starts as one more row like the last one.
+            // A new line starts as one more row like the last one
             var last = group.querySelector('tbody tr:last-child');
             var values = last ? readLine(last) : { left_seats: 4, left_gap: 2, right_seats: 4 };
             values.row_count = 1;

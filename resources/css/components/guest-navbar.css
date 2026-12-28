@@ -1,4 +1,4 @@
-/* Base rules of the public pages, then the menu bar, its account dropdown and the phone menu. */
+/* Base rules and menu bar of the public pages */
 
 * {
     margin: 0;
@@ -32,7 +32,7 @@ body {
     scroll-margin-top: calc(var(--nav-height) + 16px);
 }
 
-/* A short fade between public pages. The active line slides to its new place. Older browsers open pages as before. */
+/* Short fade between pages, in browsers that support it */
 @view-transition {
     navigation: auto;
 }
@@ -64,9 +64,9 @@ body {
     }
 }
 
-/* ---------- Menu bar ---------- */
+/* Menu bar */
 :root {
-    /* Fixed, so nothing on the page moves when the bar gets smaller. Page headers start this much higher. */
+    /* Fixed, so the page does not move when the bar shrinks */
     --nav-height: 88px;
 }
 
@@ -133,7 +133,7 @@ body {
     transition: height .4s var(--nav-ease);
 }
 
-/* The glass. A layer of its own, because blur inside blur does not work in browsers. */
+/* Its own layer, because blur inside blur does not work */
 .nav-bar::before {
     content: '';
     position: absolute;
@@ -211,7 +211,7 @@ body {
     color: var(--nav-accent);
 }
 
-/* The line below the current page. While the pointer is on the links, the script slides .nav-line instead. */
+/* Line below the current page. The script moves .nav-line on hover */
 .nav-link[aria-current]::after,
 .nav-line {
     position: absolute;
@@ -292,7 +292,7 @@ body {
     transform: scale(.96);
 }
 
-/* ---------- Account ---------- */
+/* Account */
 .nav-avatar {
     display: grid;
     place-items: center;
@@ -417,7 +417,7 @@ body {
     text-align: center;
 }
 
-/* ---------- Phone and tablet menu ---------- */
+/* Phone and tablet menu */
 .nav-toggle {
     display: none;
 }
@@ -563,7 +563,7 @@ html:has(.nav-drawer[open]) {
     min-height: 52px;
 }
 
-/* ---------- Hover, only where there is a pointer ---------- */
+/* Hover, only where there is a pointer */
 @media (hover: hover) {
     .nav-link:hover {
         color: var(--nav-accent);
@@ -593,7 +593,7 @@ html:has(.nav-drawer[open]) {
     }
 }
 
-/* ---------- Sizes ---------- */
+/* Sizes */
 @media (max-width: 1024px) {
     .nav-bar {
         gap: 12px;

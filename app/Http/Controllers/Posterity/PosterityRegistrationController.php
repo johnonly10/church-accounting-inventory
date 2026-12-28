@@ -12,9 +12,7 @@ use App\Models\Posterity\PosterityRegistration;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
-/**
- * Admins read all registrations. Guardians register their own children.
- */
+// Admins read all registrations. Guardians register their own children
 class PosterityRegistrationController extends Controller
 {
     public function __construct(
@@ -27,9 +25,7 @@ class PosterityRegistrationController extends Controller
         return view('posterity.registrations.index', ['registrations' => $this->registrationService->getPaginatedRegistrations($request)]);
     }
 
-    /**
-     * The page of a guardian: open events, their registrations and their children.
-     */
+    // The page of a guardian: open events, their registrations and their children
     public function family(Request $request, PosterityEventService $events)
     {
         return view('member.posterity.index', [
@@ -53,9 +49,7 @@ class PosterityRegistrationController extends Controller
         ]);
     }
 
-    /**
-     * After the registration, the guardian goes on to the consent.
-     */
+    // After the registration, the guardian goes on to the consent
     public function store(StorePosterityRegistrationRequest $request, PosterityEvent $event)
     {
         $result = $this->registrationService->register($event, $request->user(), $request->validated());

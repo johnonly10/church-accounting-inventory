@@ -12,9 +12,7 @@ use App\Notifications\Dance\DanceAssignmentNotification;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Dancers at the events and songs of the music ministry.
- */
+// Dancers at the events and songs of the music ministry
 class DanceAssignmentService
 {
     public function __construct(
@@ -22,11 +20,7 @@ class DanceAssignmentService
         private NotificationSender $sender,
     ) {}
 
-    /**
-     * Assign any number of people to a song, or to the whole event. Who cannot be assigned is left out.
-     *
-     * @return array{int, array<int, string>}  how many were assigned, and why the others were not
-     */
+    // Returns how many were assigned, and why the others were not
     public function assign(MusicEvent $event, array $data): array
     {
         $song = $data['music_lineup_id'] ?? null;
@@ -65,12 +59,7 @@ class DanceAssignmentService
         return [$assignments->count(), $problems];
     }
 
-    /**
-     * Who cannot come to an event because they serve somewhere else at that time.
-     *
-     * @param  iterable<int>  $people
-     * @return Collection<int, string>  what they serve at, by user
-     */
+    // Who cannot come to an event because they serve somewhere else at that time
     public function busy(MusicEvent $event, iterable $people): Collection
     {
         return collect($people)->mapWithKeys(fn($id) => [$id => $this->availability->conflict($id, $event)])->filter();
@@ -103,9 +92,7 @@ class DanceAssignmentService
         $assignment->delete();
     }
 
-    /**
-     * A choreography belongs to a song, so without a song there is none.
-     */
+    // A choreography belongs to a song, so without a song there is none
     private function choreography(array $data): ?DanceChoreography
     {
         if (empty($data['music_lineup_id']) || empty($data['choreography'])) {

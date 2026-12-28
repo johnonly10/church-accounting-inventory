@@ -5,9 +5,6 @@ namespace App\Models\Maintenance;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * Who works on a maintenance task.
- */
 class MaintenanceAssignment extends Model
 {
     protected $fillable = [

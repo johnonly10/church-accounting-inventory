@@ -8,12 +8,10 @@ use App\Models\Shared\MinistryApplication;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * Writes who added, changed or deleted a sensitive record. Only the names of the changed fields are kept.
- */
+// Logs changes to sensitive records. Only field names are saved
 class AuditObserver
 {
-    /** Changes that happen by themselves, or have a line of their own. */
+    // Changes that happen by themselves, or have a line of their own
     private const QUIET = ['created_at', 'updated_at', 'updated_by', 'remember_token', 'email_verified_at',
         'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_confirmed_at'];
 

@@ -52,9 +52,7 @@ class CategoryService
         return $record->expenses()->withTrashed()->exists();
     }
 
-    /**
-     * Everything that can be chosen, plus the record's own choice when it has been archived since.
-     */
+    // Keeps the saved choice in the list, even when it is archived
     public function selectable(?int $current = null)
     {
         return Category::withTrashed()
@@ -63,9 +61,6 @@ class CategoryService
             ->get();
     }
 
-    /**
-     * Choices for the filters, such as "101 - Supplies".
-     */
     public function options()
     {
         return Category::orderBy('code')->get()

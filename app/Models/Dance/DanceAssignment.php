@@ -7,9 +7,7 @@ use App\Models\Music\MusicEvent;
 use App\Models\Music\MusicLineup;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * Who dances at a music event, and on which song of its lineup.
- */
+// Who dances at a music event, and on which song of its lineup
 class DanceAssignment extends Model
 {
     use IsAssignment;

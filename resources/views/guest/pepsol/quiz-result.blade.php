@@ -12,11 +12,11 @@
             $hasUnfinished ||
             ($quiz->allow_retake && (!$quiz->max_attempts || $attempt->attempt_number < $quiz->max_attempts));
 
-        // Correct answers stay hidden while the user still has attempts left:
-        // - retakes off: shown right away
-        // - retakes on with max_attempts: shown only after the last attempt, passed or not
-        // - an earlier attempt still open on a limited quiz: hidden until that one is submitted too
-        // - retakes on without a limit: shown once passed, since there is no last attempt
+        // Hide the right answers while attempts are left.
+        // - no retakes: show right away
+        // - limited attempts: show after the last one
+        // - another attempt still open: keep hidden
+        // - limited attempts: show after the last one
         if (!$quiz->allow_retake) {
             $showCorrectAnswers = !$hasUnfinished;
         } elseif ($quiz->max_attempts) {
@@ -207,7 +207,6 @@
                         <ul class="answer-options-review">
                             @foreach ($answer->question->options as $option)
                                 @php
-                                    // The right answer is only revealed when $showCorrectAnswers allows it
                                     $isSelected = $answer->selected_option_id == $option->id;
                                     $revealCorrect = $showCorrectAnswers && $option->is_correct;
                                     $selectedIsRight = $showCorrectAnswers ? $option->is_correct : $answer->is_correct;

@@ -7,9 +7,7 @@ use App\Models\User;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\Request;
 
-/**
- * The link in the email. It also works on a phone where nobody is signed in.
- */
+// The link in the email. It also works on a phone where nobody is signed in
 class VerifyEmailController extends Controller
 {
     public function __invoke(Request $request, int $id, string $hash)

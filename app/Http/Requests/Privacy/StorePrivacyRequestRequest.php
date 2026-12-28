@@ -15,7 +15,7 @@ class StorePrivacyRequestRequest extends FormRequest
 
     public function rules(): array
     {
-        // The name and email of a signed-in person come from the account.
+        // The name and email of a signed-in person come from the account
         $guest = $this->user() ? 'nullable' : 'required';
 
         return [

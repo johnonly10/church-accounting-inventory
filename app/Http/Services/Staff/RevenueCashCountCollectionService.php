@@ -59,10 +59,7 @@ class RevenueCashCountCollectionService
         return $query;
     }
 
-    /**
-     * Counted cash beside the cash revenue recorded for the same date and revenue type.
-     * Keys look like "2026-01-04|3". Several counts for one date and type are added together.
-     */
+    // Keys look like "2026-01-04|3" (date and revenue type)
     public function compareWithRevenue(iterable $counts): Collection
     {
         $counts = collect($counts)->filter(fn($count) => $count->revenue_type_id && $count->date);

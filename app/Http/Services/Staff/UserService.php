@@ -30,9 +30,6 @@ class UserService
         return $query;
     }
 
-    /**
-     * The lists on the edit form.
-     */
     public function formOptions(): array
     {
         return [
@@ -50,9 +47,7 @@ class UserService
         $user->update($data);
     }
 
-    /**
-     * Leaders can assign everyone else, but a pastor's account is not theirs to change.
-     */
+    // Leaders can assign everyone else, but a pastor's account is not theirs to change
     public function ensureEditable(User $user): void
     {
         abort_if($user->roletype === 'PASTOR', 403, 'Leaders cannot edit a pastor account.');

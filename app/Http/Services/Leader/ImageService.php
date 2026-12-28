@@ -59,9 +59,7 @@ class ImageService
         return $this->save($image, $validated, $isActive, $file);
     }
 
-    /**
-     * The old picture is removed only after the new one is saved, so a failure never leaves the site without one.
-     */
+    // Remove the old picture only after the new one is saved
     private function save(Image $image, array $validated, bool $isActive, ?UploadedFile $file): Image
     {
         $oldPath = $image->path;
@@ -96,7 +94,7 @@ class ImageService
 
     private function uploadImage(array $validated, UploadedFile $file): string
     {
-        // The ending comes from the picture itself. The name a visitor gave the file is never used.
+        // The ending comes from the picture itself. The name a visitor gave the file is never used
         $filename =
             $validated['type'] . '-' .
             Str::limit(Str::slug($validated['name']), 100, '') . '-' .

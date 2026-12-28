@@ -8,9 +8,7 @@ use Illuminate\Http\Request;
 
 class MSeatingPlanController extends Controller
 {
-    /**
-     * The drawing of the room, where the facilitators mark the chairs that are occupied.
-     */
+    // The drawing of the room, where the facilitators mark the chairs that are occupied
     public function show(Request $request, SeatingPlan $seatingPlan)
     {
         abort_unless($seatingPlan->isOpenTo($request->user()), 403);

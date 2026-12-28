@@ -10,15 +10,12 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
-/**
- * One account for each role, for trying the site on a new computer. The passwords come from SEED_PASSWORD in .env,
- * because everyone can read this file on GitHub. Running it again sets the passwords back.
- */
+// One test account per role. Never use these passwords on the live site
 class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // Known accounts with office rights must never appear on the real site.
+        // Known accounts with office rights must never appear on the real site
         if (app()->isProduction()) {
             $this->command?->warn('UserSeeder does nothing on the live site. Pastors add accounts on the Users page.');
 

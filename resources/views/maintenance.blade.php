@@ -108,7 +108,6 @@
             animation: progressAnimation 2s ease-in-out infinite alternate;
         }
 
-        /* Logout button styles */
         .logout-form {
             margin: 20px 0;
         }
@@ -194,7 +193,6 @@
             The website will be back online as soon as possible. Thank you for your patience!
         </p>
 
-        <!-- Logout Form -->
         <form action="{{ route('logout') }}" method="POST" class="logout-form">
             @csrf
             <button type="submit" class="logout-button">

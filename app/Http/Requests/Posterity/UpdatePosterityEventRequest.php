@@ -4,9 +4,7 @@ namespace App\Http\Requests\Posterity;
 
 class UpdatePosterityEventRequest extends StorePosterityEventRequest
 {
-    /**
-     * The capacity cannot be lower than the children who are already registered.
-     */
+    // The capacity cannot be lower than the children who are already registered
     public function rules(): array
     {
         $registered = max(1, $this->route('event')->registrations()->active()->count());

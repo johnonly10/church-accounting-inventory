@@ -1,4 +1,4 @@
-{{-- One song of the lineup form. Names and ids are filled in by ministry.js. --}}
+{{-- ministry.js fills in the names and ids --}}
 <div class="lineup-song">
     <input type="hidden" data-name="id" value="{{ $row['id'] ?? '' }}">
     @foreach ([

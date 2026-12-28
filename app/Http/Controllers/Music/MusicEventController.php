@@ -34,9 +34,7 @@ class MusicEventController extends Controller
         return $this->form(null);
     }
 
-    /**
-     * The people who are not free at a time, for the form of an event.
-     */
+    // The people who are not free at a time, for the form of an event
     public function availability(MusicAvailabilityRequest $request)
     {
         $event = MusicEvent::find($request->validated('event'));
@@ -56,9 +54,6 @@ class MusicEventController extends Controller
         return redirect()->route('music.events.show', $event)->with('success', 'Music Event Successfully Posted');
     }
 
-    /**
-     * The lineup and the people of an event.
-     */
     public function show(MusicEvent $event)
     {
         Gate::authorize('manage', $event);
@@ -98,7 +93,7 @@ class MusicEventController extends Controller
             'churchEvents' => $this->eventService->churchEvents($event),
             'team' => $team,
             'others' => $event?->others() ?? collect(),
-            // Someone who left the ministry stays in the list while they are in the team.
+            // Someone who left the ministry stays in the list while they are in the team
             'people' => $this->memberService->musicians()->union(collect($team)->mapWithKeys(fn($item) => [$item->user_id => $item->user->name])),
             'songs' => $this->lineupService->songs(),
         ]);

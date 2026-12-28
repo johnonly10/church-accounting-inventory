@@ -18,9 +18,6 @@ class RevenueService
         return Revenue::class;
     }
 
-    /**
-     * One page of revenues, with the total of every revenue that matches the filters.
-     */
     public function getPaginatedRevenues(Request $request): array
     {
         $query = $this->applyFilters(Revenue::with(['revenueCollection', 'revenueType']), $request);
@@ -47,9 +44,7 @@ class RevenueService
             ->withQueryString();
     }
 
-    /**
-     * Save every revenue entered on the form in one collection. Returns how many were saved.
-     */
+    // Save every revenue entered on the form in one collection. Returns how many were saved
     public function createCollection(array $data): int
     {
         DB::transaction(function () use ($data) {
@@ -106,7 +101,7 @@ class RevenueService
 
             $revenue->forceDelete();
 
-            // The collection goes only when nothing else is saved in it.
+            // The collection goes only when nothing else is saved in it
             if ($collection && ! $collection->revenues()->withTrashed()->exists()) {
                 $collection->forceDelete();
             }
@@ -115,9 +110,7 @@ class RevenueService
         return true;
     }
 
-    /**
-     * Correct the date of one revenue without moving the others saved in the same collection.
-     */
+    // Correct the date of one revenue without moving the others saved in the same collection
     private function changeCollectionDate(Revenue $revenue, string $date): void
     {
         $collection = $revenue->revenueCollection;

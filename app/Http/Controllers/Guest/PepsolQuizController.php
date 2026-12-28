@@ -62,7 +62,7 @@ class PepsolQuizController extends Controller
         $attempt->load(['answers.question', 'answers.selectedOption']);
         $hasUnfinished = $this->pepsolQuizService->unfinishedAttempt($quiz) !== null;
 
-        // Certificates are for members, in their profile.
+        // Certificates are for members, in their profile
         $certificate = Auth::user()->roletype === 'MEMBER'
             ? $this->certificateService->of(Auth::user(), $lesson->pepsol)
             : null;

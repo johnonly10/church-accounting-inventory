@@ -8,12 +8,7 @@ use Illuminate\Support\Facades\File;
 use PDO;
 use RuntimeException;
 
-/**
- * Encrypted copies of the database. Written in PHP, because shared hosting often has no mysqldump.
- *
- * A file starts with MAGIC and a header, followed by blocks: 4 bytes of length and the encrypted block.
- * Every block is checked, and the last one is marked, so a changed or cut-off file is never restored.
- */
+// Encrypted database backups, made in PHP because shared hosting often has no mysqldump. Every block is checked before a restore
 class BackupService
 {
     private const MAGIC = 'EWMCBKP1';
@@ -25,7 +20,6 @@ class BackupService
         return 'base64:' . base64_encode(sodium_crypto_secretstream_xchacha20poly1305_keygen());
     }
 
-    /** @return string the path of the new backup */
     public function create(): string
     {
         $key = $this->key();
@@ -54,7 +48,7 @@ class BackupService
         };
 
         try {
-            // A connection of its own, so the page or command that asked for it is not disturbed.
+            // A connection of its own, so the page or command that asked for it is not disturbed
             config(['database.connections.backup' => config('database.connections.' . config('database.default'))]);
             DB::purge('backup');
             $this->dump(DB::connection('backup'), $write);
@@ -72,7 +66,7 @@ class BackupService
         return $file;
     }
 
-    /** Reads the whole file without changing anything. Returns the number of statements. */
+    // Reads the whole file without changing anything. Returns the number of statements
     public function verify(string $file): int
     {
         $count = 0;
@@ -84,10 +78,10 @@ class BackupService
         return $count;
     }
 
-    /** Puts a backup in the database of this connection. It replaces the tables that are in the backup. */
+    // Replaces the tables that are in the backup
     public function restore(string $file, Connection $connection): int
     {
-        // A damaged file is found before the first table is replaced.
+        // A damaged file is found before the first table is replaced
         $this->verify($file);
         $count = 0;
 
@@ -103,7 +97,6 @@ class BackupService
         return $count;
     }
 
-    /** @return int how many old backups were removed */
     public function prune(): int
     {
         $files = collect(File::glob(config('security.backup.path') . '/database-*.ewmc'))->sort()->values();
@@ -131,7 +124,7 @@ class BackupService
     private function dump(Connection $connection, callable $write): void
     {
         $pdo = $connection->getPdo();
-        // Every table is read as it was at one moment, while people keep using the site.
+        // Every table is read as it was at one moment, while people keep using the site
         $pdo->exec('SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ');
         $pdo->exec('START TRANSACTION WITH CONSISTENT SNAPSHOT');
 
@@ -142,7 +135,7 @@ class BackupService
                 $name = "`{$table}`";
                 $write("DROP TABLE IF EXISTS {$name};\0" . $pdo->query("SHOW CREATE TABLE {$name}")->fetch(PDO::FETCH_NUM)[1] . ";\0");
 
-                // People's sessions and temporary data are not worth keeping, and a copy could be misused.
+                // People's sessions and temporary data are not worth keeping, and a copy could be misused
                 if (in_array($table, ['sessions', 'cache', 'cache_locks', 'password_reset_tokens'], true)) {
                     continue;
                 }
@@ -160,7 +153,7 @@ class BackupService
             ->reject(fn($column) => str_contains($column['Extra'], 'GENERATED'))
             ->map(fn($column) => "`{$column['Field']}`")->implode(',');
 
-        // One row after the other, so a big table does not fill the memory.
+        // One row after the other, so a big table does not fill the memory
         $pdo->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, false);
 
         try {
@@ -181,7 +174,7 @@ class BackupService
         }
     }
 
-    /** Statements end with ";\0". A zero byte inside a value is written as \0 by quote(), so this is safe. */
+    // Statements end with ";\0". quote() escapes zero bytes, so this is safe
     private function statements(string $file): \Generator
     {
         $in = is_file($file) ? fopen($file, 'rb') : throw new RuntimeException('This backup file does not exist.');

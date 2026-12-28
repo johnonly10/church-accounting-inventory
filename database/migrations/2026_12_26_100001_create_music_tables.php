@@ -6,9 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('songs', function (Blueprint $table) {
@@ -19,7 +16,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // A service or practice night that needs music. It can belong to an event of the church.
+        // A service or practice night that needs music. It can belong to an event of the church
         Schema::create('music_events', function (Blueprint $table) {
             $table->id();
             $table->foreignId('event_id')->nullable()->constrained('events')->nullOnDelete();
@@ -31,7 +28,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // One record is one song of a music event. The dance ministry uses the same records.
+        // One record is one song of a music event. The dance ministry uses the same records
         Schema::create('music_lineups', function (Blueprint $table) {
             $table->id();
             $table->foreignId('music_event_id')->constrained('music_events')->cascadeOnDelete();
@@ -72,9 +69,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('music_practice_attendances');

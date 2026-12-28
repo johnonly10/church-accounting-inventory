@@ -6,9 +6,7 @@ use App\Models\Music\MusicLineup;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/**
- * The whole lineup of an event, in the order it is played. An empty list clears it.
- */
+// The whole lineup of an event, in the order it is played. An empty list clears it
 class StoreMusicLineupRequest extends FormRequest
 {
     public function authorize(): bool
@@ -16,9 +14,7 @@ class StoreMusicLineupRequest extends FormRequest
         return $this->user()->can('manage', MusicLineup::class);
     }
 
-    /**
-     * The details of the songs, also used when a new event is posted.
-     */
+    // The details of the songs, also used when a new event is posted
     public static function songRules(): array
     {
         return [

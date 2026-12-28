@@ -11,9 +11,6 @@ return new class extends Migration
 
     private array $new = ['MUSIC', 'DANCE', 'MEDIA', 'MAINTENANCE', 'POSTERITY'];
 
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
@@ -26,14 +23,11 @@ return new class extends Migration
         }
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         DB::table('ministries')->whereIn('roletype', $this->new)->update(['roletype' => null]);
 
-        // The old list does not have these roles, so the accounts become members, which can do the least.
+        // The old list does not have these roles, so the accounts become members, which can do the least
         DB::table('users')->whereIn('roletype', $this->new)->update(['roletype' => 'MEMBER']);
 
         Schema::table('users', function (Blueprint $table) {

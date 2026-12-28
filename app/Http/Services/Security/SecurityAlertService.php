@@ -9,17 +9,11 @@ use App\Notifications\Security\SecurityAlertNotification;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 
-/**
- * Emails the pastors when something needs a look. The emails only say what kind of thing happened;
- * the details stay behind the sign-in. Limits keep a bot from filling their inbox.
- */
+// Warns the pastors, with limits so a bot cannot fill their inbox
 class SecurityAlertService
 {
     public function __construct(private NotificationSender $sender) {}
 
-    /**
-     * @param  string  $key  the same key is emailed once in an hour
-     */
     public function raise(string $key, string $message): void
     {
         $settings = config('security.alerts');
@@ -45,14 +39,12 @@ class SecurityAlertService
 
             $this->sender->send(User::where('roletype', 'PASTOR')->get(), $notification, always: true);
         } catch (\Throwable $e) {
-            // Never report() here: this is called while an error is being reported.
+            // Never report() here: this is called while an error is being reported
             logger()->warning('A security alert could not be sent.', ['error' => $e::class]);
         }
     }
 
-    /**
-     * Counts something in the last fifteen minutes and raises an alert when there is too much of it.
-     */
+    // Counts something in the last fifteen minutes and raises an alert when there is too much of it
     public function count(string $key, int $limit, string $message): void
     {
         Cache::add($counter = 'alert-count:' . sha1($key), 0, now()->addMinutes(15));

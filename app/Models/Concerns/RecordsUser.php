@@ -5,14 +5,10 @@ namespace App\Models\Concerns;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
-/**
- * Remembers who created, last updated and archived a record.
- */
+// Remembers who created, last updated and archived a record
 trait RecordsUser
 {
-    /**
-     * Whether each table already has the created_by, updated_by and archived_by columns.
-     */
+    // Whether each table already has the created_by, updated_by and archived_by columns
     private static array $recordsUserTables = [];
 
     public static function bootRecordsUser(): void
@@ -43,9 +39,7 @@ trait RecordsUser
         });
     }
 
-    /**
-     * Saving must still work before the migration that adds these columns has run.
-     */
+    // Saving must still work before the migration that adds these columns has run
     private function canRecordUser(): bool
     {
         return self::$recordsUserTables[$this->getTable()] ??= $this->getConnection()

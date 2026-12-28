@@ -5,9 +5,7 @@ namespace App\Http\Requests\Posterity;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/**
- * A guardian registers a child they added before, or a new child with all details.
- */
+// A guardian registers a child they added before, or a new child with all details
 class StorePosterityRegistrationRequest extends FormRequest
 {
     public function authorize(): bool

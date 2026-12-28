@@ -20,11 +20,11 @@ class UpdateUserRequest extends FormRequest
         return [
             'name' => 'required|string|max:255',
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            // Pastors cannot change their own role, so there is always one pastor left who can manage the users.
+            // Pastors cannot change their own role, so one pastor always stays
             'roletype' => $user->is($this->user())
                 ? ['sometimes', Rule::in([$user->roletype])]
                 : ['required', Rule::in(array_keys(User::getRoleOptions()))],
-            // Someone who finds an open computer cannot give away rights or take over an account.
+            // Someone who finds an open computer cannot give away rights or take over an account
             'current_password' => $this->input('email') !== $user->email || $this->input('roletype', $user->roletype) !== $user->roletype
                 ? 'bail|required|string|current_password' : 'nullable',
             'department_id' => 'nullable|exists:departments,id',

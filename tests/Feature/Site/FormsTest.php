@@ -10,15 +10,15 @@ use Tests\Support\World;
 
 beforeEach(function () {
     Mail::fake();
-    // Hundreds of forms are sent in a minute here, and "too many requests" would hide the real answer.
+    // Hundreds of forms are sent in a minute here, and "too many requests" would hide the real answer
     $this->withoutMiddleware(ThrottleRequests::class);
     $this->world = World::make();
 
-    /** Send a form inside a transaction, so every form starts with the same records. */
+    // Send a form inside a transaction, so every form starts with the same records
     $this->send = function (string $name, array $form, ?callable $after = null) {
         [$method, $url, $data] = $form;
         [$files, $fields] = Arr::partition($data, fn($value) => $value instanceof UploadedFile);
-        // A picture is moved away when it is saved, so every try gets a new one.
+        // A picture is moved away when it is saved, so every try gets a new one
         $files = array_map(fn() => UploadedFile::fake()->image('photo.jpg', 30, 30), $files);
 
         DB::beginTransaction();
@@ -40,7 +40,7 @@ it('saves every form that is filled in well', function () {
             $message = session('error');
 
             if ($response->status() >= 400 || $errors || $message) {
-                // The mailer of the tests sends nothing, and the pages say so.
+                // The mailer of the tests sends nothing, and the pages say so
                 if (!str_starts_with((string) $message, 'The email could not be sent')) {
                     $wrong[] = "{$name}: {$response->status()} {$message} " . implode(' ', $errors) . ' ' . str($response->exception?->getMessage())->limit(200);
                 }

@@ -23,7 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(RequestReference::class);
         $middleware->append(SecurityHeaders::class);
         $middleware->web(prepend: [CleanInput::class], append: [RefuseUnsafeFiles::class, RequireTwoFactor::class]);
-        // A new password signs out every other device.
+        // A new password signs out every other device
         $middleware->authenticateSessions();
 
         $middleware->alias([

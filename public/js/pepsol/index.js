@@ -1,5 +1,3 @@
-// Search and filters of the Pepsol page
-
 document.addEventListener('DOMContentLoaded', function() {
     const scrollTopBtn = document.getElementById('scrollTopBtn');
     if (scrollTopBtn) {
@@ -96,7 +94,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         if (chips.length > 0) {
             activeFiltersContainer.style.display = 'block';
-            // Built as text nodes: the search term comes from the URL and must not run as HTML
+            // Use text nodes, because the search term comes from the URL
             activeFiltersList.replaceChildren(...chips.map(chip => {
                 const item = document.createElement('span');
                 item.className = 'filter-chip';

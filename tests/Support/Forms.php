@@ -5,12 +5,9 @@ namespace Tests\Support;
 use App\Models\Staff\Ministry;
 use Illuminate\Http\UploadedFile;
 
-/**
- * Every form of the site, filled in the way a person would.
- */
+// Every form of the site, filled in the way a person would
 class Forms
 {
-    /** @return array<string, array{string, string, array}> name => [method, address, fields] */
     public static function all(World $w): array
     {
         $day = fn(int $days, string $time = '10:00') => now()->addDays($days)->format('Y-m-d') . 'T' . $time;
@@ -181,7 +178,6 @@ class Forms
         return $forms;
     }
 
-    /** The role that fills in a form. */
     public static function role(string $name): string
     {
         $area = strtoupper(explode(' ', $name)[0]);
@@ -189,7 +185,6 @@ class Forms
         return $area === 'CONTACT' ? 'MEMBER' : $area;
     }
 
-    /** Every single field of a form, also the ones inside lists, like "songs.0.title". */
     public static function paths(array $fields, string $before = ''): array
     {
         $paths = [];

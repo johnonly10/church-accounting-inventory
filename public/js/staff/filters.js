@@ -7,7 +7,7 @@
         return date.getFullYear() + '-' + month + '-' + day;
     }
 
-    // First and last day of each quick period. Weeks start on Monday, like the dashboard.
+    // First and last day of each quick period. Weeks start on Monday, like the dashboard
     function periods() {
         var now = new Date();
         var year = now.getFullYear();
@@ -52,9 +52,9 @@
             return params;
         }
 
-        // The button of phones says how many filters are on, because they may be folded away.
+        // Show how many filters are on
         function showCount() {
-            // The two dates count as one filter.
+            // The two dates count as one filter
             var dates = [from, to].filter(Boolean);
             var used = dates.some(function (date) { return date.value !== ''; }) ? 1 : 0;
 
@@ -108,10 +108,10 @@
                 .then(function (html) {
                     var fresh = new DOMParser().parseFromString(html, 'text/html').getElementById(resultsId);
 
-                    // No results in the answer, for example the login page after signing out.
+                    // No results in the answer, for example the login page after signing out
                     if (!fresh) throw new Error('No results in the answer');
 
-                    // The page keeps its own scripts. Only the results are replaced.
+                    // The page keeps its own scripts. Only the results are replaced
                     fresh.querySelectorAll('script').forEach(function (script) {
                         script.remove();
                     });
@@ -164,7 +164,7 @@
             update();
         });
 
-        // Page numbers load in place too.
+        // Page numbers load in place too
         document.addEventListener('click', function (event) {
             var link = event.target.closest('#' + CSS.escape(resultsId) + ' .pagination a[href]');
             if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;

@@ -1,4 +1,3 @@
-{{-- One legal page: heading, the date it is in effect when the church has set one, and the text --}}
 @props(['title'])
 
 @push('styles')

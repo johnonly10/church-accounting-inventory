@@ -8,9 +8,6 @@ use App\Models\Staff\RevenueType;
 use Barryvdh\DomPDF\Facade\Pdf as DomPdf;
 use Illuminate\Support\Carbon;
 
-/**
- * The printed versions of the finance reports.
- */
 class ReportPdfService
 {
     public function __construct(private FinanceReportService $reports, private AuditLogger $audit) {}

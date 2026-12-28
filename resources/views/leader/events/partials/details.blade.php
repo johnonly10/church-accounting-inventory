@@ -1,7 +1,5 @@
-{{-- What members need to know before they join. Everything here is optional. Needs $event, null for a new one. --}}
 @php
     $fields = [
-        // name => [label, input type, placeholder, hint, other attributes]
         'audience' => ['Who Can Join', 'text', 'Example: Youth, ages 13 to 25', null, ['maxlength' => 255]],
         'speaker' => ['Speaker or Host', 'text', 'Enter the name of the speaker or host', null, ['maxlength' => 255]],
         'program' => ['Program', 'textarea', "2:00 PM Registration\n2:30 PM Worship\n3:00 PM Message", 'Put each part on its own line.', ['maxlength' => 5000]],

@@ -10,9 +10,6 @@ use App\Http\Services\Leader\EventService;
 use App\Models\Leader\Event;
 use Illuminate\Http\Request;
 
-/**
- * Events in the back office, for leaders only.
- */
 class LEventController extends Controller
 {
     public function __construct(private EventService $eventService) {}
@@ -34,9 +31,6 @@ class LEventController extends Controller
         return $this->to('index')->with('success', 'Event Successfully Created');
     }
 
-    /**
-     * The members who joined the event.
-     */
     public function show(Request $request, Event $event)
     {
         return $this->page('show', ['event' => $event, 'members' => $this->eventService->getMembers($event, $request)]);
@@ -54,9 +48,6 @@ class LEventController extends Controller
         return $this->to('index')->with('success', 'Event Successfully Updated');
     }
 
-    /**
-     * Choose an event to add details to.
-     */
     public function details(Request $request)
     {
         return $this->page('details', ['events' => $this->eventService->getPaginatedEvents($request)]);

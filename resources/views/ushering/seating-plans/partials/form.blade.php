@@ -1,4 +1,4 @@
-{{-- The fields of the create and edit form. The lines of seats and the drawing are made by public/js/staff/seating.js. --}}
+{{-- seating.js makes the seat rows and the drawing --}}
 @php
     use App\Models\Ushering\SeatingPlan;
 
@@ -54,7 +54,7 @@
 
     @foreach (array_keys(SeatingPlan::getSetupOptions()) as $option)
         @foreach (SeatingPlan::getSections($option) as $section => $label)
-            {{-- The rows that face the podium from the right stand upright on the drawing. --}}
+            {{-- The rows that face the podium from the right stand upright on the drawing --}}
             @php [$first, $last] = $section === 'right' ? ['Upper', 'Lower'] : ['Left', 'Right']; @endphp
             <fieldset class="seating-section" data-setup="{{ $option }}" data-section="{{ $section }}"
                 @if ($option !== $setup) hidden disabled @endif>

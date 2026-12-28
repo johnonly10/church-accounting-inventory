@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    // Hide or show the left menu, and remember the choice on this computer.
+    // Hide or show the left menu, and remember the choice on this computer
     var key = 'staff-menu-hidden';
     var toggle = document.querySelector('.staff-menu-toggle');
 
@@ -23,13 +23,13 @@
             try {
                 localStorage.setItem(key, hidden ? '1' : '0');
             } catch (error) {
-                // Storage is blocked. The menu still works for this page.
+                // Storage is blocked. The menu still works for this page
             }
             window.dispatchEvent(new Event('resize'));
         });
     }
 
-    // The menu of phones and tablets. custom.js opens it with the button and closes it with a tap next to it.
+    // Phone menu. custom.js opens and closes it
     var menu = document.getElementById('office-menu');
     var menuButton = document.querySelector('.staff-menu-open');
 
@@ -52,8 +52,8 @@
         });
     }
 
-    // Lists are shown as cards on phones (mobile.css). Each cell gets the heading of its column.
-    // Tables with fields in them, and those that already have cards of their own, stay as they are.
+    // Lists are shown as cards on phones (mobile.css). Each cell gets the heading of its column
+    // Skip tables with fields or their own cards
     var ownLayout = '.staff-entry-table, .staff-count-table, .seating-cards .table, .ministry-table--cards .table, details .table';
 
     function makeCards() {
@@ -89,11 +89,11 @@
     }
 
     makeCards();
-    // Searching and the page numbers bring new lists (filters.js).
+    // Searching and the page numbers bring new lists (filters.js)
     var content = document.querySelector('.main_content_iner');
     if (content) new MutationObserver(makeCards).observe(content, { childList: true, subtree: true });
 
-    // A form saves once, even when its button is clicked twice.
+    // A form saves once, even when its button is clicked twice
     document.addEventListener('submit', function (event) {
         var form = event.target;
 
@@ -112,7 +112,7 @@
         });
     });
 
-    // Going back to a form makes it usable again.
+    // Going back to a form makes it usable again
     window.addEventListener('pageshow', function (event) {
         if (!event.persisted) return;
 

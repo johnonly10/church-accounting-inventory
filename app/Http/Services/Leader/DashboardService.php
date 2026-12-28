@@ -16,12 +16,10 @@ class DashboardService
 {
     private const TIMEZONE = 'Asia/Manila';
 
-    /**
-     * What members are doing, what is coming up and what still needs work.
-     */
+    // What members are doing, what is coming up and what still needs work
     public function summary(): array
     {
-        // Event times are saved as they were typed, which is Philippine time.
+        // Event times are saved as they were typed, which is Philippine time
         $upcoming = Event::where('ends_at', '>=', CarbonImmutable::now(self::TIMEZONE)->toDateTimeString());
 
         $finishedQuizzes = PepsolUserQuizAttempt::where('status', 'completed');
@@ -50,9 +48,7 @@ class DashboardService
         ];
     }
 
-    /**
-     * Work that is waiting, with the page where it can be done.
-     */
+    // Work that is waiting, with the page where it can be done
     private function todo(): array
     {
         $items = [
@@ -85,9 +81,7 @@ class DashboardService
         return array_filter($items, fn($item) => $item['count'] > 0);
     }
 
-    /**
-     * Lessons finished and quizzes taken in each of the last six months.
-     */
+    // Lessons finished and quizzes taken in each of the last six months
     private function trend(): array
     {
         $start = CarbonImmutable::now(self::TIMEZONE)->startOfMonth()->subMonths(5);
@@ -112,9 +106,7 @@ class DashboardService
         return $trend;
     }
 
-    /**
-     * The names whose lessons members finish most.
-     */
+    // The names whose lessons members finish most
     private function finishedByName()
     {
         return PepsolName::query()

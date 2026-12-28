@@ -1,7 +1,4 @@
-{{--
-    A built stylesheet written into the page, so a phone can draw the page without waiting for a second file.
-    Only for small stylesheets the page needs at once. While "npm run dev" runs, it is a normal link.
---}}
+{{-- Puts a small stylesheet in the page, so phones show it faster --}}
 @props(['file'])
 
 @if (Vite::isRunningHot())

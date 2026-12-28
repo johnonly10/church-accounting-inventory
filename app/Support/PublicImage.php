@@ -6,14 +6,10 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
-/**
- * Pictures kept in public/Images.
- */
+// Pictures kept in public/Images
 class PublicImage
 {
-    /**
-     * Save an upload under a name no other picture has. Returns the path to keep, for example Images/Events/....jpg
-     */
+    // Returns the saved path, like Images/Events/photo.jpg
     public static function store(UploadedFile $file, string $folder): string
     {
         $name = now()->format('YmdHis') . '-' . Str::random(8) . '.' . $file->extension();
@@ -24,9 +20,7 @@ class PublicImage
         return $folder . '/' . $name;
     }
 
-    /**
-     * The small copy of a picture for phones and cards, or the picture itself when it has none.
-     */
+    // The small copy of a picture for phones and cards, or the picture itself when it has none
     public static function small(?string $path): string
     {
         $small = self::smallPath((string) $path);
@@ -34,9 +28,7 @@ class PublicImage
         return File::isFile(public_path($small)) ? $small : (string) $path;
     }
 
-    /**
-     * Make a copy of at most 800 pixels wide. Without the GD extension the page keeps using the picture itself.
-     */
+    // Small copy, at most 800px wide. Skipped without the GD extension
     public static function makeSmall(string $path): void
     {
         if (!function_exists('imagewebp') || !($image = @imagecreatefromstring((string) @file_get_contents(public_path($path))))) {

@@ -5,9 +5,7 @@ namespace App\Models\Music;
 use App\Models\Dance\DanceChoreography;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * A song. Music uses it in lineups and dance adds choreographies to it.
- */
+// A song. Music uses it in lineups and dance adds choreographies to it
 class Song extends Model
 {
     protected $fillable = [

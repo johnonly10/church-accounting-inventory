@@ -1,11 +1,4 @@
-{{--
-    Table of a list page: headings, rows, a message when there are none, and page links.
-
-    headings  ['Name', 'Amount' => 'staff-amount']: a heading, or a heading with the class of its column
-    rows      what the page lists; give the paginator to get page links
-    empty     message when there is nothing to list
-    item      what is counted, like 'application', to always show the page links and the total
---}}
+{{-- headings: ['Name', 'Amount' => 'css-class'] --}}
 @props(['headings', 'rows', 'empty' => 'Nothing found.', 'item' => null])
 
 <div id="ajax-results-container">

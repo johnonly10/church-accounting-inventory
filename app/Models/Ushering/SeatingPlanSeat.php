@@ -4,9 +4,6 @@ namespace App\Models\Ushering;
 
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * An occupied chair.
- */
 class SeatingPlanSeat extends Model
 {
     protected $fillable = [

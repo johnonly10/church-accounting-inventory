@@ -1,4 +1,3 @@
-{{-- Who is signed in, and the links between the profile pages. Needs $user and $current. --}}
 @php
     $links = [
         'overview' => ['Overview', 'fa-user', route('member.profiles.index')],

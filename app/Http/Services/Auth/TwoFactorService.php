@@ -11,9 +11,7 @@ use Laravel\Fortify\Actions;
 use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
 use Laravel\Fortify\Fortify;
 
-/**
- * Two-step sign-in with an app such as Google Authenticator. The codes and secrets are Fortify's.
- */
+// Two-step sign-in with an app. The codes come from Fortify
 class TwoFactorService
 {
     private const PENDING = 'two_factor_login';
@@ -26,11 +24,11 @@ class TwoFactorService
         private SecurityAlertService $alerts,
     ) {}
 
-    /** The password was right; now wait for the code. Nobody is signed in yet. */
+    // The password was right; now wait for the code. Nobody is signed in yet
     public function begin(User $user, bool $remember): void
     {
         Session::regenerate();
-        // The end of the password hash stops this sign-in when the password changes in between.
+        // The end of the password hash stops this sign-in when the password changes in between
         Session::put(self::PENDING, ['id' => $user->id, 'remember' => $remember, 'until' => now()->addMinutes(self::MINUTES)->timestamp, 'password' => sha1($user->password)]);
     }
 
@@ -42,15 +40,12 @@ class TwoFactorService
         return $user && $user->hasEnabledTwoFactorAuthentication() && hash_equals($pending['password'], sha1($user->password)) ? $user : null;
     }
 
-    /** @return bool whether to remember this device */
     public function finish(): bool
     {
         return (bool) (Session::pull(self::PENDING)['remember'] ?? false);
     }
 
-    /**
-     * Check a code of the app or a recovery code. Returns the message to show, or null when it is right.
-     */
+    // Returns an error message, or null when the code is right
     public function check(User $user, string $code): ?string
     {
         $key = "two-factor|{$user->id}";
@@ -70,7 +65,7 @@ class TwoFactorService
         $recovery = collect($user->recoveryCodes())->first(fn($saved) => hash_equals($saved, $code));
 
         if ($recovery) {
-            // Each recovery code works once.
+            // Each recovery code works once
             $user->replaceRecoveryCode($recovery);
             RateLimiter::clear($key);
 

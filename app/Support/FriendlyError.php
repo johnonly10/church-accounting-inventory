@@ -17,13 +17,9 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Throwable;
 
-/**
- * What people see when something goes wrong. The pages are in resources/views/errors,
- * and what really happened is only written to the log.
- */
+// Error texts for people. The real error only goes to the log
 class FriendlyError
 {
-    /** Status => title, message, what to do */
     private const TEXTS = [
         400 => ['We could not read that request', 'Please check the information you provided.', 'Go back and try again.'],
         401 => ['Please log in', 'Your session has expired. Please log in again.', 'You will be able to continue after you log in.'],
@@ -41,9 +37,6 @@ class FriendlyError
         504 => ['This is taking too long', 'The server took too long to answer. Please try again later.', 'Please check first if your last change was saved.'],
     ];
 
-    /**
-     * @return array{title: string, message: string, help: string}
-     */
     public static function for(int $status): array
     {
         $text = self::TEXTS[$status] ?? self::TEXTS[$status >= 500 ? 500 : 400];
@@ -55,7 +48,7 @@ class FriendlyError
     {
         $exceptions->shouldRenderJsonWhen(fn(Request $request) => $request->expectsJson() || $request->is('mcp'));
 
-        // Database errors repeat the saved values, such as names and emails. Those stay out of the log of the live site.
+        // Database errors can contain names and emails, so keep them out of the live log
         $exceptions->map(QueryException::class, fn(QueryException $e) => config('app.debug') || !$e->getBindings()
             ? $e
             : new ($e::class)($e->getConnectionName(), $e->getSql(), [], new \RuntimeException('Database error ' . $e->getCode(), 0)));
@@ -65,7 +58,7 @@ class FriendlyError
             'route' => request()->route()?->getName() ?? request()->route()?->uri(),
         ]);
 
-        // Someone looks at the log when the site breaks. Mail errors are left out: the warning is an email too.
+        // Mail errors are left out, because the warning is an email too
         $exceptions->report(function (Throwable $e) {
             if (!app()->runningInConsole() || app()->runningUnitTests()) {
                 $e instanceof TransportExceptionInterface
@@ -96,7 +89,7 @@ class FriendlyError
                 app(SecurityAlertService::class)->count("denied|{$user->id}", config('security.alerts.refused_pages'), 'One account tried to open many pages it has no access to.');
             }
 
-            // Laravel's own words can name a class or a table. Validation messages are written for people.
+            // Laravel's messages can show class or table names, so only validation messages are shown
             if ($response instanceof JsonResponse && $status >= 400 && $status !== 422 && !config('app.debug')) {
                 $response->setData(['message' => self::for($status)['message']] + ($status >= 500 ? ['reference' => RequestReference::current()] : []));
             }
@@ -105,9 +98,7 @@ class FriendlyError
         });
     }
 
-    /**
-     * Someone who sent a form goes back to it with everything they typed. All others get the error page.
-     */
+    // Forms go back with what was typed. Other pages show the error page
     private static function answer(Request $request, int $status, array $headers = []): ?Response
     {
         $message = self::for($status)['message'];

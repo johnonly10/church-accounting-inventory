@@ -8,9 +8,7 @@ use App\Http\Services\Privacy\PrivacyRequestService;
 use App\Models\Privacy\PrivacyRequest;
 use Illuminate\Http\Request;
 
-/**
- * The public form for the rights of the Data Privacy Act.
- */
+// The public form for the rights of the Data Privacy Act
 class PrivacyRequestController extends Controller
 {
     public function __construct(private PrivacyRequestService $requests) {}

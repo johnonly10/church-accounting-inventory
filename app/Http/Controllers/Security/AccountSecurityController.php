@@ -10,9 +10,7 @@ use App\Http\Services\Auth\TwoFactorService;
 use App\Models\Security\AuditLog;
 use Illuminate\Http\Request;
 
-/**
- * Password and two-step sign-in of an office account. Every change asks for the current password.
- */
+// Every change asks for the current password
 class AccountSecurityController extends Controller
 {
     public function __construct(private TwoFactorService $twoFactor) {}
@@ -24,7 +22,7 @@ class AccountSecurityController extends Controller
         return view('security.index', [
             'user' => $user,
             'enabled' => $user->hasEnabledTwoFactorAuthentication(),
-            // Started, but the first code was not typed yet.
+            // Started, but the first code was not typed yet
             'waiting' => $user->two_factor_secret && !$user->hasEnabledTwoFactorAuthentication() && $request->session()->has('two_factor_setup'),
             'recoveryCodes' => $request->session()->get('show_recovery_codes') ? $user->recoveryCodes() : [],
             'signIns' => AuditLog::where('user_id', $user->id)->where('action', 'login')->latest('id')->limit(5)->get(),

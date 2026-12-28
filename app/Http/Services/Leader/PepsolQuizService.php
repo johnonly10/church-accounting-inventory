@@ -35,10 +35,6 @@ class PepsolQuizService
             ->withQueryString();
     }
 
-    /**
-     * Everything the edit form needs. Members' answers are deleted together with a question
-     * or option, so the ones that were answered cannot be removed.
-     */
     public function editData(PepsolQuiz $quiz): array
     {
         $quiz->load([
@@ -73,9 +69,7 @@ class PepsolQuizService
         });
     }
 
-    /**
-     * False when members have taken the quiz, so it was kept. The database deletes their results together with it.
-     */
+    // Returns false when members took the quiz, because deleting would remove their results too
     public function delete(PepsolQuiz $quiz): bool
     {
         if ($quiz->attempts()->exists()) {
@@ -87,9 +81,7 @@ class PepsolQuizService
         return true;
     }
 
-    /**
-     * Update the questions and options that were kept, add the new ones and delete the removed ones.
-     */
+    // Update the questions and options that were kept, add the new ones and delete the removed ones
     private function saveQuestions(PepsolQuiz $quiz, array $questions): void
     {
         $keptQuestions = [];
@@ -130,9 +122,7 @@ class PepsolQuizService
         $removedQuestions->delete();
     }
 
-    /**
-     * Stop the save when members already answered what is being removed. The transaction undoes the rest.
-     */
+    // Answered questions cannot be removed. The transaction undoes the rest
     private function refuseIfAnswered($removed, string $what): void
     {
         if ((clone $removed)->has('userAnswers')->exists()) {

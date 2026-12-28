@@ -7,9 +7,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Foreign keys that used to delete finance records together with their parent.
-     */
+    // Foreign keys that used to delete finance records together with their parent
     private array $foreignKeys = [
         ['revenues', 'revenue_collection_id', 'revenue_collections'],
         ['revenues', 'revenue_type_id', 'revenue_types'],
@@ -21,7 +19,7 @@ return new class extends Migration
     {
         $this->replaceForeignKeys('restrict');
 
-        // Bring back collections that were archived while some of their revenues are still active.
+        // Bring back collections that were archived while some of their revenues are still active
         DB::table('revenue_collections')
             ->whereNotNull('deleted_at')
             ->whereIn('id', DB::table('revenues')->whereNull('deleted_at')->select('revenue_collection_id'))

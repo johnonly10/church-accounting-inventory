@@ -10,10 +10,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
-/**
- * A second guard on every upload, before the checks of each form: programs and scripts are refused.
- * This is not a virus scanner.
- */
+// Blocks programs and scripts in every upload. Not a virus scanner
 class RefuseUnsafeFiles
 {
     private const ENDINGS = '/\.(php\d*|phtml|phar|phps|cgi|pl|py|sh|bash|exe|dll|bat|cmd|com|msi|jsp|aspx?|htaccess|htpasswd|ini|shtml?)(\.|$)/i';

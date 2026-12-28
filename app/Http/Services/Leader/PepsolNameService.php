@@ -49,10 +49,7 @@ class PepsolNameService
         $this->deleteUnusedImage($oldImage);
     }
 
-    /**
-     * False when the name still has lessons, so it was kept. The database deletes the lessons
-     * of a name together with it, and the members' progress and quiz results too.
-     */
+    // Returns false when it still has lessons, because the database would delete those too
     public function delete(PepsolName $pepsolName): bool
     {
         if ($pepsolName->lessons()->exists()) {

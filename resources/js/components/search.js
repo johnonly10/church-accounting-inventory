@@ -1,4 +1,4 @@
-// Search box of the public pages. guest.js loads this file the first time the search icon is used.
+// Loaded when the search icon is first used
 import '../../css/pages/search.css';
 
 const dialog = document.getElementById('searchDialog');
@@ -42,7 +42,7 @@ input.addEventListener('input', () => {
     timer = setTimeout(showResults, 250);
 });
 
-// The arrow keys move through the results.
+// The arrow keys move through the results
 dialog.addEventListener('keydown', (event) => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
 
@@ -56,10 +56,10 @@ dialog.addEventListener('keydown', (event) => {
 });
 
 dialog.addEventListener('click', (event) => {
-    // A click on the dialog itself is a click on the dark area around the box.
+    // A click on the dark area
     if (event.target === dialog || event.target.closest('[data-search-close]')) dialog.close();
 
-    // The events are on the homepage, so the page may not change.
+    // The events are on the homepage, so the page may not change
     if (event.target.closest('a[href*="#"]')) dialog.close();
 });
 

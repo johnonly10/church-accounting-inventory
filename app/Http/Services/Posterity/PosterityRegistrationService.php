@@ -36,9 +36,7 @@ class PosterityRegistrationService
         return PosterityRegistration::active()->doesntHave('consent')->whereHas('event', fn($event) => $event->upcoming())->count();
     }
 
-    /**
-     * The registrations of this guardian's children that are not over yet, the nearest first.
-     */
+    // The registrations of this guardian's children that are not over yet, the nearest first
     public function forGuardian(User $guardian): Collection
     {
         return PosterityRegistration::active()
@@ -50,13 +48,11 @@ class PosterityRegistrationService
             ->values();
     }
 
-    /**
-     * Returns the registration, or why the child cannot be registered.
-     */
+    // Returns the registration, or why the child cannot be registered
     public function register(PosterityEvent $event, User $guardian, array $data): PosterityRegistration|string
     {
         $result = DB::transaction(function () use ($event, $guardian, $data) {
-            // Registrations for one event wait for each other, so the last place is given only once.
+            // Registrations for one event wait for each other, so the last place is given only once
             $event = PosterityEvent::lockForUpdate()->findOrFail($event->id);
 
             if ($reason = $event->closedReason()) {
@@ -93,9 +89,7 @@ class PosterityRegistrationService
         return $result;
     }
 
-    /**
-     * The consent goes with it, so a new registration needs a new one.
-     */
+    // The consent goes with it, so a new registration needs a new one
     public function cancel(PosterityRegistration $registration): ?string
     {
         if ($registration->attendance()->exists() || $registration->event->starts_at->isPast()) {

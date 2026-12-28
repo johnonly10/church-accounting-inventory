@@ -12,7 +12,7 @@ return new class extends Migration
 
     public function up(): void
     {
-        // Whole pesos become pesos and centavos. Existing amounts keep their value.
+        // Whole pesos become pesos and centavos. Existing amounts keep their value
         Schema::table('expenses', function (Blueprint $table) {
             $table->decimal('amount', 12, 2)->change();
         });
@@ -26,9 +26,7 @@ return new class extends Migration
         }
     }
 
-    /**
-     * The amount column stays decimal, because changing it back would drop saved centavos.
-     */
+    // The amount column stays decimal, because changing it back would drop saved centavos
     public function down(): void
     {
         foreach ($this->tables as $name) {

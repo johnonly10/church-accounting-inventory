@@ -1,7 +1,7 @@
 @extends('layouts.staff')
 
 @php
-    // Empty values stay in the link, so the PDF covers the same dates as this page.
+    // Empty values stay in the link, so the PDF covers the same dates as this page
     $linkFilters = array_map(fn($value) => $value ?? '', $filters);
     $day = fn($date) => \Illuminate\Support\Carbon::parse($date)->format('F j, Y');
     $period = match (true) {

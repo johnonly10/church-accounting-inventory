@@ -1,4 +1,3 @@
-{{-- Shared by staff, leaders and pastors, each with their own layout --}}
 @extends('layouts.' . strtolower(auth()->user()->roletype))
 
 @section('content')

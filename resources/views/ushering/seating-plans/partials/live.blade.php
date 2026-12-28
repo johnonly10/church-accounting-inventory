@@ -1,4 +1,4 @@
-{{-- The drawing where chairs are marked as occupied. Needs $plan. Used by ushering admins and by members who usher. --}}
+{{-- Used by ushering admins and members who usher --}}
 <div data-seating-live="{{ route('seating-plans.seats', $plan) }}" data-token="{{ csrf_token() }}"
     data-version="{{ $plan->updated_at->timestamp }}">
     <div class="seating-status">
@@ -10,7 +10,7 @@
     <div class="seating-scroll">
         <div data-seating-plan="{{ json_encode(['setup' => $plan->setup, 'sections' => $plan->layout(), 'labels' => \App\Models\Ushering\SeatingPlan::getSections($plan->setup)]) }}"></div>
     </div>
-    {{-- Phones: the drawing is a small map, and the chairs are marked in this list. --}}
+    {{-- On phones, chairs are marked in this list --}}
     <p class="seating-map-hint">Tap a chair on the map to go to its row.</p>
     <div class="seating-list" data-seating-list></div>
 </div>

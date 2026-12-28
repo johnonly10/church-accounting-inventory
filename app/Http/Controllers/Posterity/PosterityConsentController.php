@@ -14,9 +14,6 @@ class PosterityConsentController extends Controller
 {
     public function __construct(private PosterityConsentService $consentService) {}
 
-    /**
-     * What a guardian signed, for the admins.
-     */
     public function show(PosterityConsent $consent)
     {
         Gate::authorize('manage', $consent);

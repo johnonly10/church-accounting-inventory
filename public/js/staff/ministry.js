@@ -1,4 +1,4 @@
-// The song list of a music event: add, remove and move songs. The order on the page is the order that is saved.
+// Song list of a music event. The order on the page is saved
 (function () {
     'use strict';
 
@@ -9,7 +9,7 @@
     var empty = document.querySelector('[data-lineup-empty]');
     var known = JSON.parse(document.querySelector('[data-lineup-songs]').textContent);
 
-    // Give every song a new number, so names stay unique and in order.
+    // Give every song a new number, so names stay unique and in order
     function renumber() {
         Array.prototype.forEach.call(list.children, function (row, index) {
             row.querySelectorAll('[data-name]').forEach(function (input) {
@@ -40,7 +40,7 @@
         renumber();
     });
 
-    // A song that was used before brings its artist and link.
+    // A song that was used before brings its artist and link
     list.addEventListener('change', function (event) {
         if (event.target.getAttribute('data-name') !== 'title') return;
         var song = known.find(function (item) {
@@ -56,7 +56,7 @@
     renumber();
 })();
 
-// The form of a music event: practices, and who is free at the chosen time.
+// Music event form
 (function () {
     'use strict';
 
@@ -72,7 +72,7 @@
         var row = list.lastElementChild;
         var before = row.previousElementSibling;
 
-        // Practices are mostly at the same hour and place, so only the date is left to choose.
+        // Copy the hour and place, so only the date is left to choose
         if (before) {
             ['from', 'to', 'location'].forEach(function (name) {
                 row.querySelector('.practice-' + name + ' input').value = before.querySelector('.practice-' + name + ' input').value;
@@ -93,7 +93,7 @@
     var latest = 0;
     var busy = {};
 
-    // One person plays one instrument and is one of the singers, so a name that is chosen cannot be chosen again there.
+    // Each person has one instrument, so hide names that are already chosen
     function chosenAs(select, person) {
         var other = selects.find(function (item) {
             return item !== select && item.dataset.team === select.dataset.team && item.value === person;
@@ -101,7 +101,7 @@
         return other ? form.querySelector('label[for="' + other.id + '"]').textContent.trim().toLowerCase() : '';
     }
 
-    // Returns the names that had to be taken out of the team.
+    // Returns the names that had to be taken out of the team
     function refresh() {
         var removed = [];
 
@@ -147,7 +147,7 @@
             if (!response.ok) throw new Error(response.status);
             return response.json();
         }).then(function (data) {
-            // A slower answer for an earlier time does not count.
+            // A slower answer for an earlier time does not count
             if (request === latest) apply(data.busy);
         }).catch(function () {
             if (request === latest) note.textContent = 'Could not check who is available. It is checked again when you post.';
@@ -163,7 +163,7 @@
     check();
 })();
 
-// A list of people with a "Select all" box. People who are not available stay out.
+// "Select all" skips people who are not available
 (function () {
     'use strict';
 
@@ -189,7 +189,7 @@
     });
 })();
 
-// The attendance sheet of an event: find a child, fill in the others, and count before saving.
+// Attendance sheet: search, fill in and count
 (function () {
     'use strict';
 
@@ -220,7 +220,7 @@
         none.hidden = rows.some(function (row) { return !row.hidden; });
     });
 
-    // Children without permission stay open, because they may be there but cannot be checked in yet.
+    // Children without permission stay open, because they cannot be checked in yet
     if (rest) rest.addEventListener('click', function () {
         rows.forEach(function (row) {
             var here = row.querySelector('[form="mark"][value="present"]');

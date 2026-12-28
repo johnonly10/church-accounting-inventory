@@ -6,9 +6,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * A person who helps during the service of a seating plan, and when.
- */
+// A person who helps during the service of a seating plan, and when
 class SeatingPlanFacilitator extends Model
 {
     protected $fillable = [
@@ -28,9 +26,7 @@ class SeatingPlanFacilitator extends Model
         return $this->belongsTo(SeatingPlan::class, 'seating_plan_id');
     }
 
-    /**
-     * The time in words. Without a time the person helps during the whole service.
-     */
+    // The time in words. Without a time the person helps during the whole service
     public function timeLabel(): string
     {
         $from = $this->time_from ? Carbon::parse($this->time_from)->format('g:i A') : null;

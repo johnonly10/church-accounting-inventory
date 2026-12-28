@@ -5,9 +5,7 @@ namespace App\Models\Shared;
 use App\Models\Staff\Ministry;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * Whether members can apply to a ministry now, and how many slots are still free.
- */
+// Whether members can apply to a ministry now, and how many slots are still free
 class MinistryOpening extends Model
 {
     protected $fillable = [
@@ -34,9 +32,7 @@ class MinistryOpening extends Model
         return $this->belongsTo(Ministry::class);
     }
 
-    /**
-     * Why nobody can apply now, or null while applications are open.
-     */
+    // Why nobody can apply now, or null while applications are open
     public function closedReason(): ?string
     {
         return match (true) {

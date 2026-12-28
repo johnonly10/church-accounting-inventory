@@ -7,17 +7,17 @@ use DOMElement;
 use DOMNode;
 use DOMText;
 
-/** Turns the <main> element of one of our own pages into Markdown. */
+// Turns the <main> element of one of our own pages into Markdown
 class HtmlToMarkdown
 {
     private const SKIP = ['script', 'style', 'svg', 'noscript', 'template', 'form', 'button', 'select', 'input', 'textarea', 'iframe', 'i', 'img', 'aside'];
 
     private const BLOCKS = ['p', 'div', 'section', 'article', 'header', 'footer', 'nav', 'main', 'figure', 'details', 'summary', 'table', 'tr', 'dl', 'dt', 'dd'];
 
-    // The homepage prints its content twice; the mobile copy is a repeat.
+    // The homepage prints its content twice; the mobile copy is a repeat
     private const SKIP_CLASSES = ['home-mobile-layout'];
 
-    // Event cards and FAQ questions are buttons, but they carry real content.
+    // Event cards and FAQ questions are buttons, but they carry real content
     private const KEEP_CLASSES = ['tour-card', 'faq-card__header'];
 
     public function __construct(private string $origin) {}
@@ -110,7 +110,7 @@ class HtmlToMarkdown
             $href = $this->origin . '/' . ltrim($href, '/');
         }
 
-        // Cards wrap a heading in a link; keep the heading text only.
+        // Cards wrap a heading in a link; keep the heading text only
         $text = trim(preg_replace('/(^|\s)#{1,6}\s/', ' ', $text));
 
         return " [{$text}](" . str_replace([' ', ')'], ['%20', '%29'], $href) . ') ';
@@ -125,7 +125,7 @@ class HtmlToMarkdown
 
         $markdown = preg_replace('/\n{3,}/', "\n\n", implode("\n", $lines));
 
-        // Keep list items together.
+        // Keep list items together
         return trim(preg_replace('/^(- .*)\n\n(?=- )/m', "$1\n", $markdown));
     }
 }

@@ -15,9 +15,6 @@ class ExpenseService
         return Expense::class;
     }
 
-    /**
-     * One page of expenses, with the total of every expense that matches the filters.
-     */
     public function getPaginatedExpenses(Request $request): array
     {
         $query = $this->applyFilters(Expense::with('category'), $request);

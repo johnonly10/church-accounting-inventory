@@ -8,9 +8,7 @@ use App\Models\Leader\Event;
 use App\Models\Media\MediaAssignment;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * A service that needs music. The dance ministry assigns its dancers to the same record.
- */
+// A service that needs music. The dance ministry assigns its dancers to the same record
 class MusicEvent extends Model
 {
     use HasSchedule;
@@ -29,19 +27,13 @@ class MusicEvent extends Model
         'ends_at' => 'datetime',
     ];
 
-    /**
-     * The event of the church, also after it is archived.
-     */
+    // The event of the church, also after it is archived
     public function event()
     {
         return $this->belongsTo(Event::class)->withTrashed();
     }
 
-    /**
-     * The people on the places of the form. Someone with another part, or a fourth singer, is not on it.
-     *
-     * @return array<string, MusicAssignment>
-     */
+    // People in the fixed places of the form
     public function team(): array
     {
         $left = $this->assignments()->with('user')->orderBy('id')->get();
@@ -58,9 +50,7 @@ class MusicEvent extends Model
         return $team;
     }
 
-    /**
-     * The rest of the people, who are not on the places of the form.
-     */
+    // The rest of the people, who are not on the places of the form
     public function others()
     {
         return $this->assignments()->with('user')->whereNotIn('id', collect($this->team())->pluck('id'))->get();

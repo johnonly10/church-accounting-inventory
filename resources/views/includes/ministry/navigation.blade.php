@@ -1,4 +1,3 @@
-{{-- The menu of a ministry. Needs $area, like 'music'. --}}
 @php
     $links = [
         'music' => [

@@ -15,9 +15,7 @@ class LoginService
 
     public function __construct(private TwoFactorService $twoFactor, private AuditLogger $audit) {}
 
-    /**
-     * Check an email and password. Returns the person, or the message to show when it fails.
-     */
+    // Check an email and password. Returns the person, or the message to show when it fails
     public function check(array $credentials, ?string $ip): User|string
     {
         $key = Str::transliterate(Str::lower($credentials['email']) . '|' . $ip);
@@ -40,9 +38,7 @@ class LoginService
         return Auth::getLastAttempted();
     }
 
-    /**
-     * Sign someone in who proved who they are. Returns the page to open.
-     */
+    // Sign someone in who proved who they are. Returns the page to open
     public function signIn(User $user, bool $remember): string
     {
         $remember = $remember && (!$user->worksInOffice() || config('security.remember_office_accounts'));
@@ -59,7 +55,7 @@ class LoginService
         return session()->pull('url.intended', route('home'));
     }
 
-    /** After the right two-step code. */
+    // After the right two-step code
     public function finish(User $user): string
     {
         Auth::login($user, $this->twoFactor->finish());

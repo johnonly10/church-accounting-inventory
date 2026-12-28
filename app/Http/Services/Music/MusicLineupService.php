@@ -8,10 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 class MusicLineupService
 {
-    /**
-     * Save the songs of an event in this order. A song that stays keeps its record,
-     * because dancers can be assigned to it.
-     */
+    // Songs that stay keep their record, because dancers can be assigned to them
     public function save(MusicEvent $event, array $songs): void
     {
         DB::transaction(function () use ($event, $songs) {
@@ -28,17 +25,13 @@ class MusicLineupService
         });
     }
 
-    /**
-     * Songs already used, to suggest while typing.
-     */
+    // Songs already used, to suggest while typing
     public function songs()
     {
         return Song::orderBy('title')->get(['title', 'artist', 'link']);
     }
 
-    /**
-     * The same title and artist is the same song, so it is not saved twice.
-     */
+    // The same title and artist is the same song, so it is not saved twice
     private function song(array $row): Song
     {
         $song = Song::firstOrCreate(['title' => trim($row['title']), 'artist' => $row['artist'] ?? null]);

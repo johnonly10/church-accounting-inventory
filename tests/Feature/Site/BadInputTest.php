@@ -4,13 +4,11 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Tests\Support\World;
 
-/**
- * Nothing a visitor sends may crash a page. An answer of 500 or higher is a crash.
- */
+// Nothing a visitor sends may crash a page. An answer of 500 or higher is a crash
 beforeEach(function () {
     $this->world = World::make();
 
-    /** Send a request as someone who may use the route, and return the crash, if any. */
+    // Send a request as someone who may use the route, and return the crash, if any
     $this->crash = function (string $method, $route, string $url, array $data = []) {
         $role = rolesFor($route)[0] ?? 'MEMBER';
         $this->flushSession();
@@ -22,7 +20,7 @@ beforeEach(function () {
     };
 });
 
-/** The names of the filters on the list pages. */
+// The names of the filters on the list pages
 function filters(): array
 {
     return ['search', 'q', 'status', 'type', 'types', 'category', 'category_id', 'category_code', 'paid', 'passed', 'payment_method', 'beneficiary',
@@ -38,7 +36,7 @@ it('opens every page with broken filters in the address', function (mixed $value
         $crash = ($this->crash)('GET', $route, $url, array_fill_keys(filters(), $value));
 
         if ($crash) {
-            // Find out which filter it is.
+            // Find out which filter it is
             foreach (filters() as $filter) {
                 if ($one = ($this->crash)('GET', $route, $url, [$filter => $value])) {
                     $crashes[] = "[{$filter}] {$one}";
@@ -78,7 +76,7 @@ it('answers "not found" for records that are not there', function () {
     expect($wrong)->toBe([]);
 });
 
-/** The fields of all forms, to fill each of them with the wrong thing. */
+// The fields of all forms, to fill each of them with the wrong thing
 function fields(): array
 {
     return ['name', 'code', 'type', 'email', 'password', 'password_confirmation', 'current_password', 'token', 'message', 'reply_message', 'description',

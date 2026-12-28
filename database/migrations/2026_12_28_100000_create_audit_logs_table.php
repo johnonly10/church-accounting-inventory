@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('audit_logs', function (Blueprint $table) {
             $table->id();
             $table->string('action', 60)->index();
-            // No foreign key: the record must stay when the account is gone.
+            // No foreign key: the record must stay when the account is gone
             $table->unsignedBigInteger('user_id')->nullable()->index();
             $table->string('role', 20)->nullable();
             $table->string('subject_type', 60)->nullable();
@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('ip_address', 45)->nullable();
             $table->string('reference', 20)->nullable();
             $table->dateTime('created_at')->index();
-            // Shows when a row was changed outside the site.
+            // Shows when a row was changed outside the site
             $table->char('signature', 64);
             $table->index(['subject_type', 'subject_id']);
         });

@@ -1,8 +1,4 @@
-/*
-   The icons of the public pages in one small file. An icon that is not in it still shows: the browser
-   then loads Font Awesome's full file (113 KB), so nothing breaks when you use a new one.
-   U+20 (space) must stay in the list: without it browsers load the full file as well.
-*/
+/* Icons of the public pages. Keep U+20 in the list, or browsers load the full font */
 @font-face {
     font-family: 'Font Awesome 7 Free';
     font-style: normal;

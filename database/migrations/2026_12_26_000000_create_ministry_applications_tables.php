@@ -7,12 +7,9 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        // The role that manages the ministry. It stays the same when the ministry gets another name.
+        // The role that manages the ministry. It stays the same when the ministry gets another name
         Schema::table('ministries', function (Blueprint $table) {
             $table->string('roletype', 20)->nullable()->unique();
         });
@@ -20,12 +17,12 @@ return new class extends Migration
         $ushering = DB::table('ministries')->where('name', 'Ushering Ministry')->value('id');
         DB::table('ministries')->where('id', $ushering)->update(['roletype' => 'USHERING']);
 
-        // Whether members can apply now. A ministry has one record.
+        // Whether members can apply now. A ministry has one record
         Schema::create('ministry_openings', function (Blueprint $table) {
             $table->id();
             $table->foreignId('ministry_id')->unique()->constrained('ministries')->cascadeOnDelete();
             $table->boolean('is_open')->default(false);
-            // Slots still free. Accepting someone takes one.
+            // Slots still free. Accepting someone takes one
             $table->unsignedInteger('slots')->default(0);
             $table->dateTime('closes_at')->nullable();
             $table->text('message')->nullable();
@@ -50,9 +47,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('ministry_applications');

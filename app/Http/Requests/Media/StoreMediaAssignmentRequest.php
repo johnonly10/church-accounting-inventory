@@ -14,9 +14,7 @@ class StoreMediaAssignmentRequest extends FormRequest
         return $this->user()->can('manage', MediaAssignment::class);
     }
 
-    /**
-     * The list has events of the website, like "3", and services of the music ministry, like "service-3".
-     */
+    // Website events look like "3", music services like "service-3"
     protected function prepareForValidation(): void
     {
         $chosen = $this->input('event_id');

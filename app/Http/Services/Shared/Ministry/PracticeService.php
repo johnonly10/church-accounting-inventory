@@ -11,23 +11,16 @@ use Illuminate\Notifications\Notification;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Practices and who came. The music and dance ministries extend this with their own records.
- */
+// Shared by the music and dance ministries
 abstract class PracticeService
 {
     public function __construct(protected NotificationSender $sender) {}
 
     abstract public function role(): string;
 
-    /**
-     * @return class-string<Practice>
-     */
     abstract protected function model(): string;
 
-    /**
-     * The assignments of this ministry to music events.
-     */
+    // The assignments of this ministry to music events
     abstract protected function assignment(): string;
 
     abstract protected function notification(Practice $practice): Notification;
@@ -48,9 +41,7 @@ abstract class PracticeService
         return $this->model()::upcoming()->with('musicEvent')->orderBy('starts_at')->limit($limit)->get();
     }
 
-    /**
-     * Music events to practice for. The one a practice already has is always there.
-     */
+    // Music events to practice for. The one a practice already has is always there
     public function eventOptions(?Practice $practice = null): Collection
     {
         return MusicEvent::where(fn($query) => $query->upcoming())
@@ -60,10 +51,7 @@ abstract class PracticeService
             ->mapWithKeys(fn($event) => [$event->id => "{$event->name} ({$event->starts_at->format('M j, Y')})"]);
     }
 
-    /**
-     * Who is expected: the people assigned to the event, or the whole ministry when nobody is assigned.
-     * Someone who already has an attendance stays in the list.
-     */
+    // The people assigned to the event, or the whole ministry when nobody is assigned
     public function people(Practice $practice): Collection
     {
         $assigned = $practice->music_event_id
@@ -83,9 +71,7 @@ abstract class PracticeService
         return $practice;
     }
 
-    /**
-     * People get an email only when the time or the place is different.
-     */
+    // People get an email only when the time or the place is different
     public function update(Practice $practice, array $data): Practice
     {
         $practice->update($data);
@@ -97,9 +83,6 @@ abstract class PracticeService
         return $practice;
     }
 
-    /**
-     * @param  array<int, ?string>  $attendance  status by user, empty when not marked
-     */
     public function saveAttendance(Practice $practice, array $attendance): void
     {
         $expected = $this->people($practice)->modelKeys();
@@ -120,9 +103,7 @@ abstract class PracticeService
         $practice->delete();
     }
 
-    /**
-     * Practices this person is expected at, for their own schedule.
-     */
+    // Practices this person is expected at, for their own schedule
     public function forUser(User $user): Collection
     {
         $practices = $this->model()::upcoming()->with('musicEvent')
@@ -134,7 +115,7 @@ abstract class PracticeService
             ->groupBy('music_event_id');
         $serves = User::servingIn($this->role())->whereKey($user->id)->exists();
 
-        // The same rule as people(), without asking the database again for every practice.
+        // The same rule as people(), without asking the database again for every practice
         return $practices->filter(function ($practice) use ($assigned, $serves, $user) {
             $people = $assigned->get($practice->music_event_id);
 

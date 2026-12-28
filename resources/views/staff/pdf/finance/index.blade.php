@@ -197,16 +197,6 @@
             text-transform: uppercase;
         }
 
-        /* .type-revenue {
-            background-color: #d1fae5;
-            color: #065f46;
-        }
-
-        .type-expense {
-            background-color: #fee2e2;
-            color: #991b1b;
-        } */
-
         .payment-badge {
             display: inline-block;
             padding: 2px 6px;
@@ -215,16 +205,6 @@
             font-weight: bold;
             text-transform: uppercase;
         }
-
-        /* .payment-online {
-            background-color: #dbeafe;
-            color: #1e40af;
-        }
-
-        .payment-cash {
-            background-color: #fef3c7;
-            color: #92400e;
-        } */
 
         .beneficiary-badge {
             display: inline-block;
@@ -286,7 +266,6 @@
                 </td>
 
                 <td class="logo" style="text-align:right;">
-                    <!-- Right logo space if needed -->
                 </td>
             </tr>
         </table>
@@ -294,36 +273,6 @@
 
     <div class="report-title">Finance Report</div>
 
-    <!-- Summary Cards -->
-    {{-- <div class="summary-container">
-        <div class="summary-card summary-revenue">
-            <div class="summary-label">Total Revenue</div>
-            <div class="summary-value">₱{{ number_format((float) $totalRevenue, 2) }}</div>
-            <div class="muted">Income</div>
-        </div>
-
-        <div class="summary-card summary-expense">
-            <div class="summary-label">Total Expense</div>
-            <div class="summary-value">₱{{ number_format((float) $totalExpense, 2) }}</div>
-            <div class="muted">Outflow</div>
-        </div>
-
-        <div class="summary-card summary-net">
-            <div class="summary-label">Net Income</div>
-            <div class="summary-value">
-                {{ $netIncome >= 0 ? '+' : '' }}₱{{ number_format((float) $netIncome, 2) }}
-            </div>
-            <div class="muted">{{ $netIncome >= 0 ? 'Surplus' : 'Deficit' }}</div>
-        </div>
-
-        <div class="summary-card summary-count">
-            <div class="summary-label">Total Records</div>
-            <div class="summary-value">{{ $financeRecords->count() }}</div>
-            <div class="muted">Transactions</div>
-        </div>
-    </div> --}}
-
-    <!-- Report Information -->
     <div class="info-container">
         <div class="info-row">
             <span class="info-label">Report Generated</span>
@@ -354,7 +303,6 @@
         </div>
     </div>
 
-    <!-- Finance Table -->
     <table class="report-table">
         <thead>
             <tr>
@@ -425,7 +373,6 @@
             @endforelse
 
             @if ($financeRecords->count() > 0)
-                <!-- Revenue Total -->
                 <tr class="total-row">
                     @php
                         $colspanForLabel = 4;
@@ -442,7 +389,6 @@
                     </td>
                 </tr>
 
-                <!-- Expense Total -->
                 <tr class="total-row">
                     <td colspan="{{ $colspanForLabel }}">
                         <strong>Total Expense</strong>
@@ -452,7 +398,6 @@
                     </td>
                 </tr>
 
-                <!-- Net Income -->
                 <tr class="total-row" style="background-color: #f0f9ff;">
                     <td colspan="{{ $colspanForLabel }}">
                         <strong>Net Income</strong>

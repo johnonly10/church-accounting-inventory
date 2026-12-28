@@ -1,10 +1,8 @@
-// Pepsol quiz result
-
-// The answers kept while taking the quiz are no longer needed.
+// The answers kept while taking the quiz are no longer needed
 try {
     localStorage.removeItem(window.pageData.answersKey);
 } catch (error) {
-    // Storage is blocked, so nothing was kept.
+    // Storage is blocked, so nothing was kept
 }
 
 document.addEventListener('DOMContentLoaded', function() {

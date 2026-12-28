@@ -6,9 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateTaskRequest extends FormRequest
 {
-    /**
-     * The controller checks whose task it is.
-     */
+    // The controller checks whose task it is
     public function authorize(): bool
     {
         return true;

@@ -6,9 +6,7 @@ use App\Models\Concerns\HasSchedule;
 use App\Models\Music\MusicEvent;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * A practice of a ministry. It can prepare for a music event.
- */
+// A practice of a ministry. It can prepare for a music event
 abstract class Practice extends Model
 {
     use HasSchedule;
@@ -47,9 +45,7 @@ abstract class Practice extends Model
         return 'Practice' . ($this->musicEvent ? ' for ' . $this->musicEvent->name : '');
     }
 
-    /**
-     * Opens Google Calendar with this practice filled in. The person only has to press Save.
-     */
+    // Opens Google Calendar with this practice filled in. The person only has to press Save
     public function googleCalendarUrl(string $ministry, string $details = ''): string
     {
         return 'https://calendar.google.com/calendar/render?' . http_build_query(array_filter([

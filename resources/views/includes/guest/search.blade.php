@@ -1,4 +1,4 @@
-{{-- The search box opened by every link with data-search-open, see resources/js/components/search.js --}}
+{{-- Opened by links with data-search-open --}}
 <dialog class="sr sr-dialog" id="searchDialog" aria-label="Search the site" data-url="{{ route('search.suggest') }}">
     <form action="{{ route('search') }}" method="GET" role="search" class="sr-form" data-search-form>
         <i class="fas fa-search" aria-hidden="true"></i>

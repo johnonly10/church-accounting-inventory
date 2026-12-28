@@ -5,9 +5,7 @@ namespace App\Models\Posterity;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * One email to a guardian about attendance, and whether it was sent.
- */
+// One email to a guardian about attendance, and whether it was sent
 class PosterityAttendanceNotification extends Model
 {
     protected $fillable = [

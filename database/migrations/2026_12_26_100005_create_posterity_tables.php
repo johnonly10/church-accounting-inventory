@@ -6,9 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('posterity_events', function (Blueprint $table) {
@@ -25,7 +22,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // A child. The guardian is the member who registered the child.
+        // A child. The guardian is the member who registered the child
         Schema::create('posterity_participants', function (Blueprint $table) {
             $table->id();
             $table->foreignId('guardian_id')->constrained('users')->cascadeOnDelete();
@@ -46,7 +43,7 @@ return new class extends Migration
             $table->unique(['posterity_event_id', 'posterity_participant_id'], 'posterity_registration_unique');
         });
 
-        // What the guardian agreed to, in the words they saw.
+        // What the guardian agreed to, in the words they saw
         Schema::create('posterity_consents', function (Blueprint $table) {
             $table->id();
             $table->foreignId('posterity_registration_id')->unique()->constrained('posterity_registrations')->cascadeOnDelete();
@@ -67,7 +64,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Every email to a guardian about attendance, and whether it was sent.
+        // Every email to a guardian about attendance, and whether it was sent
         Schema::create('posterity_attendance_notifications', function (Blueprint $table) {
             $table->id();
             $table->foreignId('posterity_attendance_id')->constrained('posterity_attendances', indexName: 'posterity_notification_attendance_foreign')->cascadeOnDelete();
@@ -79,9 +76,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('posterity_attendance_notifications');

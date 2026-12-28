@@ -27,9 +27,7 @@ class StoreMusicAssignmentRequest extends FormRequest
         ];
     }
 
-    /**
-     * One person plays one instrument at an event. Singing next to it is fine.
-     */
+    // One person plays one instrument at an event. Singing next to it is fine
     private function oneInstrument(string $attribute, mixed $value, Closure $fail): void
     {
         $instruments = array_map('strtolower', MusicAssignment::INSTRUMENTS);

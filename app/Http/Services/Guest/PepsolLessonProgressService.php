@@ -7,9 +7,7 @@ use App\Models\Leader\PepsolLesson;
 use App\Models\Member\PepsolUserLessonProgress;
 use App\Models\User;
 
-/**
- * Each method returns the kind of message to show ("success", "info" or "error") and its text.
- */
+// Each method returns the kind of message to show ("success", "info" or "error") and its text
 class PepsolLessonProgressService
 {
     public function __construct(private CertificateService $certificates) {}

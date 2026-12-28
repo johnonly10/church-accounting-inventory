@@ -5,11 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Foundation\Http\Middleware\TransformsRequest;
 
-/**
- * Keeps two kinds of input away from the pages, which bots send often and which only gave errors:
- * letters the database cannot save, and lists in the address, like ?search[]=x.
- * No page of this site reads a list from the address. Lists in forms are not touched.
- */
+// Bots send letters the database cannot save and lists in the address. Both only gave errors
 class CleanInput extends TransformsRequest
 {
     public function handle($request, Closure $next)

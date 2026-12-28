@@ -11,17 +11,10 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
-/**
- * A member earns the certificate of a pepsol by completing all of its lessons and passing all of its quizzes.
- * It is saved at that moment and stays, also when the pepsol gets new lessons, is changed or is deleted.
- */
+// Earned by finishing all lessons and passing all quizzes. It stays when the module changes
 class CertificateService
 {
-    /**
-     * The member's certificates, and how far they are with every other published pepsol.
-     *
-     * @return array{certificates: Collection, inProgress: Collection}
-     */
+    // The member's certificates, and how far they are with every other published pepsol
     public function overview(User $user): array
     {
         $has = PepsolCertificate::where('user_id', $user->id)->whereNotNull('pepsol_id')->pluck('pepsol_id');
@@ -31,7 +24,7 @@ class CertificateService
             ->orderBy('id')
             ->get());
 
-        // Also saves one that was earned without a new lesson or quiz, such as when a leader removes a quiz.
+        // Also saves certificates earned when a leader removed a quiz
         [$earned, $inProgress] = $progress->partition(fn($item) => $item->earnedAt !== null);
         $earned->each(fn($item) => $this->save($user, $item));
 
@@ -41,9 +34,7 @@ class CertificateService
         ];
     }
 
-    /**
-     * Save the certificate if this member has just earned it. Returns it only when it is new.
-     */
+    // Save the certificate if this member has just earned it. Returns it only when it is new
     public function award(User $user, ?Pepsol $pepsol): ?PepsolCertificate
     {
         if ($user->roletype !== 'MEMBER' || $pepsol?->status !== 'published' || $this->of($user, $pepsol)) {
@@ -107,7 +98,7 @@ class CertificateService
             $done = $lessonDates->only($lessons);
             $passed = $quizDates->only($quizzes);
 
-            // Without a quiz there is no test to pass, so there is no certificate yet.
+            // Without a quiz there is no test to pass, so there is no certificate yet
             $earned = $quizzes && $done->count() === count($lessons) && $passed->count() === count($quizzes);
 
             return (object) [

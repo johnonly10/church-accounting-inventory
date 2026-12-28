@@ -14,15 +14,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
-/**
- * Two example members who completed every lesson that has a quiz:
- *
- *   member@example.com   passed every quiz, so they have the certificate
- *   member2@example.com  did not pass any quiz, so they have no certificate and can try again
- *
- * Run it alone with: php artisan db:seed --class=PepsolProgressSeeder
- * Running it again resets the lessons, quizzes and certificates of these two members only.
- */
+// Two sample members, one passed and one did not. Run it alone, it resets only these two
 class PepsolProgressSeeder extends Seeder
 {
     public function run(CertificateService $certificates): void
@@ -73,9 +65,7 @@ class PepsolProgressSeeder extends Seeder
         $lessons->pluck('pepsol')->unique('id')->each(fn($pepsol) => $certificates->award($user, $pepsol));
     }
 
-    /**
-     * One submitted attempt with an answer for every question: all right, or too few to pass.
-     */
+    // One submitted attempt with an answer for every question: all right, or too few to pass
     private function takeQuiz(User $user, PepsolQuiz $quiz, bool $pass, Carbon $startedAt): void
     {
         $total = $quiz->questions->sum('points');
@@ -83,7 +73,7 @@ class PepsolProgressSeeder extends Seeder
         $answers = [];
 
         foreach ($quiz->questions as $question) {
-            // A member who does not pass stays 20% below the passing score.
+            // A member who does not pass stays 20% below the passing score
             $right = $pass || ($score + $question->points) / max(1, $total) * 100 <= $quiz->passing_score - 20;
             $option = $question->options->firstWhere('is_correct', $right);
             $score += $right ? $question->points : 0;

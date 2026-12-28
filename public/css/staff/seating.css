@@ -1,6 +1,6 @@
-/* Seating plans: the form and the drawing of the room. Loaded after staff.css. */
+/* Seating plan form and drawing. Loaded after staff.css */
 
-/* ---------- Form ---------- */
+/* Form */
 .seating-setups {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -62,7 +62,7 @@
     min-width: 120px;
 }
 
-/* ---------- Drawing ---------- */
+/* Drawing */
 .seating-scroll {
     margin-top: 12px;
     overflow: auto;
@@ -113,7 +113,7 @@
     display: none;
 }
 
-/* The sides share what is left equally, so the aisles of all rows stay in one line. */
+/* The sides share what is left equally, so the aisles of all rows stay in one line */
 .seating-row {
     display: grid;
     grid-template-columns: 32px 1fr auto 1fr 32px;
@@ -191,7 +191,7 @@ button.seating-chair {
     font-weight: 600;
 }
 
-/* Chairs are big enough for a finger on tablets. Phones use the list below the drawing. */
+/* Big enough for a finger on tablets */
 @media (pointer: coarse) and (min-width: 768px) {
     [data-seating-live] .seating-room {
         --unit: 42px;
@@ -202,7 +202,7 @@ button.seating-chair {
     }
 }
 
-/* The thick edge is the back of the chair. */
+/* The thick edge is the back of the chair */
 .seating-area--main .seating-chair,
 .seating-area--bottom .seating-chair {
     border-bottom-width: 3px;
@@ -234,7 +234,7 @@ button.seating-chair {
     height: 36px;
 }
 
-/* Podium at the side: it touches the left wall, with the worship team and the chairs around it */
+/* Podium at the side */
 .seating-room--side {
     display: grid;
     grid-template-columns: auto 1fr;
@@ -305,7 +305,7 @@ button.seating-chair {
     display: none;
 }
 
-/* ---------- Phones ---------- */
+/* Phones */
 @media (max-width: 767.98px) {
     .seating-setups {
         grid-template-columns: minmax(0, 1fr);
@@ -319,12 +319,12 @@ button.seating-chair {
         margin: 0 auto;
     }
 
-    /* The seats come first on this page. The links above the title lead back. */
+    /* The seats come first on this page. The links above the title lead back */
     .seating-page .mp-side {
         display: none;
     }
 
-    /* The count stays in view while going through the rows. */
+    /* The count stays in view while going through the rows */
     .seating-status {
         position: sticky;
         top: 58px;
@@ -340,7 +340,7 @@ button.seating-chair {
         font-size: 16px;
     }
 
-    /* Without this the count cannot stay in view. */
+    /* Without this the count cannot stay in view */
     .staff-shell :has([data-seating-live]) {
         overflow: visible;
     }
@@ -428,7 +428,7 @@ button.seating-chair {
         font-weight: 600;
     }
 
-    /* Each line of the form becomes a small card, with the headings next to the fields. */
+    /* Each line of the form becomes a small card, with the headings next to the fields */
     .seating-cards {
         overflow: visible;
     }
@@ -512,7 +512,7 @@ button.seating-chair {
     }
 }
 
-/* ---------- Print: only the plan ---------- */
+/* Print: only the plan */
 @media print {
     @page {
         size: landscape;

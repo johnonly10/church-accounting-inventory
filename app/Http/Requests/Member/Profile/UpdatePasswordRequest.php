@@ -7,7 +7,7 @@ use Illuminate\Validation\Rules\Password;
 
 class UpdatePasswordRequest extends FormRequest
 {
-    /** The profile page reads these errors from their own bag. */
+    // The profile page reads these errors from their own bag
     protected $errorBag = 'password';
 
     public function authorize(): bool

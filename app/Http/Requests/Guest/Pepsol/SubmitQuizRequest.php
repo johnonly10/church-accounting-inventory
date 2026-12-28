@@ -7,9 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class SubmitQuizRequest extends FormRequest
 {
-    /**
-     * Only the member who started the attempt can submit it, and only once.
-     */
+    // Only the member who started the attempt can submit it, and only once
     public function authorize(PepsolQuizService $quizzes): bool
     {
         $quizzes->ensureAttempt(

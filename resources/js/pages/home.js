@@ -1,5 +1,3 @@
-// Homepage
-
 // Broken images: hide the icon and let the container's brand color show
 (function() {
     const home = document.getElementById('ewmcHome');
@@ -14,7 +12,7 @@
     });
 })();
 
-// Links to /#events, such as from the search: phones and wide screens have their own events section
+// Phones and wide screens have their own events section
 (function() {
     function showEvents() {
         if (location.hash !== '#events') return;
@@ -107,7 +105,7 @@
             preventScroll: true
         });
 
-        // Fade out, load the next photo, then swap. A newer click cancels an older load.
+        // Fade out, load the next photo, then swap. A newer click cancels an older load
         const id = ++request;
         const card = cards[current];
         mainImg.classList.add('loading');

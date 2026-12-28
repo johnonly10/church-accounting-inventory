@@ -6,9 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UpdatePosterityParticipantRequest extends FormRequest
 {
-    /**
-     * The details of a child, also used when a new child is registered.
-     */
+    // The details of a child, also used when a new child is registered
     public const RULES = [
         'name' => 'required|string|max:255',
         'birthdate' => 'required|date|before:today|after:-22 years',

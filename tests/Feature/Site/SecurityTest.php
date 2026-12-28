@@ -12,7 +12,7 @@ beforeEach(function () {
 });
 
 it('has a CSRF check on every form', function () {
-    // Laravel skips this check in tests, so the guard itself is asked here.
+    // Laravel skips this check in tests, so the guard itself is asked here
     $open = collect(['POST', 'PUT', 'PATCH', 'DELETE'])->flatMap(fn($method) => siteRoutes($method))
         ->reject(fn($route) => in_array('web', $route->gatherMiddleware(), true) && !in_array('web', $route->excludedMiddleware(), true))
         ->map->uri()->unique()->values()->all();
@@ -79,7 +79,7 @@ it('keeps members away from the records of other members', function () {
         expect([$url, in_array($status, [403, 404], true) ? 'refused' : $status])->toBe([$url, 'refused']);
     }
 
-    // The profile pages ignore the number in the address and always use the own profile.
+    // The profile pages ignore the number in the address and always use the own profile
     $member = $w->users['MEMBER'];
     $this->get("/member/profiles/{$member->id}/edit")->assertOk()->assertDontSee($member->email);
     $this->put("/member/profiles/{$member->id}", ['name' => 'Stolen']);
@@ -88,7 +88,7 @@ it('keeps members away from the records of other members', function () {
     expect($w->child->fresh()->getAttributes())->toBe($before)->and($w->mediaTask->fresh()->status)->not->toBe('done');
 });
 
-/** A real file. The fake ones of Laravel read their kind from the name. */
+// A real file. The fake ones of Laravel read their kind from the name
 function upload(string $name, string $content): UploadedFile
 {
     $path = tempnam(sys_get_temp_dir(), 'up');

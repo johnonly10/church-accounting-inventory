@@ -7,9 +7,6 @@ use App\Http\Requests\Member\Ministry\UpdateTaskRequest;
 use App\Http\Services\Member\MinistryScheduleService;
 use Illuminate\Support\Facades\Gate;
 
-/**
- * Members report on their tasks.
- */
 class MMinistryScheduleController extends Controller
 {
     public function __construct(private MinistryScheduleService $scheduleService) {}

@@ -10,9 +10,6 @@ use App\Models\Posterity\PosterityParticipant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
-/**
- * Admins read the details of the children. Guardians keep them up to date.
- */
 class PosterityParticipantController extends Controller
 {
     public function __construct(private PosterityParticipantService $participantService, private AuditLogger $audit) {}

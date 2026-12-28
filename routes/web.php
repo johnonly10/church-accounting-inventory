@@ -69,7 +69,6 @@ use Illuminate\Support\Facades\Route;
 
 
 
-// Route::get('/', fn() => redirect()->route('login'));
 // Public pages: also available as Markdown, see the middleware
 Route::middleware(AgentFriendly::class)->group(function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -337,13 +336,13 @@ Route::middleware(['auth', 'roletype:STAFF'])->prefix('staff')->name('staff.')->
     Route::patch('expense/{id}/restore', [ExpenseController::class, 'restore'])->name('expenses.restore');
     Route::delete('expense/{id}/force-delete', [ExpenseController::class, 'forceDelete'])->name('expenses.forceDelete');
 
-    // MAIN DASHBOARD
+    // Dashboard
     Route::resource('finance-dashboard', FinanceDashboardController::class)->only(['index'])->names('finance-dashboard');
 
-    // IMAGES
+    // Images
 
 
-    // SIGNATURES
+    // Signatures
     Route::resource('signatures', SignatureController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::get('signatures-archives', [SignatureController::class, 'archived'])->name('signatures.archived');
     Route::patch('signatures/{signature}/archive', [SignatureController::class, 'archive'])->name('signatures.archive');
@@ -358,23 +357,22 @@ Route::middleware(['auth', 'roletype:STAFF'])->prefix('staff')->name('staff.')->
     Route::get('finance-reports', [FinanceReportController::class, 'index'])->name('finance-reports.index');
 
 
-    // PDF FOR Expenses
+    // Expenses PDF
     Route::get('expense-reports/pdf', [ExpensePDFController::class, 'index'])->name('expense-reports.pdf');
-    // PDF FOR REVENUES
+    // Revenues PDF
     Route::get('revenues-reports/pdf', [RevenuePDFController::class, 'index'])->name('revenues-reports.pdf');
-    // PDF FOR FINANCE
+    // Finance PDF
     Route::get('finance-report/pdf', [FinancePDFController::class, 'index'])->name('finance-report.pdf');
 
 
-    // Rrevenue Cash Count
+    // Revenue Cash Count
     Route::resource('revenue-cash-counts', RevenueCashCountController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::get('revenueCashCount', [RevenueCashCountController::class, 'archived'])->name('revenue-cash-counts.archived');
     Route::patch('revenueCashCounts/{revenueCashCounts}/archived', [RevenueCashCountController::class, 'archive'])->name('revenue-cash-counts.archive');
     Route::patch('revenueCashCounts/{id}/restore', [RevenueCashCountController::class, 'restore'])->name('revenue-cash-counts.restore');
     Route::delete('revenueCashCounts/{id}/force-delete', [RevenueCashCountController::class, 'forceDelete'])->name('revenue-cash-counts.forceDelete');
 
-    // ADMIN PROFILE
-    // Route::resource('profile', ProfileController::class);
+    // Admin profile
 });
 
 // Ministries: each has its own file

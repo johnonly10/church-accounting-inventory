@@ -7,15 +7,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Tells browsers what the pages of this site may do.
- */
+// Tells browsers what the pages of this site may do
 class SecurityHeaders
 {
-    /**
-     * The pages have scripts and styles inside them, so 'unsafe-inline' is needed for now.
-     * Everything from other addresses is refused, except pictures and videos in lessons.
-     */
+    // The pages have inline scripts and styles, so 'unsafe-inline' is still needed
     private const CSP = [
         "default-src 'self'",
         "script-src 'self' 'unsafe-inline'",
@@ -52,12 +47,12 @@ class SecurityHeaders
 
         $mode = config('security.headers.csp');
 
-        // While "npm run dev" runs, scripts come from its own address.
+        // While "npm run dev" runs, scripts come from its own address
         if ($mode !== 'off' && !Vite::isRunningHot()) {
             $headers->set($mode === 'report' ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy', implode('; ', self::CSP));
         }
 
-        // On a shared computer, the Back button must not show the pages of someone who signed out.
+        // On a shared computer, the Back button must not show the pages of someone who signed out
         if ($request->hasSession() && $request->user() && !in_array(AgentFriendly::class, $request->route()?->gatherMiddleware() ?? [], true)) {
             $headers->set('Cache-Control', 'no-store, private');
         }

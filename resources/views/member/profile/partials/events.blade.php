@@ -1,4 +1,4 @@
-{{-- The events the member joined, by year. Needs $joinedEvents, $eventYears and $eventYear. --}}
+{{-- Newest first. Without a year, all events are shown --}}
 <section class="pp-card" aria-labelledby="events-title">
     <div class="mp-head">
         <h2 class="pp-section-title" id="events-title">My events</h2>

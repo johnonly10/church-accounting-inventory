@@ -11,14 +11,12 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
-        // Uploads of the tests go to a folder of their own, not to the pictures of the site.
+        // Uploads of the tests go to a folder of their own, not to the pictures of the site
         $this->app->usePublicPath(storage_path('framework/testing/public'));
         $this->withoutVite();
     }
 
-    /**
-     * Checked before RefreshDatabase starts: the tests empty the database, so they only run on one that is made for testing.
-     */
+    // Tests empty the database, so only allow one made for testing
     protected function setUpTraits()
     {
         $database = config('database.connections.' . config('database.default') . '.database');

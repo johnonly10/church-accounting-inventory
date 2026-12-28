@@ -7,9 +7,6 @@ use App\Http\Services\Shared\Ministry\MinistryMemberService;
 use App\Models\User;
 use Illuminate\Http\Request;
 
-/**
- * The people of a ministry. Each ministry extends this with its own service.
- */
 abstract class MinistryMemberController extends Controller
 {
     public function __construct(protected MinistryMemberService $memberService) {}
@@ -18,7 +15,7 @@ abstract class MinistryMemberController extends Controller
     {
         $members = $this->memberService->getPaginatedMembers($request);
 
-        // The list got shorter since this address was opened.
+        // The list got shorter since this address was opened
         if ($members->isEmpty() && $members->currentPage() > 1) {
             return redirect($members->url($members->lastPage()));
         }

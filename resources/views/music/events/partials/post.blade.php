@@ -1,4 +1,3 @@
-{{-- The team, practices and songs of an event. Needs $people, $team, $others and $songs, and $event or null. --}}
 @php
     $practices = session()->hasOldInput() ? (old('practices') ?: []) : ($event?->practices ?? collect())->map(fn($practice) => [
         'id' => $practice->id,
@@ -8,7 +7,7 @@
         'location' => $practice->location,
     ])->all();
 @endphp
-{{-- Sent when every line is removed, so an empty list is saved as empty. --}}
+{{-- Sent when every line is removed, so an empty list is saved as empty --}}
 <input type="hidden" name="practices" value="">
 <input type="hidden" name="songs" value="">
 <h2 class="staff-section-title">Team</h2>

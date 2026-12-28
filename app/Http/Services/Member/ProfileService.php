@@ -25,9 +25,6 @@ class ProfileService
         private MinistryScheduleService $schedule,
     ) {}
 
-    /**
-     * Everything on the profile page: the member's details, lessons, quizzes and events.
-     */
     public function overview(User $user, ?string $tab, int $year = 0): array
     {
         $user->load(['department', 'leader', 'ministry', 'pepsolType']);
@@ -61,14 +58,11 @@ class ProfileService
         ];
     }
 
-    /**
-     * The lists on the edit form.
-     */
     public function choices(User $user): array
     {
         $ministries = $this->options(Ministry::class, $user->ministry_id);
 
-        // Members join these ministries with an application. Their own ministry stays in the list.
+        // Members join these ministries with an application. Their own ministry stays in the list
         $ministries->forget(Ministry::withApplications()->pluck('id')->diff([$user->ministry_id])->all());
 
         return [
@@ -98,10 +92,7 @@ class ProfileService
         $this->deletePhoto($oldPhoto);
     }
 
-    /**
-     * The events the member joined, the latest first. The year is the year the event takes place;
-     * a year without events shows all of them.
-     */
+    // Newest first. Without a year, all events are shown
     private function events(User $user, int $year): array
     {
         $events = $user->joinedEvents()->orderByDesc('start_at')->get();
@@ -115,9 +106,7 @@ class ProfileService
         ];
     }
 
-    /**
-     * One row for each quiz the member has started, the latest first.
-     */
+    // One row for each quiz the member has started, the latest first
     private function quizzes(User $user)
     {
         return PepsolUserQuizAttempt::with(['quiz.lesson.name', 'quiz.lesson.pepsol'])
@@ -144,10 +133,7 @@ class ProfileService
             ->values();
     }
 
-    /**
-     * Everything that can be chosen, plus the member's own choice when it has been archived since,
-     * so saving the form does not clear it.
-     */
+    // Keeps the saved choice in the list, even when it is archived
     private function options(string $model, ?int $current)
     {
         return $model::withTrashed()
@@ -160,7 +146,7 @@ class ProfileService
     {
         $name = time() . '_' . $user->id . '_' . Str::random(8) . '.' . $photo->extension();
 
-        // Saved where the site reads it. On this site public/storage is a folder of its own, not a link.
+        // public/storage is a real folder on this site, not a link
         $photo->move(public_path('storage/' . self::PHOTOS), $name);
 
         return self::PHOTOS . '/' . $name;

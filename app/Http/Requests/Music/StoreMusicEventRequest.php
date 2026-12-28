@@ -11,9 +11,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
-/**
- * A new event with its team, practices and songs in one go. Only the event itself is required.
- */
+// Only the event itself is required
 class StoreMusicEventRequest extends FormRequest
 {
     public function authorize(): bool
@@ -57,7 +55,7 @@ class StoreMusicEventRequest extends FormRequest
             $busy = $availability->busy($start, Carbon::parse($this->input('ends_at')), array_unique($team), $this->route('event'));
             $taken = [];
 
-            // Who already plays something that is not on the form, like a second drummer.
+            // Who already plays something that is not on the form, like a second drummer
             $plays = ($this->route('event')?->others() ?? collect())->whereIn('part', MusicAssignment::INSTRUMENTS)->pluck('part', 'user_id')->all();
 
             foreach ($team as $slot => $id) {
@@ -79,7 +77,7 @@ class StoreMusicEventRequest extends FormRequest
             }
 
             foreach ($this->input('practices') ?? [] as $i => $practice) {
-                // A practice that is already saved can stay where it is.
+                // A practice that is already saved can stay where it is
                 if (empty($practice['id']) && Carbon::parse("{$practice['date']} {$practice['to']}")->gt($start)) {
                     $validator->errors()->add("practices.{$i}.date", 'A practice must be before the event.');
                 }

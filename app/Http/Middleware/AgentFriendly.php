@@ -8,10 +8,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Advertises machine-readable resources on the public pages, and answers with
- * Markdown when a client prefers it (Accept: text/markdown).
- */
+// Serves public pages as Markdown to clients that ask for it
 class AgentFriendly
 {
     public function handle(Request $request, Closure $next): Response

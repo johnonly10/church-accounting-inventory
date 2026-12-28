@@ -6,9 +6,7 @@ use App\Http\Requests\Staff\User\StoreUserRequest as StaffStoreUserRequest;
 use App\Models\User;
 use Illuminate\Validation\Rule;
 
-/**
- * The same form staff use, plus the role. Not every role has a position.
- */
+// The same form staff use, plus the role. Not every role has a position
 class StoreUserRequest extends StaffStoreUserRequest
 {
     public function rules(): array

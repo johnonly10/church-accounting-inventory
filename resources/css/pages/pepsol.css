@@ -1,19 +1,6 @@
-/* ==========================================================
-   GUEST PEPSOL PAGES
-   index, lesson, details, quiz-intro, quiz-take, quiz-result
+/* Pepsol pages */
 
-   1. Tokens and base        5. Lesson page
-   2. Shared components      6. Quiz overview
-   3. Module index           7. Quiz questions
-   4. Lesson list            8. Quiz results
-                             9. Tablet, 10. Mobile, 11. Motion
-
-   The page header is <x-hero-section>, see css/components/hero-section.css
-
-   Colors, type and radiuses match the homepage.
-   ========================================================== */
-
-/* ---------- 1. Tokens and base ---------- */
+/* 1. Tokens and base */
 .ewmc-pepsol,
 .pp-swal {
     --ew-indigo: #6366f1;
@@ -52,7 +39,7 @@
     line-height: 1.65;
 }
 
-/* :where() keeps these resets easy to override: any class below wins */
+/* :where() makes these easy to override */
 .ewmc-pepsol :where(h1, h2, h3, h4, p, ul, ol, dl, dt, dd, figure, fieldset, legend, blockquote) {
     margin: 0;
     padding: 0;
@@ -115,7 +102,7 @@
     gap: 48px;
 }
 
-/* ---------- 2. Shared components ---------- */
+/* 2. Shared components */
 .pp-badge {
     display: inline-flex;
     align-items: center;
@@ -392,7 +379,7 @@ select.pp-field {
     gap: 10px;
 }
 
-/* ---------- 3. Module index ---------- */
+/* 3. Module index */
 .pp-filter-group + .pp-filter-group {
     margin-top: 28px;
     padding-top: 28px;
@@ -693,7 +680,7 @@ select.pp-field {
     gap: 10px;
 }
 
-/* ---------- 4. Lesson list ---------- */
+/* 4. Lesson list */
 .pp-progress {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -800,7 +787,7 @@ select.pp-field {
     inset: 0;
 }
 
-/* ---------- 5. Lesson page ---------- */
+/* 5. Lesson page */
 .pp-side__toggle {
     display: none;
 }
@@ -1143,7 +1130,7 @@ select.pp-field {
     text-align: right;
 }
 
-/* ---------- 6. Quiz overview ---------- */
+/* 6. Quiz overview */
 .pp-stats {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1291,7 +1278,7 @@ select.pp-field {
     margin-top: 28px;
 }
 
-/* ---------- 7. Quiz questions ---------- */
+/* 7. Quiz questions */
 .quiz-progress-bar {
     margin-bottom: 32px;
 }
@@ -1595,7 +1582,7 @@ select.pp-field {
     animation: spin .8s linear infinite;
 }
 
-/* ---------- 8. Quiz results ---------- */
+/* 8. Quiz results */
 .pp-result {
     margin-bottom: 40px;
 }
@@ -1811,7 +1798,7 @@ select.pp-field {
     text-decoration: underline;
 }
 
-/* ---------- 9. Tablet (up to 1024px) ---------- */
+/* 9. Tablet (up to 1024px) */
 @media (max-width: 1199.98px) {
     .pp-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1937,7 +1924,7 @@ select.pp-field {
     }
 }
 
-/* ---------- 10. Mobile (320px to 767px) ---------- */
+/* 10. Mobile (320px to 767px) */
 @media (max-width: 767px) {
     .pp-wrap {
         padding: 0 20px;
@@ -2229,7 +2216,7 @@ select.pp-field {
     }
 }
 
-/* ---------- 11. Motion (only when the visitor allows it) ---------- */
+/* 11. Motion (only when the visitor allows it) */
 @media (prefers-reduced-motion: no-preference) {
     .skeleton-card {
         animation: ppShimmer 1.4s linear infinite;

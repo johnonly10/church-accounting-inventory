@@ -5,17 +5,14 @@ namespace Database\Seeders;
 use App\Models\Leader\Event;
 use Illuminate\Database\Seeder;
 
-/**
- * Sample details for the events of EventSeeder. Run it after that one.
- * Only empty details are filled in, so it never replaces what staff or leaders typed.
- */
+// Run after EventSeeder. Only fills in empty details
 class EventDetailSeeder extends Seeder
 {
     public function run(): void
     {
         foreach ($this->details() as $name => $details) {
             foreach (Event::where('name', $name)->get() as $event) {
-                // Joining closes at the end of the day before the event.
+                // Joining closes at the end of the day before the event
                 if ($details['capacity'] !== null) {
                     $details['join_until'] = $event->start_at->copy()->subDay()->setTime(23, 59);
                 }
@@ -29,9 +26,7 @@ class EventDetailSeeder extends Seeder
         }
     }
 
-    /**
-     * No fee means the event is free, and no capacity means there is no limit.
-     */
+    // No fee means the event is free, and no capacity means there is no limit
     private function details(): array
     {
         return [

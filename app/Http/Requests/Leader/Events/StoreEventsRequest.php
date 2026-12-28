@@ -6,19 +6,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreEventsRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
         return [
@@ -32,9 +24,7 @@ class StoreEventsRequest extends FormRequest
         ] + $this->detailRules('ends_at');
     }
 
-    /**
-     * The optional details. $end is the field or the date that joining cannot go past.
-     */
+    // The optional details. $end is the field or the date that joining cannot go past
     protected function detailRules(string $end): array
     {
         return [

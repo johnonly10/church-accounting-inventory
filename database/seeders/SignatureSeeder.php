@@ -9,9 +9,6 @@ use App\Models\Staff\Signature;
 
 class SignatureSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         $signatures = [

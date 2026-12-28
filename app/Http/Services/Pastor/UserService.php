@@ -6,9 +6,7 @@ use App\Http\Services\Staff\UserService as StaffUserService;
 use App\Models\User;
 use Illuminate\Http\Request;
 
-/**
- * Pastors manage every account and choose its role. Lists and search are the same as for staff.
- */
+// Same as the staff version, plus roles
 class UserService extends StaffUserService
 {
     public function applyFilter($query, Request $request)

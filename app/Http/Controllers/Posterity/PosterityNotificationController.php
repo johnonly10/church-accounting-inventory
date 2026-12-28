@@ -7,9 +7,6 @@ use App\Http\Services\Posterity\PosterityNotificationService;
 use App\Models\Posterity\PosterityAttendanceNotification;
 use Illuminate\Http\Request;
 
-/**
- * The emails to guardians about attendance.
- */
 class PosterityNotificationController extends Controller
 {
     public function __construct(private PosterityNotificationService $notificationService) {}

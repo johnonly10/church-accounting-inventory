@@ -1,4 +1,4 @@
-{{-- The details of a child. Needs $child or null, and $required: false when another child can be chosen instead. --}}
+{{-- Needs $child or null --}}
 @foreach ([
     'name' => ['Full name of the child', 'text', 255, null],
     'birthdate' => ['Birthdate', 'date', null, null],

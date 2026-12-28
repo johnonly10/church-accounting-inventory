@@ -9,9 +9,7 @@ use App\Notifications\Posterity\PosterityAttendanceAbsentNotification;
 use App\Notifications\Posterity\PosterityAttendancePresentNotification;
 use Illuminate\Http\Request;
 
-/**
- * Emails to guardians about attendance. Each one is recorded, so an admin can see which did not arrive.
- */
+// Every email is recorded, so failed ones can be found
 class PosterityNotificationService
 {
     public function __construct(private NotificationSender $sender) {}
@@ -40,9 +38,7 @@ class PosterityNotificationService
         ]));
     }
 
-    /**
-     * Try an email again. Not when it arrived, and not when the child was marked differently since.
-     */
+    // Skipped when it already arrived or the child was marked differently
     public function resend(PosterityAttendanceNotification $record): ?string
     {
         if ($record->state === 'sent') {
@@ -66,7 +62,7 @@ class PosterityNotificationService
                 ? new PosterityAttendancePresentNotification($record->attendance)
                 : new PosterityAttendanceAbsentNotification($record->attendance);
 
-            // Stays failed when sending stops halfway.
+            // Stays failed when sending stops halfway
             $record->update(['state' => 'failed']);
             $record->user->notify($notification);
             $record->update(['state' => 'sent', 'sent_at' => now()]);

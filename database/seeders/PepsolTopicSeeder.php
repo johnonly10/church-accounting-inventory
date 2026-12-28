@@ -8,9 +8,6 @@ use Illuminate\Database\Seeder;
 
 class PepsolTopicSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         $pepsolTopics = [

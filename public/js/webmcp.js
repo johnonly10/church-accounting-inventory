@@ -1,5 +1,4 @@
-// Offers the site's read-only MCP tools to agents running in the browser (WebMCP).
-// Browsers without WebMCP support skip this file's work entirely.
+// Offers the read-only MCP tools to agents in the browser (WebMCP)
 (function () {
     const modelContext = navigator.modelContext || document.modelContext;
     const source = document.getElementById('webmcp-tools');

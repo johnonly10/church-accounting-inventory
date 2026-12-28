@@ -21,9 +21,7 @@ class EventController extends Controller
         return view('guest.events.show', $this->eventService->details($event, $request->user()));
     }
 
-    /**
-     * Only reached when signed in: visitors sign in first, then come back to the event.
-     */
+    // Only reached when signed in: visitors sign in first, then come back to the event
     public function signIn(Event $event)
     {
         return redirect()->route('events.show', $event->slug);

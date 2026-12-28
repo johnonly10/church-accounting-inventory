@@ -7,10 +7,7 @@ use App\Models\User;
 
 class ContactService
 {
-    /**
-     * Save a message for the leaders. The name and email are always those of the signed-in person.
-     * False when messages cannot be saved on this site yet.
-     */
+    // Uses the name and email of the account. Returns false when messages cannot be saved
     public function send(User $user, string $message): bool
     {
         if (!Contact::ready()) {

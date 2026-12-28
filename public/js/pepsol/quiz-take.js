@@ -1,5 +1,3 @@
-// Pepsol quiz take
-
 let currentQuestion = 0;
 const totalQuestions = window.pageData.totalQuestions;
 let answeredQuestions = new Set();
@@ -248,7 +246,7 @@ function announceToScreenReader(message) {
     }, 50);
 }
 
-// Answers are kept in this browser until the quiz is submitted, so a closed page can be continued.
+// Answers stay in this browser until the quiz is submitted
 const answersKey = window.pageData.answersKey;
 
 function keepAnswers() {
@@ -256,12 +254,12 @@ function keepAnswers() {
     try {
         localStorage.setItem(answersKey, JSON.stringify(chosen));
     } catch (error) {
-        // Storage is blocked. The quiz still works.
+        // Storage is blocked. The quiz still works
     }
 }
 
 function restoreAnswers() {
-    // After an error the page already shows what was sent.
+    // After an error the page already shows what was sent
     if (!document.querySelector('.option-radio:checked')) {
         try {
             JSON.parse(localStorage.getItem(answersKey) || '[]').forEach(id => {
@@ -269,7 +267,7 @@ function restoreAnswers() {
                 if (radio) radio.checked = true;
             });
         } catch (error) {
-            // Nothing usable was kept.
+            // Nothing usable was kept
         }
     }
 

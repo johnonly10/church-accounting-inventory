@@ -2,7 +2,7 @@
     'entity' => 'null',
 ])
 
-{{-- Back office pages use the small messages in public/js/staff/dialogs.js. Public pages keep the large popup. --}}
+{{-- Office pages use dialogs.js instead --}}
 @once
     @if (request()->routeIs('staff.*', 'leader.*', 'pastor.*', 'ushering.*', 'music.*', 'dance.*', 'media.*', 'maintenance.*', 'posterity.*', 'profile.*', 'security.*'))
     @push('scripts')

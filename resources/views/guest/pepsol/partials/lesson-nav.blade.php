@@ -1,10 +1,4 @@
-{{--
-    Numbered lesson list with quiz links, shared by the lesson and quiz overview pages.
-    A plain sidebar on desktop; folds behind a button on phones and tablets.
-
-    activeLessonId  id of the highlighted lesson, or null
-    activeQuizId    id of the highlighted quiz, or null
---}}
+{{-- Lesson list. Folds behind a button on phones --}}
 <aside class="pp-side">
     <button type="button" class="pp-side__toggle" id="lessonNavToggle" aria-expanded="false"
         aria-controls="lessonNavPanel">

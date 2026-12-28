@@ -1,5 +1,3 @@
-// Quiz form: create and edit. The parts that differ are in the pages.
-
 function toggleSection(headerEl) {
     const icon = headerEl.querySelector('[data-open]');
     const isOpen = icon.dataset.open === 'true';

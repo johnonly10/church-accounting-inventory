@@ -8,9 +8,6 @@ use App\Http\Services\Auth\LoginService;
 use App\Http\Services\Auth\TwoFactorService;
 use App\Http\Services\Leader\ImageService;
 
-/**
- * The second step of signing in.
- */
 class TwoFactorChallengeController extends Controller
 {
     public function __construct(private TwoFactorService $twoFactor, private LoginService $loginService, private ImageService $imageService) {}

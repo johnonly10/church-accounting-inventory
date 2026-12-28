@@ -13,9 +13,7 @@ class PosterityParticipantPolicy extends MinistryPolicy
         return 'POSTERITY';
     }
 
-    /**
-     * Guardians change the details of their own children only.
-     */
+    // Guardians change the details of their own children only
     public function update(User $user, PosterityParticipant $participant): bool
     {
         return $participant->guardian_id === $user->id;

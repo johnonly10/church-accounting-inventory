@@ -25,10 +25,7 @@ class ReportFilterRequest extends FormRequest
         ];
     }
 
-    /**
-     * A report opened without dates shows the current month.
-     * Dates that are present but empty mean "all dates".
-     */
+    // No dates given: this month. Empty dates: all dates
     protected function prepareForValidation(): void
     {
         if (! $this->has('date_from') && ! $this->has('date_to')) {
@@ -50,9 +47,6 @@ class ReportFilterRequest extends FormRequest
         }
     }
 
-    /**
-     * The filters in use, ready to pass to the report service and to the PDF link.
-     */
     public function filters(): array
     {
         return array_merge(
@@ -61,9 +55,7 @@ class ReportFilterRequest extends FormRequest
         );
     }
 
-    /**
-     * The same filters for links. Empty values are kept, so "all dates" is not read as "this month".
-     */
+    // Empty values are kept, so "all dates" does not become "this month"
     public function linkQuery(): array
     {
         return array_map(fn($value) => $value ?? '', $this->filters());

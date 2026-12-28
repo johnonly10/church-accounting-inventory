@@ -1,5 +1,4 @@
 @php
-    // By ministry: what we believe, the journey, what we do together, and the last line.
     [$belief, $journey, $together, $closing] = [
         'DANCE' => [
             'We believe that every talent is a gift from God, and every willing heart has a beautiful purpose in His kingdom.',

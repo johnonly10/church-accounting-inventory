@@ -1,13 +1,10 @@
-/*
- * The office pages of every role on phones and tablets. Loaded after staff.css by includes/office/head.
- * Laptop and desktop screens do not use anything in this file.
- */
+/* Phones and tablets only. Loaded after staff.css */
 .staff-shell .staff-filters__toggle,
 .staff-shell .staff-menu-close {
     display: none;
 }
 
-/* ---------- Tablets and phones: the menu slides in ---------- */
+/* Menu on tablets and phones */
 @media screen and (max-width: 991.98px) {
     .staff-shell .header_iner {
         padding: 8px 16px;
@@ -36,7 +33,7 @@
         left: 0;
         width: min(300px, 86vw);
         transform: translateX(-102%);
-        /* Links of a closed menu cannot be reached with the keyboard. */
+        /* Links of a closed menu cannot be reached with the keyboard */
         visibility: hidden;
         transition: transform .25s, visibility .25s;
         overscroll-behavior: contain;
@@ -96,7 +93,7 @@
     }
 }
 
-/* ---------- Phones ---------- */
+/* Phones */
 @media screen and (max-width: 767.98px) {
     .staff-shell .main_content .main_content_iner {
         padding: 16px 12px;
@@ -140,7 +137,7 @@
         padding: 14px;
     }
 
-    /* Forms with more boxes around them do not lose space to double margins. */
+    /* Forms with more boxes around them do not lose space to double margins */
     .staff-shell .main_content_iner .white_card_body > .card-body {
         padding-left: 0;
         padding-right: 0;
@@ -172,7 +169,7 @@
         display: none;
     }
 
-    /* Fields: iPhones zoom in on a field with letters smaller than 16px. */
+    /* 16px text, so iPhones do not zoom in */
     .staff-shell .form-control,
     .staff-shell .form-select {
         min-height: 44px;
@@ -203,7 +200,7 @@
         white-space: normal;
     }
 
-    /* The other buttons, such as "Choose image" and those of the lesson and quiz editors. */
+    /* The other buttons, such as "Choose image" and those of the lesson and quiz editors */
     .staff-shell .main_content_iner .btn:not(.position-absolute) {
         display: inline-flex;
         align-items: center;
@@ -231,7 +228,7 @@
         overflow-wrap: anywhere;
     }
 
-    /* The buttons of a list and of a form share the full width. */
+    /* The buttons of a list and of a form share the full width */
     .staff-card__buttons,
     .staff-form-actions,
     .staff-report-bar > div,
@@ -305,7 +302,7 @@
         min-height: 48px;
     }
 
-    /* ---------- Filters: search stays, the rest opens with a button ---------- */
+    /* Filters */
     .staff-filters {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -334,7 +331,7 @@
         display: none;
     }
 
-    /* ---------- Lists: each line becomes a card. staff.js adds the class and the headings. ---------- */
+    /* Lists as cards */
     .staff-shell .table.staff-cards,
     .staff-cards > tbody,
     .staff-cards > tfoot {
@@ -343,7 +340,7 @@
     }
 
     .staff-cards > thead {
-        /* Hidden for the eyes only. */
+        /* Hidden for the eyes only */
         position: absolute;
         width: 1px;
         height: 1px;
@@ -429,7 +426,7 @@
         display: flex !important;
     }
 
-    /* The icons get their name next to them. */
+    /* The icons get their name next to them */
     .staff-cards .staff-actions .btn {
         display: inline-flex;
         align-items: center;
@@ -451,7 +448,7 @@
         text-align: center;
     }
 
-    /* ---------- Page numbers ---------- */
+    /* Page numbers */
     .staff-shell .pagination {
         flex-wrap: wrap;
         gap: 6px;
@@ -467,7 +464,7 @@
         border-radius: 8px;
     }
 
-    /* ---------- Add Revenue ---------- */
+    /* Add Revenue */
     .staff-entry-table > thead {
         display: none;
     }
@@ -508,7 +505,7 @@
         height: 44px;
     }
 
-    /* ---------- Messages ---------- */
+    /* Messages */
     .staff-dialog .swal2-actions > button {
         flex: 1;
     }

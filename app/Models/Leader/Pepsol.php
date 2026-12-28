@@ -50,9 +50,7 @@ class Pepsol extends Model
         ];
     }
 
-    /**
-     * The name used when asking to confirm a delete, so it is clear how much goes with it.
-     */
+    // The name used when asking to confirm a delete, so it is clear how much goes with it
     public function label(): string
     {
         $lessons = $this->lessons->count();

@@ -16,7 +16,7 @@ use Laravel\Fortify\Fortify;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /** Records about people and money: every change is written in the audit log. */
+    // Records about people and money: every change is written in the audit log
     private const AUDITED = [
         Models\User::class,
         Models\Shared\MinistryApplication::class,
@@ -33,21 +33,15 @@ class AppServiceProvider extends ServiceProvider
         Models\Privacy\PrivacyRequest::class,
     ];
 
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
-        // The site has its own login pages. Fortify's own pages have no views here and only gave errors.
+        // The site has its own login pages, so Fortify's are turned off
         Fortify::ignoreRoutes();
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        // "npm run dev" writes public/hot. When it is uploaded by mistake, the live site must still use its own built files.
+        // The live site must ignore public/hot, even when it is uploaded by mistake
         if ($this->app->isProduction()) {
             Vite::useHotFile(storage_path('framework/vite.hot'));
         }
@@ -61,8 +55,8 @@ class AppServiceProvider extends ServiceProvider
             $model::observe(AuditObserver::class);
         }
 
-        // All ministries share one application model, so each has a gate of its own.
-        // The policies of the other models are found by Laravel through their names.
+        // All ministries share one application model, so each has a gate of its own
+        // The policies of the other models are found by Laravel through their names
         Gate::define('ushering.applications', [Policies\Ushering\ApplicationPolicy::class, 'manage']);
         Gate::define('music.applications', [Policies\Music\MusicApplicationPolicy::class, 'manage']);
         Gate::define('dance.applications', [Policies\Dance\DanceApplicationPolicy::class, 'manage']);

@@ -9,10 +9,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
-/**
- * The whole church on one page. Finance and learning numbers come from the staff and leader
- * dashboards, so a pastor always sees the same totals as they do.
- */
+// Uses the staff and leader dashboards, so the totals always match
 class DashboardService
 {
     public function __construct(
@@ -36,9 +33,7 @@ class DashboardService
         ];
     }
 
-    /**
-     * Every role, also the ones nobody has yet.
-     */
+    // Every role, also the ones nobody has yet
     private function usersByRole(): Collection
     {
         $totals = User::toBase()->selectRaw('roletype, COUNT(*) as total')->groupBy('roletype')->pluck('total', 'roletype');
@@ -58,9 +53,7 @@ class DashboardService
             ->values();
     }
 
-    /**
-     * Accounts added in each of the last six months.
-     */
+    // Accounts added in each of the last six months
     private function newUsers(): array
     {
         $start = CarbonImmutable::now()->startOfMonth()->subMonths(5);
