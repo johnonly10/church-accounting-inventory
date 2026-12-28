@@ -32,8 +32,8 @@
                 <label for="privacy" style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer; line-height: 1.5;">
                     <input type="checkbox" id="privacy" name="privacy" value="1" required @checked(old('privacy'))
                         style="appearance: auto; flex: none; width: 20px; height: 20px; min-height: 0; margin: 2px 0 0; padding: 0; accent-color: #4f46e5;">
-                    <span>I have read the <a href="{{ route('privacy') }}" target="_blank" class="lp-link">Privacy Policy</a> and agree that the church
-                        uses my details as it says there, and I accept the <a href="{{ route('terms') }}" target="_blank" class="lp-link">Terms and Conditions</a>.</span>
+                    <span class="lp-terms">I have read the <a href="{{ route('privacy') }}" target="_blank">Privacy Policy</a> and agree that the church
+                        uses my details as it says there, and I accept the <a href="{{ route('terms') }}" target="_blank">Terms and Conditions</a>.</span>
                 </label>
                 @error('privacy')
                     <div class="lp-field-error" role="alert">

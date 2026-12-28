@@ -12,15 +12,15 @@
         $logo = \App\Models\Leader\Image::where('type', 'logo')->where('is_active', true)->first();
     @endphp
 
-    <nav class="sidebar">
+    <nav class="sidebar" id="office-menu" aria-label="Menu">
         <div class="logo d-flex justify-content-between align-items-center">
             <a class="large_logo" href="{{ route(auth()->user()->homeRoute()) }}">
                 <img src="{{ asset($logo?->path ?: 'Images/logo.png') }}" alt="Logo">
             </a>
 
-            <div class="sidebar_close_icon d-lg-none">
-                <i class="ti-close"></i>
-            </div>
+            <button type="button" class="staff-menu-close" aria-label="Close the menu">
+                <i class="fas fa-xmark" aria-hidden="true"></i>
+            </button>
         </div>
 
         <ul id="sidebar_menu">

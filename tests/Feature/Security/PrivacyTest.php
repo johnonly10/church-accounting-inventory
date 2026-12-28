@@ -59,12 +59,12 @@ it('keeps medical notes only with permission', function () {
     expect(AuditLog::where('action', 'consent.given')->where('subject_type', 'PosterityParticipant')->count())->toBe(1);
 });
 
-it('opens the legal pages, marks what the church must confirm, and keeps the old addresses', function () {
+it('opens the legal pages, without notes for the church, and keeps the old addresses', function () {
     foreach (['privacy-policy', 'terms-and-conditions', 'cookie-policy', 'copyright', 'community-guidelines', 'data-privacy-requests'] as $page) {
-        $this->get("/{$page}")->assertOk()->assertSee('Draft.');
+        $this->get("/{$page}")->assertOk()->assertDontSee('Draft.')->assertDontSee('To be confirmed');
     }
 
-    $this->get('/privacy-policy')->assertSee('To be confirmed by the church');
+    $this->get('/privacy-policy')->assertSee('Hostinger')->assertDontSee('How long we keep it');
     $this->get('/privacy')->assertRedirect('/privacy-policy');
     $this->get('/terms')->assertRedirect('/terms-and-conditions');
 });

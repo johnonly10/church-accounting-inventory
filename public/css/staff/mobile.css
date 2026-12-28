@@ -1,0 +1,515 @@
+/*
+ * The office pages of every role on phones and tablets. Loaded after staff.css by includes/office/head.
+ * Laptop and desktop screens do not use anything in this file.
+ */
+.staff-shell .staff-filters__toggle,
+.staff-shell .staff-menu-close {
+    display: none;
+}
+
+/* ---------- Tablets and phones: the menu slides in ---------- */
+@media screen and (max-width: 991.98px) {
+    .staff-shell .header_iner {
+        padding: 8px 16px;
+    }
+
+    .staff-shell .main_content .main_content_iner {
+        padding: 20px 16px;
+    }
+
+    .staff-shell .staff-menu-open,
+    .staff-shell .staff-menu-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        background: #fff;
+        border: 1px solid var(--st-border);
+        border-radius: 8px;
+        color: #374151;
+        font-size: 16px;
+    }
+
+    .staff-shell .sidebar {
+        left: 0;
+        width: min(300px, 86vw);
+        transform: translateX(-102%);
+        /* Links of a closed menu cannot be reached with the keyboard. */
+        visibility: hidden;
+        transition: transform .25s, visibility .25s;
+        overscroll-behavior: contain;
+        padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+
+    .staff-shell .sidebar.active_sidebar {
+        transform: none;
+        visibility: visible;
+    }
+
+    .staff-shell .sidebar .logo {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 10px 14px;
+    }
+
+    .staff-shell .sidebar .logo .large_logo img {
+        width: auto;
+        max-width: 170px;
+        max-height: 56px;
+    }
+
+    .staff-shell .sidebar #sidebar_menu > li > a {
+        min-height: 46px;
+        align-items: center;
+        font-size: 15px;
+    }
+
+    .staff-shell .sidebar #sidebar_menu > li ul li a,
+    .staff-shell .sidebar #sidebar_menu > li ul li:last-child a {
+        padding: 12px 10px !important;
+        font-size: 14.5px;
+    }
+
+    .staff-shell.has-open-menu {
+        overflow: hidden;
+    }
+
+    .staff-shell.has-open-menu::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 998;
+        background: rgba(17, 24, 39, .5);
+    }
+
+    .staff-shell .staff-profile .profile_info_iner {
+        width: 220px;
+    }
+
+    .staff-shell .staff-profile .profile_info_details a,
+    .staff-shell .staff-profile .profile_info_details button {
+        min-height: 44px;
+        font-size: 15px;
+    }
+}
+
+/* ---------- Phones ---------- */
+@media screen and (max-width: 767.98px) {
+    .staff-shell .main_content .main_content_iner {
+        padding: 16px 12px;
+    }
+
+    .staff-profile__text {
+        min-width: 0;
+    }
+
+    .staff-profile__text strong {
+        max-width: 46vw;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .staff-page-title {
+        font-size: 21px;
+        overflow-wrap: anywhere;
+    }
+
+    .staff-shell .page_title_box {
+        gap: 4px;
+        margin-bottom: 14px;
+    }
+
+    .staff-shell .page_title_box nav,
+    .staff-shell .page_title_box h1 {
+        flex-basis: 100%;
+    }
+
+    .staff-card__bar {
+        padding: 14px;
+    }
+
+    .staff-card__head {
+        padding: 16px 14px 0;
+    }
+
+    .staff-shell .staff-card .white_card_body {
+        padding: 14px;
+    }
+
+    /* Forms with more boxes around them do not lose space to double margins. */
+    .staff-shell .main_content_iner .white_card_body > .card-body {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .staff-shell .main_content_iner .page-shell {
+        padding: 0 !important;
+    }
+
+    .staff-shell .ewm-toggle-icon,
+    .staff-shell .part-chevron {
+        flex: none;
+    }
+
+    .staff-shell .form-check {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        padding-left: 0;
+    }
+
+    .staff-shell .form-check .form-check-input {
+        float: none;
+        margin: 0;
+    }
+
+    .staff-card__buttons:not(:has(*)) {
+        display: none;
+    }
+
+    /* Fields: iPhones zoom in on a field with letters smaller than 16px. */
+    .staff-shell .form-control,
+    .staff-shell .form-select {
+        min-height: 44px;
+        font-size: 16px;
+    }
+
+    .staff-shell input[type="file"].form-control {
+        line-height: 42px;
+    }
+
+    .staff-shell input[type="file"].form-control::file-selector-button {
+        height: 42px;
+    }
+
+    .staff-shell input[type="checkbox"],
+    .staff-shell input[type="radio"] {
+        flex: none;
+        min-width: 20px;
+        min-height: 20px;
+    }
+
+    .staff-shell .staff-btn {
+        min-height: 44px;
+        height: auto;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        line-height: 1.2;
+        white-space: normal;
+    }
+
+    /* The other buttons, such as "Choose image" and those of the lesson and quiz editors. */
+    .staff-shell .main_content_iner .btn:not(.position-absolute) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .staff-shell .add-block-btn {
+        min-height: 44px;
+    }
+
+    .staff-shell .main_content_iner .btn.position-absolute {
+        min-width: 40px;
+        min-height: 40px;
+    }
+
+    .staff-shell .main_content_iner .btn[hidden],
+    .staff-shell .main_content_iner .btn.d-none {
+        display: none !important;
+    }
+
+    .staff-shell .ministry-table--cards td {
+        overflow-wrap: anywhere;
+    }
+
+    /* The buttons of a list and of a form share the full width. */
+    .staff-card__buttons,
+    .staff-form-actions,
+    .staff-report-bar > div,
+    .staff-dash-bar > div:last-child {
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    .staff-card__buttons > .staff-btn,
+    .staff-form-actions > .staff-btn,
+    .staff-form-actions > form,
+    .staff-report-bar > div > .staff-btn,
+    .staff-dash-bar > div:last-child > .staff-btn {
+        flex: 1 1 130px;
+    }
+
+    .staff-form-actions > form > .staff-btn {
+        width: 100%;
+    }
+
+    .staff-report-bar {
+        flex-wrap: wrap;
+        gap: 8px 16px;
+    }
+
+    .staff-period {
+        display: flex;
+        width: 100%;
+    }
+
+    .staff-period a {
+        flex: 1;
+        padding: 11px 6px;
+        text-align: center;
+    }
+
+    .staff-running-total {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .staff-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .staff-stat {
+        padding: 12px 14px;
+    }
+
+    .staff-stat strong {
+        font-size: 18px;
+        overflow-wrap: anywhere;
+    }
+
+    .staff-stat:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    .staff-details {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .staff-count-groups {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .staff-todo {
+        min-height: 48px;
+    }
+
+    /* ---------- Filters: search stays, the rest opens with a button ---------- */
+    .staff-filters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        flex: 1 1 100%;
+        gap: 10px;
+    }
+
+    .staff-filters__item .form-control,
+    .staff-filters__item .form-select,
+    .staff-filters__item--search .form-control {
+        width: 100%;
+    }
+
+    .staff-filters__item--search,
+    .staff-filters__error,
+    .staff-filters__toggle,
+    .staff-filters [data-clear] {
+        grid-column: 1 / -1;
+    }
+
+    .staff-shell .is-folding .staff-filters__toggle {
+        display: inline-flex;
+    }
+
+    .staff-filters.is-folding:not(.is-open) .staff-filters__item:not(.staff-filters__item--search) {
+        display: none;
+    }
+
+    /* ---------- Lists: each line becomes a card. staff.js adds the class and the headings. ---------- */
+    .staff-shell .table.staff-cards,
+    .staff-cards > tbody,
+    .staff-cards > tfoot {
+        display: block;
+        width: 100%;
+    }
+
+    .staff-cards > thead {
+        /* Hidden for the eyes only. */
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .staff-cards > tbody > tr,
+    .staff-cards > tfoot > tr {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 12px;
+        padding: 12px 14px;
+        background: #fff;
+        border: 1px solid var(--st-border);
+        border-radius: 10px;
+    }
+
+    .staff-cards > tbody > tr[hidden],
+    .staff-cards td.is-blank {
+        display: none !important;
+    }
+
+    .staff-cards > tfoot > tr {
+        background: var(--st-surface);
+    }
+
+    .staff-shell .staff-cards.table > :not(caption) > tr > * {
+        position: relative;
+        display: block;
+        width: auto;
+        min-height: 32px;
+        padding: 5px 0 5px 35%;
+        background: none;
+        border: 0;
+        font-size: 14.5px;
+        text-align: left;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+    }
+
+    .staff-cards td[data-title]::before {
+        content: attr(data-title);
+        position: absolute;
+        top: 5px;
+        left: 0;
+        width: 32%;
+        color: var(--st-muted);
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+    .staff-shell .staff-cards.table > :not(caption) > tr > .staff-cards__title {
+        order: -1;
+        min-height: 0;
+        padding: 0 0 6px;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .staff-shell .staff-cards.table > :not(caption) > tr > .staff-cards__wide {
+        padding-left: 0;
+    }
+
+    .staff-shell .staff-cards.table > tbody > tr > .staff-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        order: 9;
+        margin-top: 8px;
+        padding: 10px 0 0;
+        border-top: 1px solid var(--st-border);
+    }
+
+    .staff-cards .staff-actions > *,
+    .staff-cards .staff-actions form > .btn {
+        flex: 1 1 100px;
+    }
+
+    .staff-cards .staff-actions > form {
+        display: flex !important;
+    }
+
+    /* The icons get their name next to them. */
+    .staff-cards .staff-actions .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        background: var(--st-surface);
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .staff-cards .staff-actions .btn[title]::after {
+        content: attr(title);
+    }
+
+    .staff-shell .staff-cards.table > tbody > tr > .staff-empty {
+        padding: 24px 0;
+        text-align: center;
+    }
+
+    /* ---------- Page numbers ---------- */
+    .staff-shell .pagination {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .staff-shell .pagination .page-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        margin: 0;
+        border-radius: 8px;
+    }
+
+    /* ---------- Add Revenue ---------- */
+    .staff-entry-table > thead {
+        display: none;
+    }
+
+    .staff-entry-table,
+    .staff-entry-table > tbody {
+        display: block;
+    }
+
+    .staff-entry-table > tbody > tr {
+        display: grid;
+        grid-template-columns: 26px minmax(0, 1fr) 44px;
+        gap: 8px;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--st-border);
+    }
+
+    .staff-shell .staff-entry-table.table > tbody > tr > td {
+        display: block;
+        width: auto;
+        padding: 0;
+        border: 0;
+    }
+
+    .staff-entry-table > tbody > tr > .staff-entry-amount {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .staff-entry-table > tbody > tr > .staff-actions {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    .staff-entry-table .staff-actions .btn {
+        width: 44px;
+        height: 44px;
+    }
+
+    /* ---------- Messages ---------- */
+    .staff-dialog .swal2-actions > button {
+        flex: 1;
+    }
+}

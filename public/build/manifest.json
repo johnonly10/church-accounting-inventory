@@ -16,7 +16,7 @@
     "src": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-v4compatibility.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-DVg98GWe.css",
+    "file": "assets/app-aPV2yJXT.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -115,7 +115,7 @@
     ]
   },
   "resources/css/pages/auth.css": {
-    "file": "assets/auth-C-yDSD-k.css",
+    "file": "assets/auth-UrxmpKXz.css",
     "src": "resources/css/pages/auth.css",
     "isEntry": true,
     "name": "auth",
@@ -178,7 +178,7 @@
     ]
   },
   "resources/css/pages/legal.css": {
-    "file": "assets/legal-BMVxK-5O.css",
+    "file": "assets/legal-B3pmA7aQ.css",
     "src": "resources/css/pages/legal.css",
     "isEntry": true,
     "name": "legal",

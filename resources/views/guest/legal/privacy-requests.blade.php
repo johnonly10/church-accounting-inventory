@@ -61,7 +61,7 @@
         <h2>What happens next</h2>
         <ul>
             <li>Without an account, you first confirm the request with a link in your email.</li>
-            <li>A pastor or the Data Protection Officer looks at it and answers you within <x-legal.confirm what="number of days, checked with the Data Protection Officer" />.</li>
+            <li>A pastor or the Data Protection Officer looks at it and answers you.</li>
             <li>If we cannot do what you ask, for example because a law tells us to keep a record, we will say why.</li>
             <li>You can always turn to the National Privacy Commission: <a href="https://privacy.gov.ph" rel="noopener" target="_blank">privacy.gov.ph</a>.</li>
         </ul>

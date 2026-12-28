@@ -2,22 +2,12 @@
 
 @php
     $p = config('privacy');
-    $keep = fn(string $name) => $p['retention_days'][$name] ? "{$p['retention_days'][$name]} days" : null;
 @endphp
 
 @section('content')
     <x-legal.page title="Privacy Policy">
         <p>{{ config('church.name') }} cares about you, and that includes your personal information. This page says what this website keeps,
             why, who can see it, and what you can ask of us. It is written with the Philippine Data Privacy Act of 2012 (Republic Act No. 10173) in mind.</p>
-
-        <h2>Who is responsible</h2>
-        <ul>
-            <li>Organization: <x-legal.confirm what="registered legal name" :value="$p['registered_name']" /></li>
-            <li>Registration: <x-legal.confirm what="registration number, for example with the SEC" :value="$p['registration_number']" /></li>
-            <li>Office address: <x-legal.confirm what="office address" :value="$p['office_address']" /></li>
-            <li>Data Protection Officer: <x-legal.confirm what="name" :value="$p['dpo_name']" /></li>
-            <li>Contact: <x-legal.confirm what="email" :value="$p['dpo_email']" />, <x-legal.confirm what="phone" :value="$p['dpo_phone']" /></li>
-        </ul>
 
         <h2>What we keep, and why</h2>
         <div class="legal-table">
@@ -45,8 +35,7 @@
             purposes above and we do not sell it.</p>
 
         <h2>Our legal basis</h2>
-        <p>We ask for your agreement when you make an account, and separately when a parent or guardian writes medical notes of a child.
-            <x-legal.confirm what="the legal basis for each kind of information, checked by a lawyer or the Data Protection Officer" /></p>
+        <p>We ask for your agreement when you make an account, and separately when a parent or guardian writes medical notes of a child.</p>
 
         <h2 id="children">Children</h2>
         <p>Parents and guardians can register a child for activities. We then keep the child's name, birthdate, an emergency contact and number, medical notes
@@ -55,23 +44,12 @@
 
         <h2>Who else receives information</h2>
         <ul>
-            <li>The company that hosts this website and its database: <x-legal.confirm what="name of the hosting company and where the data is stored" /></li>
-            <li>The company that delivers our emails: <x-legal.confirm what="name of the email service" /></li>
+            <li>The company that hosts this website and its database: Hostinger</li>
             <li>Google, only if you choose to sign in with Google</li>
             <li>YouTube, Vimeo or Unsplash, only when you open a lesson that shows one of their videos or pictures</li>
             <li>Authorities, when the law requires it</li>
         </ul>
-        <p>Some of these companies may keep data outside the Philippines. <x-legal.confirm what="agreements with these companies" /></p>
         <p>We use no advertising and no tracking services.</p>
-
-        <h2>How long we keep it</h2>
-        <ul>
-            <li>Messages: <x-legal.confirm what="how long" :value="$keep('contacts')" /></li>
-            <li>Applications that were declined or cancelled: <x-legal.confirm what="how long" :value="$keep('closed_applications')" /></li>
-            <li>Privacy requests, after they are closed: <x-legal.confirm what="how long" :value="$keep('privacy_requests')" /></li>
-            <li>The record of important actions: <x-legal.confirm what="how long" :value="$keep('audit_logs')" /></li>
-            <li>Accounts, children's records and finance records: <x-legal.confirm what="how long, also looking at tax and other laws" /></li>
-        </ul>
 
         <h2>How we protect it</h2>
         <p>The website uses an encrypted connection, passwords are kept as hashes, each church worker sees only the pages of their role, and important actions are

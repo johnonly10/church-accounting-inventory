@@ -1,4 +1,9 @@
 {{-- What the member does for a ministry, and joining one. --}}
+@php
+    $open = $canApply ? $joinable->filter(fn($item) => !$item->opening->closedReason()) : collect();
+    $declined = $application?->status === 'declined';
+@endphp
+
 @if (session('error'))
     <div class="pp-note pp-note--amber" role="alert">{{ session('error') }}</div>
 @endif
@@ -141,22 +146,25 @@
             <button type="submit" class="pp-btn pp-btn--outline">Cancel application</button>
         </form>
     </section>
-@else
-    @php
-        $open = $joinable->filter(fn($item) => !$item->opening->closedReason());
-    @endphp
+@elseif ($declined)
+    <section class="pp-card" aria-labelledby="application-title">
+        <div class="mp-head">
+            <h2 class="pp-section-title" id="application-title">{{ $application->ministry->name }}</h2>
+            <span class="pp-badge pp-badge--grey">{{ $application->statusLabel() }}</span>
+        </div>
+        <p>Your application to the {{ $application->ministry->name }} was not accepted this time.</p>
+        @if ($application->reply)
+            <p style="margin-top: 12px; white-space: pre-line">{{ $application->reply }}</p>
+        @endif
+    </section>
+@endif
 
+{{-- Only shown while at least one ministry accepts applications. --}}
+@if ($open->isNotEmpty())
     <section class="pp-card" aria-labelledby="join-title">
         <div class="mp-head">
             <h2 class="pp-section-title" id="join-title">{{ $joined ? 'Change ministry' : 'Join a ministry' }}</h2>
         </div>
-
-        @if ($application?->status === 'declined')
-            <p>Your application to the {{ $application->ministry->name }} was not accepted this time.</p>
-            @if ($application->reply)
-                <p style="margin: 12px 0; white-space: pre-line">{{ $application->reply }}</p>
-            @endif
-        @endif
 
         <ul class="mp-list">
             @foreach ($joinable as $item)
@@ -179,12 +187,9 @@
             @endforeach
         </ul>
 
-        @if ($open->isEmpty())
-            <p style="margin-top: 16px">You can apply when a ministry opens its applications. Please check this page again later.</p>
-        @else
-            @if ($user->ministry)
-                <p style="margin-top: 16px">You are in the {{ $user->ministry->name }} now. If you are accepted, you move to the new ministry.</p>
-            @endif
+        @if ($user->ministry)
+            <p style="margin-top: 16px">You are in the {{ $user->ministry->name }} now. If you are accepted, you move to the new ministry.</p>
+        @endif
 
         <form action="{{ route('member.ministry-application.store') }}" method="POST" class="mp-form" style="gap: 20px; margin-top: 24px">
             @csrf
@@ -259,6 +264,13 @@
                 <button type="submit" class="pp-btn pp-btn--primary">Send application</button>
             </div>
         </form>
-        @endif
+    </section>
+@elseif (!$joined && !$declined && !$application?->isActive() && collect([$practices, $tasks, $duties, $seatingPlans])->every->isEmpty())
+    <section class="pp-card">
+        <div class="pp-empty">
+            <i class="fas fa-heart" aria-hidden="true"></i>
+            <h2>Nothing here for now</h2>
+            <p>Your ministry, schedule and tasks will be listed here.</p>
+        </div>
     </section>
 @endif

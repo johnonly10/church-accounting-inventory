@@ -237,3 +237,28 @@ body.lp-body {
                 padding: 24px 16px;
             }
 }
+
+/* The words about the terms and the privacy policy: clear on the dark card, on every screen. */
+.lp-terms {
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.6;
+}
+
+p.lp-terms {
+    margin: 12px 0 0;
+    text-align: center;
+}
+
+.lp-terms a {
+    color: #c7d2fe;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.lp-terms a:hover,
+.lp-terms a:focus-visible {
+    color: #fff;
+}

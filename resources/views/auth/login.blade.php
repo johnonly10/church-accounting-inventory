@@ -30,8 +30,8 @@
             Continue with Google
         </a>
 
-        <p style="margin: 10px 0 0; color: rgba(255, 255, 255, .85); font-size: 14px; line-height: 1.5; text-align: center;">New here? With Google you also accept the
-            <a href="{{ route('terms') }}" class="lp-link">Terms</a> and the <a href="{{ route('privacy') }}" class="lp-link">Privacy Policy</a>.</p>
+        <p class="lp-terms">New here? With Google you also accept the
+            <a href="{{ route('terms') }}" target="_blank">Terms</a> and the <a href="{{ route('privacy') }}" target="_blank">Privacy Policy</a>.</p>
 
         @error('google')
             <div class="lp-google-error" role="alert">

@@ -24,6 +24,5 @@
         <h2>When something goes wrong</h2>
         <p>Write to us through the <a href="{{ route('contact.index') }}">contact page</a>. If someone is in danger, please call the local emergency number (911) first.
             We may remove content or limit an account, and we will report crimes to the authorities when needed.</p>
-        <p>Person to talk to about the safety of children: <x-legal.confirm what="name and contact" /></p>
     </x-legal.page>
 @endsection

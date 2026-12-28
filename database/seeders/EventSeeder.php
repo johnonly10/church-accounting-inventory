@@ -16,9 +16,9 @@ class EventSeeder extends Seeder
 
         $events = [
             [
-                'name' => 'Posterity - Corporate Prayer',
+                'name' => 'Corporate Prayer',
                 'short_description' => 'A time of corporate prayer, faith, and fellowship to build a godly generation.',
-                'description' => 'Join us for Posterity - Corporate Prayer, a time to pray together as one church family, dedicated to strengthening faith, encouraging fellowship, and inspiring the next generation to live according to God’s Word.',
+                'description' => 'Join us for Corporate Prayer, a time to pray together as one church family, dedicated to strengthening faith, encouraging fellowship, and inspiring the next generation to live according to God’s Word.',
                 'image_file' => 'posterity.jpg',
                 'location' => 'EMWC, Paradahan 1, Tanza, Cavite',
                 'start_at' => $base->copy()->next(Carbon::SATURDAY)->setTime(14, 0),

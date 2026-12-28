@@ -31,7 +31,12 @@ window.addEventListener('load', function () {
             categories: trend.labels,
             axisTicks: { show: false },
             axisBorder: { color: '#d1d5db' },
-            labels: { rotate: 0, style: { colors: '#6b7280' } }
+            labels: {
+                rotate: 0,
+                style: { colors: '#6b7280' },
+                // On a phone there is no room for the year next to each month.
+                formatter: function (label) { return window.innerWidth < 768 ? String(label).replace(/ \d{4}$/, '') : label; }
+            }
         },
         yaxis: {
             min: 0,
