@@ -20,11 +20,12 @@ class PepsolWinSeeder extends Seeder
         $category = PepsolCategory::where('code', 'E-1')->first();
         $type = PepsolType::where('code', 'SOL 1-A')->first();
         $pepsolName = PepsolName::where('code', 'EVG-1')->first();
-        $user = User::where('roletype', 'PASTOR')->first() ?? User::first();
+        $user = User::where('email', 'leader@example.com')->first()
+            ?? User::whereIn('roletype', ['LEADER', 'PASTOR'])->first();
 
-        // Every lesson needs an account as its creator, and UserSeeder adds none on the live site
+        // The live site has no leader@example.com, so another leader or pastor is used there
         if (!$user) {
-            $this->command?->warn('PepsolWinSeeder skipped: there are no accounts yet. Add one, then run this seeder again.');
+            $this->command?->warn('PepsolWinSeeder skipped: there is no leader or pastor yet. Add one, then run this seeder again.');
 
             return;
         }
