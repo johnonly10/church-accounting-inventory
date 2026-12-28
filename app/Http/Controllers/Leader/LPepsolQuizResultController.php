@@ -3,88 +3,33 @@
 namespace App\Http\Controllers\Leader;
 
 use App\Http\Controllers\Controller;
-use App\Models\PepsolUserQuizAttempt;
+use App\Http\Services\Leader\PepsolQuizResultService;
+use App\Models\Member\PepsolUserQuizAttempt;
 use Illuminate\Http\Request;
 
 class LPepsolQuizResultController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        $attempts = PepsolUserQuizAttempt::with(['user', 'quiz'])
-            ->when(request('status'), function ($query) {
-                return $query->where('status', request('status'));
-            })
-            ->when(request('passed'), function ($query) {
-                return $query->where('passed', request('passed'));
-            })
-            ->when(request('search'), function ($query) {
-                $search = request('search');
-                return $query->whereHas('user', function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%");
-                })->orWhereHas('quiz', function ($q) use ($search) {
-                    $q->where('title', 'like', "%{$search}%");
-                });
-            })
-            ->latest()
-            ->paginate(10);
+    public function __construct(private PepsolQuizResultService $pepsolQuizResultService) {}
 
-        // Pass status options to view
-        $statusOptions = [
-            'in_progress' => 'In Progress',
-            'completed' => 'Completed',
-            'abandoned' => 'Abandoned',
-        ];
+    public function index(Request $request)
+    {
+        $attempts = $this->pepsolQuizResultService->getPaginatedResults($request);
+        $statusOptions = (new PepsolUserQuizAttempt)->getStatusOptions();
 
         return view('leader.pepsol.result.index', compact('attempts', 'statusOptions'));
     }
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+
+    public function show(PepsolUserQuizAttempt $pepsol_result)
     {
-        //
+        $attempt = $this->pepsolQuizResultService->withAnswers($pepsol_result);
+
+        return view('leader.pepsol.result.show', compact('attempt'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function destroy(PepsolUserQuizAttempt $pepsol_result)
     {
-        //
-    }
+        $pepsol_result->delete();
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return redirect()->route('leader.pepsol-results.index')->with('success', 'Quiz result deleted successfully.');
     }
 }

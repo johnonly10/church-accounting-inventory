@@ -3,198 +3,77 @@
 namespace App\Http\Controllers\Guest;
 
 use App\Http\Controllers\Controller;
-use App\Models\PepsolLesson;
-use App\Models\PepsolName;
-use App\Models\PepsolQuestion;
-use App\Models\PepsolQuestionOption;
-use App\Models\PepsolQuiz;
-use App\Models\PepsolUserAnswer;
-use App\Models\PepsolUserQuizAttempt;
-use Illuminate\Http\Request;
+use App\Http\Requests\Guest\Pepsol\SubmitQuizRequest;
+use App\Http\Services\Guest\PepsolQuizService;
+use App\Http\Services\Member\CertificateService;
+use App\Models\Leader\PepsolLesson;
+use App\Models\Leader\PepsolName;
+use App\Models\Leader\PepsolQuiz;
+use App\Models\Member\PepsolUserQuizAttempt;
 use Illuminate\Support\Facades\Auth;
 
 class PepsolQuizController extends Controller
 {
+    public function __construct(
+        private PepsolQuizService $pepsolQuizService,
+        private CertificateService $certificateService,
+    ) {}
+
     public function showQuiz(PepsolName $pepsolName, PepsolLesson $lesson, PepsolQuiz $quiz)
     {
-        abort_unless($lesson->pepsol_name_id === $pepsolName->id, 404);
-        abort_unless($quiz->pepsol_lesson_id === $lesson->id, 404);
-        abort_if($quiz->status !== 'published', 404);
+        $this->pepsolQuizService->ensureVisible($pepsolName, $lesson, $quiz);
 
-        $quiz->loadCount('questions');
-
-        $userAttempts = null;
-        if (Auth::check()) {
-            $userAttempts = PepsolUserQuizAttempt::where('user_id', Auth::id())
-                ->where('pepsol_quiz_id', $quiz->id)
-                ->orderBy('created_at', 'desc')
-                ->get();
-        }
-
-        $pepsolName->load([
-            'lessons' => function ($query) {
-                $query->with(['topic', 'quizzes' => function ($q) {
-                    $q->where('status', 'published');
-                }])
-                    ->orderBy('pepsol_topic_id')
-                    ->orderBy('id');
-            },
-        ]);
-
-        $lessonsByTopic = $pepsolName->lessons->groupBy(function ($l) {
-            return $l->topic->name ?? 'Uncategorized';
-        });
-
-        $allLessons = $pepsolName->lessons->values();
-
-        return view('guest.pepsol.quiz-intro', compact(
-            'pepsolName',
-            'lesson',
-            'quiz',
-            'userAttempts',
-            'lessonsByTopic',
-            'allLessons'
-        ));
+        return view('guest.pepsol.quiz-intro', $this->pepsolQuizService->intro($pepsolName, $lesson, $quiz));
     }
 
     public function startQuiz(PepsolName $pepsolName, PepsolLesson $lesson, PepsolQuiz $quiz)
     {
-        abort_unless($lesson->pepsol_name_id === $pepsolName->id, 404);
-        abort_unless($quiz->pepsol_lesson_id === $lesson->id, 404);
-        abort_if($quiz->status !== 'published', 404);
+        $this->pepsolQuizService->ensureVisible($pepsolName, $lesson, $quiz);
 
         if (!Auth::check()) {
             return redirect()->route('login');
         }
 
-        $attemptCount = PepsolUserQuizAttempt::where('user_id', Auth::id())
-            ->where('pepsol_quiz_id', $quiz->id)
-            ->count();
+        // An attempt that was started but not submitted is continued, so leaving the page does not use it up.
+        $attempt = $this->pepsolQuizService->unfinishedAttempt($quiz);
 
-        if (!$quiz->allow_retake && $attemptCount > 0) {
-            return redirect()->route('pepsol.quiz.show', [
-                'pepsolName' => $pepsolName,
-                'lesson' => $lesson,
-                'quiz' => $quiz
-            ])->with('error', 'You have already taken this quiz.');
+        if (!$attempt && $reason = $this->pepsolQuizService->reasonNotToStart($quiz)) {
+            return redirect()->route('pepsol.quiz.show', compact('pepsolName', 'lesson', 'quiz'))->with('error', $reason);
         }
 
-        if ($quiz->max_attempts && $attemptCount >= $quiz->max_attempts) {
-            return redirect()->route('pepsol.quiz.show', [
-                'pepsolName' => $pepsolName,
-                'lesson' => $lesson,
-                'quiz' => $quiz
-            ])->with('error', 'You have reached the maximum number of attempts.');
-        }
+        $attempt ??= $this->pepsolQuizService->start($quiz);
 
-        $attempt = PepsolUserQuizAttempt::create([
-            'user_id' => Auth::id(),
-            'pepsol_quiz_id' => $quiz->id,
-            'attempt_number' => $attemptCount + 1,
-            'started_at' => now(),
-            'status' => 'in_progress',
-        ]);
-
-        return redirect()->route('pepsol.quiz.take', [
-            'pepsolName' => $pepsolName,
-            'lesson' => $lesson,
-            'quiz' => $quiz,
-            'attempt' => $attempt->id
-        ]);
+        return redirect()->route('pepsol.quiz.take', compact('pepsolName', 'lesson', 'quiz', 'attempt'));
     }
 
     public function takeQuiz(PepsolName $pepsolName, PepsolLesson $lesson, PepsolQuiz $quiz, PepsolUserQuizAttempt $attempt)
     {
-        abort_unless($lesson->pepsol_name_id === $pepsolName->id, 404);
-        abort_unless($quiz->pepsol_lesson_id === $lesson->id, 404);
-        abort_unless($attempt->pepsol_quiz_id === $quiz->id, 404);
-        abort_unless($attempt->user_id === Auth::id(), 403);
-        abort_if($attempt->status !== 'in_progress', 404);
+        $this->pepsolQuizService->ensureAttempt($pepsolName, $lesson, $quiz, $attempt, 'in_progress');
+        $this->pepsolQuizService->loadQuestions($quiz);
 
-        $quiz->load(['questions' => function ($query) {
-            $query->orderBy('sort_order')->with(['options' => function ($q) {
-                $q->orderBy('sort_order');
-            }]);
-        }]);
-
-        return view('guest.pepsol.quiz-take', compact(
-            'pepsolName',
-            'lesson',
-            'quiz',
-            'attempt'
-        ));
+        return view('guest.pepsol.quiz-take', compact('pepsolName', 'lesson', 'quiz', 'attempt'));
     }
 
-    public function submitQuiz(Request $request, PepsolName $pepsolName, PepsolLesson $lesson, PepsolQuiz $quiz, PepsolUserQuizAttempt $attempt)
+    public function submitQuiz(SubmitQuizRequest $request, PepsolName $pepsolName, PepsolLesson $lesson, PepsolQuiz $quiz, PepsolUserQuizAttempt $attempt)
     {
-        abort_unless($lesson->pepsol_name_id === $pepsolName->id, 404);
-        abort_unless($quiz->pepsol_lesson_id === $lesson->id, 404);
-        abort_unless($attempt->pepsol_quiz_id === $quiz->id, 404);
-        abort_unless($attempt->user_id === Auth::id(), 403);
-        abort_if($attempt->status !== 'in_progress', 404);
+        $this->pepsolQuizService->submit($quiz, $attempt, $request->input('answers') ?? []);
+        $this->certificateService->award($request->user(), $lesson->pepsol);
 
-        $request->validate([
-            'answers' => 'required|array',
-            'answers.*' => 'required|exists:pepsol_question_options,id',
-        ]);
-
-        $totalPoints = 0;
-        $earnedPoints = 0;
-
-        foreach ($request->answers as $questionId => $optionId) {
-            $question = PepsolQuestion::findOrFail($questionId);
-            $option = PepsolQuestionOption::findOrFail($optionId);
-
-            $isCorrect = $option->is_correct;
-
-            PepsolUserAnswer::create([
-                'pepsol_user_quiz_attempt_id' => $attempt->id,
-                'pepsol_question_id' => $questionId,
-                'selected_option_id' => $optionId,
-                'is_correct' => $isCorrect,
-            ]);
-
-            $totalPoints += $question->points;
-            if ($isCorrect) {
-                $earnedPoints += $question->points;
-            }
-        }
-
-        $percentage = $totalPoints > 0 ? ($earnedPoints / $totalPoints) * 100 : 0;
-        $passed = $percentage >= $quiz->passing_score;
-
-        $attempt->update([
-            'score' => $earnedPoints,
-            'total_points' => $totalPoints,
-            'percentage' => $percentage,
-            'passed' => $passed,
-            'completed_at' => now(),
-            'status' => 'completed',
-        ]);
-
-        return redirect()->route('pepsol.quiz.result', [
-            'pepsolName' => $pepsolName,
-            'lesson' => $lesson,
-            'quiz' => $quiz,
-            'attempt' => $attempt->id
-        ]);
+        return redirect()->route('pepsol.quiz.result', compact('pepsolName', 'lesson', 'quiz', 'attempt'));
     }
 
     public function quizResult(PepsolName $pepsolName, PepsolLesson $lesson, PepsolQuiz $quiz, PepsolUserQuizAttempt $attempt)
     {
-        abort_unless($lesson->pepsol_name_id === $pepsolName->id, 404);
-        abort_unless($quiz->pepsol_lesson_id === $lesson->id, 404);
-        abort_unless($attempt->pepsol_quiz_id === $quiz->id, 404);
-        abort_unless($attempt->user_id === Auth::id(), 403);
-        abort_if($attempt->status !== 'completed', 404);
+        $this->pepsolQuizService->ensureAttempt($pepsolName, $lesson, $quiz, $attempt, 'completed');
 
         $attempt->load(['answers.question', 'answers.selectedOption']);
+        $hasUnfinished = $this->pepsolQuizService->unfinishedAttempt($quiz) !== null;
 
-        return view('guest.pepsol.quiz-result', compact(
-            'pepsolName',
-            'lesson',
-            'quiz',
-            'attempt'
-        ));
+        // Certificates are for members, in their profile.
+        $certificate = Auth::user()->roletype === 'MEMBER'
+            ? $this->certificateService->of(Auth::user(), $lesson->pepsol)
+            : null;
+
+        return view('guest.pepsol.quiz-result', compact('pepsolName', 'lesson', 'quiz', 'attempt', 'hasUnfinished', 'certificate'));
     }
 }

@@ -1,7 +1,7 @@
 @extends('layouts.guest')
 
 @push('styles')
-    @include('guest.pepsol.partials.assets')
+    @vite('resources/css/pages/pepsol.css')
 @endpush
 
 @section('content')

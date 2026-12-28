@@ -31,7 +31,7 @@
             'filter2Label' => 'Payment',
             'filter2Name' => 'payment_method',
             'filter2Value' => $filters['payment_method'] ?? '',
-            'filter2Options' => \App\Models\Revenue::getPaymentOptions(),
+            'filter2Options' => \App\Models\Staff\Revenue::getPaymentOptions(),
         ]">
             <div id="ajax-results-container">
                 <div class="staff-report-bar">

@@ -2,14 +2,14 @@
 
 namespace Database\Seeders;
 
-use App\Models\Pepsol;
-use App\Models\PepsolCategory;
-use App\Models\PepsolLesson;
-use App\Models\PepsolLessonBlock;
-use App\Models\PepsolLessonParts;
-use App\Models\PepsolName;
-use App\Models\PepsolTopic;
-use App\Models\PepsolType;
+use App\Models\Leader\Pepsol;
+use App\Models\Leader\PepsolCategory;
+use App\Models\Leader\PepsolLesson;
+use App\Models\Leader\PepsolLessonBlock;
+use App\Models\Leader\PepsolLessonParts;
+use App\Models\Leader\PepsolName;
+use App\Models\Leader\PepsolTopic;
+use App\Models\Leader\PepsolType;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 

@@ -1,7 +1,9 @@
 @extends('layouts.guest')
 
+@include('includes.guest.popups')
+
 @push('styles')
-    @include('guest.pepsol.partials.assets')
+    @vite('resources/css/pages/pepsol.css')
 @endpush
 
 @php
@@ -19,6 +21,11 @@
 @endphp
 
 @section('content')
+    @php
+        $finishedAttempts = $userAttempts?->where('status', 'completed') ?? collect();
+        $unfinishedAttempt = $userAttempts?->where('status', 'in_progress')->sortBy('id')->first();
+    @endphp
+
     <div class="ewmc-pepsol">
         <x-hero-section
             :breadcrumbs="[
@@ -79,10 +86,9 @@
                         </div>
 
                         @auth
-                            @if ($userAttempts && $userAttempts->count() > 0)
+                            @if ($finishedAttempts->isNotEmpty())
                                 @php
-                                    $bestScore = $userAttempts->max('percentage');
-                                    $lastAttempt = $userAttempts->last();
+                                    $bestScore = $finishedAttempts->max('percentage');
                                     $attemptCount = $userAttempts->count();
                                 @endphp
                                 <div class="pp-block">
@@ -124,13 +130,17 @@
                                                         {{ $prevAttempt->completed_at ? $prevAttempt->completed_at->diffForHumans() : 'In Progress' }}
                                                     </small>
                                                 </div>
-                                                <div class="attempt-card__score">
-                                                    <strong
-                                                        class="{{ $prevAttempt->passed ? 'pp-pass' : 'pp-fail' }}">{{ number_format($prevAttempt->percentage, 1) }}%</strong>
-                                                    <small>{{ $prevAttempt->score }}/{{ $prevAttempt->total_points }}</small>
-                                                </div>
-                                                <span
-                                                    class="pp-badge {{ $prevAttempt->passed ? 'pp-badge--green' : 'pp-badge--red' }}">{{ $prevAttempt->passed ? 'Passed' : 'Failed' }}</span>
+                                                @if ($prevAttempt->status === 'completed')
+                                                    <div class="attempt-card__score">
+                                                        <strong
+                                                            class="{{ $prevAttempt->passed ? 'pp-pass' : 'pp-fail' }}">{{ number_format($prevAttempt->percentage, 1) }}%</strong>
+                                                        <small>{{ $prevAttempt->score }}/{{ $prevAttempt->total_points }}</small>
+                                                    </div>
+                                                    <span
+                                                        class="pp-badge {{ $prevAttempt->passed ? 'pp-badge--green' : 'pp-badge--red' }}">{{ $prevAttempt->passed ? 'Passed' : 'Failed' }}</span>
+                                                @else
+                                                    <span class="pp-badge pp-badge--grey">Not submitted</span>
+                                                @endif
                                             </li>
                                         @endforeach
                                     </ul>
@@ -138,7 +148,7 @@
                             @endif
 
                             @php
-                                $canTake = true;
+                                $canTake = !$unfinishedAttempt;
                                 $attemptCount = $userAttempts ? $userAttempts->count() : 0;
 
                                 if (!$quiz->allow_retake && $attemptCount > 0) {
@@ -149,7 +159,19 @@
                                 }
                             @endphp
 
-                            @if ($canTake)
+                            @if ($unfinishedAttempt)
+                                <div class="pp-note" role="status">
+                                    <i class="fas fa-info-circle" aria-hidden="true"></i>
+                                    <div>
+                                        <strong>You have an unfinished attempt</strong>
+                                        <p>Continue attempt #{{ $unfinishedAttempt->attempt_number }} and submit it to get your score.</p>
+                                    </div>
+                                </div>
+                                <div class="pp-actions">
+                                    <a href="{{ route('pepsol.quiz.take', ['pepsolName' => $pepsolName, 'lesson' => $lesson, 'quiz' => $quiz, 'attempt' => $unfinishedAttempt]) }}"
+                                        class="pp-btn pp-btn--primary pp-btn--large">Continue Quiz</a>
+                                </div>
+                            @elseif ($canTake)
                                 <div class="pp-actions">
                                     <button type="button" class="pp-btn pp-btn--primary pp-btn--large start-quiz-btn"
                                         data-bs-toggle="modal" data-bs-target="#startQuizModal"
@@ -255,149 +277,5 @@
 @endsection
 
 @push('scripts')
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-            var tooltipList = tooltipTriggerList.map(function(tooltipTriggerEl) {
-                return new bootstrap.Tooltip(tooltipTriggerEl, {
-                    delay: {
-                        show: 500,
-                        hide: 100
-                    }
-                });
-            });
-
-            animateStatCards();
-
-            animateProgressBar();
-
-            const startQuizForm = document.getElementById('startQuizForm');
-            const confirmStartBtn = document.getElementById('confirmStartQuiz');
-
-            if (confirmStartBtn && startQuizForm) {
-                confirmStartBtn.addEventListener('click', function(e) {
-                    const originalText = confirmStartBtn.innerHTML;
-                    confirmStartBtn.disabled = true;
-                    confirmStartBtn.innerHTML =
-                        '<span class="spinner-border spinner-border-sm me-2" role="status"><span class="visually-hidden">Loading...</span></span>Starting Quiz...';
-
-                    setTimeout(() => {
-                        startQuizForm.submit();
-                    }, 300);
-                });
-            }
-
-            const startQuizBtn = document.querySelector('.start-quiz-btn');
-
-            // Enter on a focused link or button (Back, Cancel, Close) should only do that control's own job
-            const isOnControl = (e) => e.target.closest('a, button, input, select, textarea') !== null;
-
-            if (startQuizBtn) {
-                document.addEventListener('keydown', function(e) {
-                    if (e.key === 'Enter' && !isOnControl(e) && !document.querySelector('.modal.show')) {
-                        const modal = document.getElementById('startQuizModal');
-                        if (modal) {
-                            const bsModal = new bootstrap.Modal(modal);
-                            bsModal.show();
-                        }
-                    }
-                });
-
-                document.addEventListener('keydown', function(e) {
-                    if (e.key === 'Enter' && !isOnControl(e) && document.querySelector('#startQuizModal.show')) {
-                        if (confirmStartBtn && !confirmStartBtn.disabled) {
-                            confirmStartBtn.click();
-                        }
-                    }
-                });
-            }
-
-            const lessonLinks = document.querySelectorAll('.lesson-nav-link');
-            lessonLinks.forEach(link => {
-                link.addEventListener('click', function(e) {
-                    if (this.getAttribute('href').includes('#')) {
-                        e.preventDefault();
-                        const target = document.querySelector(this.getAttribute('href'));
-                        if (target) {
-                            target.scrollIntoView({
-                                behavior: 'smooth',
-                                block: 'start'
-                            });
-                        }
-                    }
-                });
-            });
-        });
-
-        function animateStatCards() {
-            const statValues = document.querySelectorAll('.quiz-stat-value[data-count]');
-
-            statValues.forEach(element => {
-                const count = element.getAttribute('data-count');
-
-                if (count === 'unlimited') {
-                    element.textContent = '∞';
-                    return;
-                }
-
-                const finalValue = parseInt(count);
-                if (isNaN(finalValue)) return;
-
-                const currentText = element.textContent;
-                const suffix = currentText.includes('%') ? '%' : '';
-
-                animateValue(element, 0, finalValue, 1500, suffix);
-            });
-        }
-
-        function animateValue(element, start, end, duration, suffix = '') {
-            const startTime = performance.now();
-
-            function update(currentTime) {
-                const elapsed = currentTime - startTime;
-                const progress = Math.min(elapsed / duration, 1);
-
-                const easeOutCubic = 1 - Math.pow(1 - progress, 3);
-                const current = Math.floor(easeOutCubic * (end - start) + start);
-
-                element.textContent = current + suffix;
-
-                if (progress < 1) {
-                    requestAnimationFrame(update);
-                } else {
-                    element.textContent = end + suffix;
-                }
-            }
-
-            requestAnimationFrame(update);
-        }
-
-        function animateProgressBar() {
-            const progressBar = document.querySelector('.score-bar[data-width]');
-            if (!progressBar) return;
-
-            const targetWidth = progressBar.getAttribute('data-width');
-
-            setTimeout(() => {
-                progressBar.style.width = targetWidth;
-            }, 500);
-        }
-
-        const startModal = document.getElementById('startQuizModal');
-        if (startModal) {
-            startModal.addEventListener('shown.bs.modal', function() {
-                const confirmBtn = document.getElementById('confirmStartQuiz');
-                if (confirmBtn) {
-                    confirmBtn.focus();
-                }
-            });
-
-            startModal.addEventListener('hidden.bs.modal', function() {
-                const startBtn = document.querySelector('.start-quiz-btn');
-                if (startBtn) {
-                    startBtn.focus();
-                }
-            });
-        }
-    </script>
+    <script src="{{ asset('js/pepsol/quiz-intro.js') }}?v={{ @filemtime(public_path('js/pepsol/quiz-intro.js')) }}"></script>
 @endpush

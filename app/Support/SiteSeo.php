@@ -2,8 +2,9 @@
 
 namespace App\Support;
 
-use App\Models\PepsolLesson;
-use App\Models\PepsolName;
+use App\Models\Leader\Event;
+use App\Models\Leader\PepsolLesson;
+use App\Models\Leader\PepsolName;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
@@ -11,9 +12,16 @@ use Illuminate\Support\Str;
 class SiteSeo
 {
     /** @return array{title: string, description: string} */
-    public static function page(?string $route, ?PepsolName $module = null, ?PepsolLesson $lesson = null): array
+    public static function page(?string $route, ?PepsolName $module = null, ?PepsolLesson $lesson = null, ?Event $event = null): array
     {
         $name = config('church.name');
+
+        if ($event) {
+            return [
+                'title' => "{$event->name} | {$name}",
+                'description' => Str::limit(Str::squish($event->short_description), 155),
+            ];
+        }
 
         if ($lesson) {
             return [
@@ -41,6 +49,14 @@ class SiteSeo
             'pepsol.index' => [
                 'title' => "Pepsol Discipleship Modules | {$name}",
                 'description' => 'Browse Pepsol modules: structured lessons designed to help you grow deeper in faith, one step at a time.',
+            ],
+            'events.index' => [
+                'title' => "Events | {$name}",
+                'description' => "See the upcoming and past events of {$name}, and join the next one.",
+            ],
+            'search' => [
+                'title' => "Search | {$name}",
+                'description' => "Search the lessons, events and pages of {$name}.",
             ],
             'terms' => [
                 'title' => "Terms of Use | {$name}",

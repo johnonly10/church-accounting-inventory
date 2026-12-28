@@ -38,5 +38,5 @@
 @endsection
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/legal.css') }}?v={{ @filemtime(public_path('css/legal.css')) }}">
+    @vite('resources/css/pages/legal.css')
 @endpush

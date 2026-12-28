@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\PepsolType;
+use App\Models\Leader\PepsolType;
 
 use Illuminate\Database\Seeder;
 

@@ -41,6 +41,14 @@ window.addEventListener('load', function () {
                 formatter: function (value) { return '₱' + short.format(value); }
             }
         },
+        responsive: [{
+            breakpoint: 768,
+            options: {
+                plotOptions: { bar: { columnWidth: '80%', borderRadius: 2 } },
+                stroke: { width: 1 },
+                xaxis: { labels: { rotate: -45, rotateAlways: true, style: { fontSize: '10px' } } }
+            }
+        }],
         tooltip: {
             shared: true,
             intersect: false,

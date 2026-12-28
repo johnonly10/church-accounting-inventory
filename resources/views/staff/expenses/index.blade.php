@@ -19,7 +19,7 @@
             'filter2Label' => 'Paid by',
             'filter2Name' => 'paid',
             'filter2Value' => request('paid'),
-            'filter2Options' => \App\Models\Expense::getPaidOptions(),
+            'filter2Options' => \App\Models\Staff\Expense::getPaidOptions(),
         ]">
             <div id="ajax-results-container">
                 <div class="staff-report-bar">

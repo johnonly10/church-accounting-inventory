@@ -3,7 +3,16 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
-use App\Models\PepsolCategory;
+use App\Models\Leader\Contact;
+use App\Models\Leader\ContactReply;
+use App\Models\Leader\Event;
+use App\Models\Staff\Department;
+use App\Models\Staff\Leader;
+use App\Models\Staff\Ministry;
+use App\Models\Leader\PepsolLesson;
+use App\Models\Leader\PepsolType;
+use App\Models\Staff\Position;
+use App\Models\Leader\PepsolCategory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -14,6 +23,11 @@ class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
+
+    /**
+     * Roles that work in the back office. Members use the public site.
+     */
+    public const OFFICE_ROLES = ['STAFF', 'LEADER', 'PASTOR', 'USHERING', 'MUSIC', 'DANCE', 'MEDIA', 'MAINTENANCE', 'POSTERITY'];
 
     /**
      * The attributes that are mass assignable.
@@ -71,6 +85,70 @@ class User extends Authenticatable
             ->implode('');
     }
 
+    /**
+     * Route name of the first page of this user's role.
+     */
+    public function homeRoute(): string
+    {
+        return match ($this->roletype) {
+            'STAFF' => 'staff.index',
+            'LEADER' => 'leader.dashboard.index',
+            'PASTOR' => 'pastor.index',
+            'USHERING', 'MUSIC', 'DANCE', 'MEDIA', 'MAINTENANCE', 'POSTERITY' => strtolower($this->roletype) . '.dashboard',
+            'MEMBER' => 'member.profiles.index',
+            default => 'home',
+        };
+    }
+
+    public static function getRoleOptions(): array
+    {
+        return [
+            'PASTOR' => 'Pastor',
+            'STAFF' => 'Staff',
+            'LEADER' => 'Leader',
+            'USHERING' => 'Ushering',
+            'MUSIC' => 'Music',
+            'DANCE' => 'Dance',
+            'MEDIA' => 'Media',
+            'MAINTENANCE' => 'Maintenance',
+            'POSTERITY' => 'Posterity',
+            'MEMBER' => 'Member',
+        ];
+    }
+
+    /**
+     * Address of a person's photo, or null when there is none or its file is missing.
+     * Members' photos are saved with their folder. The others are saved by file name, in Profile.
+     */
+    public function photoUrl(): ?string
+    {
+        foreach ($this->path ? [$this->path, 'Profile/' . $this->path] : [] as $path) {
+            if (is_file(public_path('storage/' . $path))) {
+                return asset('storage/' . $path);
+            }
+        }
+
+        return null;
+    }
+
+
+    /**
+     * People who serve as ushers.
+     */
+    public function scopeUshers($query)
+    {
+        return $query->servingIn('USHERING');
+    }
+
+    /**
+     * The admins of a ministry and its members.
+     */
+    public function scopeServingIn($query, string $role)
+    {
+        return $query->where(fn($q) => $q
+            ->where('roletype', $role)
+            ->orWhere('ministry_id', Ministry::forRole($role)->id));
+    }
 
     public function department()
     {
@@ -120,6 +198,14 @@ class User extends Authenticatable
             ->where('pepsol_lesson_id', $lessonId)
             ->wherePivot('completed', true)
             ->exists();
+    }
+
+    /**
+     * Archived events stay in the member's history.
+     */
+    public function joinedEvents()
+    {
+        return $this->belongsToMany(Event::class, 'event_registrations')->withTrashed()->withTimestamps();
     }
 
     public function contactReplies()

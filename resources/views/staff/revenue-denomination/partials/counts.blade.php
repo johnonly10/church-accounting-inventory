@@ -1,5 +1,5 @@
 @php
-    $groups = collect(\App\Models\RevenueCashCount::DENOMINATIONS)->groupBy('group', true);
+    $groups = collect(\App\Models\Staff\RevenueCashCount::DENOMINATIONS)->groupBy('group', true);
 @endphp
 
 <div class="staff-field--wide">

@@ -7,51 +7,58 @@ use App\Http\Controllers\Auth\GoogleLoginController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
-use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\DepartmentController;
-use App\Http\Controllers\ExpenseCategoryController;
-use App\Http\Controllers\ExpenseController;
-use App\Http\Controllers\ExpensePDFControlleer;
-use App\Http\Controllers\ExpenseReportController;
-use App\Http\Controllers\FinanceDashboardController;
-use App\Http\Controllers\FinancePDFController;
-use App\Http\Controllers\FinanceReportController;
+use App\Http\Controllers\Staff\CategoryController;
+use App\Http\Controllers\Staff\DepartmentController;
+use App\Http\Controllers\Staff\ExpenseCategoryController;
+use App\Http\Controllers\Staff\ExpenseController;
+use App\Http\Controllers\Staff\ExpensePDFController;
+use App\Http\Controllers\Staff\ExpenseReportController;
+use App\Http\Controllers\Staff\FinanceDashboardController;
+use App\Http\Controllers\Staff\FinancePDFController;
+use App\Http\Controllers\Staff\FinanceReportController;
 use App\Http\Controllers\Guest\AboutController;
 use App\Http\Controllers\Guest\ContactController;
-use App\Http\Controllers\Guest\GProfileController;
+use App\Http\Controllers\Guest\EventController;
 use App\Http\Controllers\Guest\HomeController;
 use App\Http\Controllers\Guest\PepsolController;
 use App\Http\Controllers\Guest\PepsolLessonProgressController;
 use App\Http\Controllers\Guest\PepsolQuizController;
-use App\Http\Controllers\ImageController;
+use App\Http\Controllers\Guest\SearchController;
+use App\Http\Controllers\Leader\ImageController;
 use App\Http\Controllers\Leader\LContactController;
 use App\Http\Controllers\Leader\LDashboardController;
 use App\Http\Controllers\Leader\LEventController;
 use App\Http\Controllers\Leader\LPepsolCategoriesController;
 use App\Http\Controllers\Leader\LPepsolController;
-use App\Http\Controllers\Leader\LPepsolName;
 use App\Http\Controllers\Leader\LPepsolNameController;
 use App\Http\Controllers\Leader\LPepsolQuizController;
 use App\Http\Controllers\Leader\LPepsolQuizResultController;
-use App\Http\Controllers\Leader\LPepsolTypes;
 use App\Http\Controllers\Leader\LPepsolTypesController;
-use App\Http\Controllers\Leader\LSilderController;
-use App\Http\Controllers\LeaderController;
+use App\Http\Controllers\Staff\LeaderController;
+use App\Http\Controllers\Member\MCertificateController;
+use App\Http\Controllers\Member\MMinistryApplicationController;
+use App\Http\Controllers\Member\MMinistryScheduleController;
 use App\Http\Controllers\Member\MProfileController;
-use App\Http\Controllers\MinistryController;
-use App\Http\Controllers\PositionController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\RevenueCashCountController;
-use App\Http\Controllers\RevenueController;
-use App\Http\Controllers\RevenuePDFController;
-use App\Http\Controllers\RevenueReportController;
-use App\Http\Controllers\RevenueTypeController;
-use App\Http\Controllers\SignatureController;
-use App\Http\Controllers\UserController;
+use App\Http\Controllers\Member\MSeatingPlanController;
+use App\Http\Controllers\Staff\MinistryController;
+use App\Http\Controllers\Staff\PositionController;
+use App\Http\Controllers\Pastor\PDashboardController;
+use App\Http\Controllers\Pastor\PUserController;
+use App\Http\Controllers\Shared\ProfileController;
+use App\Http\Controllers\Shared\SeatController;
+use App\Http\Controllers\Staff\RevenueCashCountController;
+use App\Http\Controllers\Staff\RevenueController;
+use App\Http\Controllers\Staff\RevenuePDFController;
+use App\Http\Controllers\Staff\RevenueReportController;
+use App\Http\Controllers\Staff\RevenueTypeController;
+use App\Http\Controllers\Staff\SignatureController;
+use App\Http\Controllers\Staff\UserController;
+use App\Http\Controllers\Ushering\ApplicationController;
+use App\Http\Controllers\Ushering\SeatingPlanController;
+use App\Http\Controllers\Ushering\UsheringDashboardController;
+use App\Http\Controllers\Ushering\UsheringMemberController;
 use App\Http\Middleware\AgentFriendly;
-use App\Livewire\Auth\ForgotPassword;
-use App\Models\ExpenseCategory;
-use App\Models\Signature;
+use App\Models\User;
 use FontLib\Table\Type\name;
 use Illuminate\Support\Facades\Route;
 
@@ -62,13 +69,27 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(AgentFriendly::class)->group(function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
     Route::get('/about', [AboutController::class, 'index'])->name('about');
-    Route::resource('/contact', ContactController::class)->names('contact');
+    Route::resource('/contact', ContactController::class)->only(['index', 'store'])->names('contact')
+        ->middlewareFor('store', ['auth', 'throttle:5,1']);
     Route::get('/pepsol', [PepsolController::class, 'index'])->name('pepsol.index');
     Route::get('/pepsol/{pepsolName}/lessons', [PepsolController::class, 'lesson'])->name('pepsol.lessons');
     Route::get('/pepsol/{pepsolName}/lessons/{lesson}', [PepsolController::class, 'details'])
         ->name('pepsol.details');
+    Route::get('/events', [EventController::class, 'index'])->name('events.index');
+    Route::get('/events/{event:slug}', [EventController::class, 'show'])->name('events.show');
+    Route::get('/search', [SearchController::class, 'index'])->name('search')->middleware('throttle:60,1');
     Route::view('/terms', 'guest.terms')->name('terms');
     Route::view('/privacy', 'guest.privacy')->name('privacy');
+});
+
+// Results for the search box while typing
+Route::get('/search/suggest', [SearchController::class, 'suggest'])->name('search.suggest')->middleware('throttle:120,1,suggest');
+
+// Joining an event
+Route::get('/events/{event:slug}/sign-in', [EventController::class, 'signIn'])->name('events.sign-in')->middleware('auth');
+Route::middleware(['auth', 'roletype:MEMBER', 'throttle:20,1'])->group(function () {
+    Route::post('/events/{event:slug}/join', [EventController::class, 'join'])->name('events.join');
+    Route::delete('/events/{event:slug}/join', [EventController::class, 'leave'])->name('events.leave');
 });
 
 // Machine-readable resources: no session or cookies needed
@@ -116,15 +137,27 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->name('logout');
 
-// Profile for leader and staff
-Route::middleware(['auth', 'roletype:STAFF,LEADER'])->group(function () {
+// Profile for everyone in the back office
+Route::middleware(['auth', 'roletype:' . implode(',', User::OFFICE_ROLES)])->group(function () {
     Route::resource('profile', ProfileController::class)->only(['index', 'edit', 'update'])->names('profile');
+});
+
+// Occupied chairs of a seating plan, for ushering admins and members who usher
+Route::middleware(['auth', 'roletype:MEMBER,USHERING'])->group(function () {
+    Route::get('seating-plans/{seatingPlan}/seats', [SeatController::class, 'index'])->name('seating-plans.seats');
+    Route::put('seating-plans/{seatingPlan}/seats', [SeatController::class, 'update']);
 });
 
 // Member Routes
 
 Route::middleware(['auth', 'roletype:MEMBER'])->prefix('member')->name('member.')->group(function () {
-    Route::resource('profiles', MProfileController::class);
+    Route::resource('profiles', MProfileController::class)->only(['index', 'edit', 'update']);
+    Route::get('certificates/{certificate}', [MCertificateController::class, 'show'])->name('certificates.show');
+    Route::get('seating-plans/{seatingPlan}', [MSeatingPlanController::class, 'show'])->name('seating-plans.show');
+    Route::post('ministry-application', [MMinistryApplicationController::class, 'store'])->middleware('throttle:10,1')->name('ministry-application.store');
+    Route::delete('ministry-application', [MMinistryApplicationController::class, 'destroy'])->name('ministry-application.destroy');
+    Route::put('ministry-tasks/{ministry}/{id}', [MMinistryScheduleController::class, 'task'])->whereNumber('id')->name('ministry-tasks.update');
+    Route::put('password', [MProfileController::class, 'updatePassword'])->middleware('throttle:6,1')->name('password.update');
 });
 
 
@@ -133,55 +166,50 @@ Route::middleware(['auth', 'roletype:MEMBER'])->prefix('member')->name('member.'
 Route::middleware(['auth', 'roletype:LEADER'])->prefix('leader')->name('leader.')->group(function () {
 
     Route::get('/', [LDashboardController::class, 'index'])->name('dashboard.index');
-    Route::resource('images', ImageController::class);
+    Route::resource('images', ImageController::class)->except('show');
 
-    Route::resource('events', LEventController::class);
+    Route::resource('events', LEventController::class)->except('destroy');
+    Route::get('events-archive', [LEventController::class, 'archived'])->name('events.archived');
+    Route::patch('events/{event}/archive', [LEventController::class, 'archive'])->name('events.archive');
+    Route::patch('events/{id}/restore', [LEventController::class, 'restore'])->name('events.restore');
+    Route::delete('events/{id}/force-delete', [LEventController::class, 'forceDelete'])->name('events.forceDelete');
+    Route::get('event-details', [LEventController::class, 'details'])->name('event-details.index');
+    Route::get('event-details/{event}', [LEventController::class, 'editDetails'])->name('event-details.edit');
+    Route::put('event-details/{event}', [LEventController::class, 'updateDetails'])->name('event-details.update');
 
 
-    Route::resource('pepsol-categories', LPepsolCategoriesController::class);
+    Route::resource('pepsol-categories', LPepsolCategoriesController::class)->except(['show', 'destroy']);
     Route::get('pepsol-categories-archive', [LPepsolCategoriesController::class, 'archived'])->name('pepsol-categories.archived');
     Route::patch('pepsol-categories/{pepsolCategory}/archive', [LPepsolCategoriesController::class, 'archive'])->name('pepsol-categories.archive');
     Route::patch('pepsol-categories/{id}/restore', [LPepsolCategoriesController::class, 'restore'])->name('pepsol-categories.restore');
     Route::delete('pepsol-categories/{id}/force-delete', [LPepsolCategoriesController::class, 'forceDelete'])->name('pepsol-categories.forceDelete');
 
-    Route::resource('pepsol-types', LPepsolTypesController::class);
+    Route::resource('pepsol-types', LPepsolTypesController::class)->except(['show', 'destroy']);
     Route::get('pepsol-types-archive', [LPepsolTypesController::class, 'archived'])->name('pepsol-types.archived');
     Route::patch('pepsol-types/{pepsolType}/archive', [LPepsolTypesController::class, 'archive'])->name('pepsol-types.archive');
     Route::patch('pepsol-types/{id}/restore', [LPepsolTypesController::class, 'restore'])->name('pepsol-types.restore');
-    Route::delete('pepsol=types/{id}/force-delete', [LPepsolTypesController::class, 'forceDelete'])->name('pepsol-types.forceDelete');
+    Route::delete('pepsol-types/{id}/force-delete', [LPepsolTypesController::class, 'forceDelete'])->name('pepsol-types.forceDelete');
 
 
 
 
-    Route::resource('pepsol', LPepsolController::class);
+    Route::resource('pepsol', LPepsolController::class)->except('show');
 
-    Route::resource('sliders', LSilderController::class);
-    Route::resource('pepsol-names', LPepsolNameController::class);
+    Route::resource('pepsol-names', LPepsolNameController::class)->except('show');
 
-    Route::resource('pepsol-quiz', LPepsolQuizController::class);
+    Route::resource('pepsol-quiz', LPepsolQuizController::class)->except('show');
 
-    Route::resource('pepsol-results', LPepsolQuizResultController::class);
+    Route::resource('pepsol-results', LPepsolQuizResultController::class)->only(['index', 'show', 'destroy']);
 
 
     Route::get('contacts', [LContactController::class, 'index'])->name('contacts.index');
     Route::get('contacts/show/{id}', [LContactController::class, 'show'])->name('contacts.show');
     Route::get('contacts/reply/{id}', [LContactController::class, 'reply'])->name('contacts.reply');
     Route::post('contacts/send-reply/{id}', [LContactController::class, 'sendReply'])->name('contacts.send-reply');
-    Route::delete('contacts/{id}', [LContactController::class, 'destroy'])->name('destroy');
-});
+    Route::delete('contacts/{id}', [LContactController::class, 'destroy'])->name('contacts.destroy');
 
-
-// Pastor-only routes
-Route::middleware(['auth', 'roletype:PASTOR'])->prefix('pastor')->name('pastor.')->group(function () {
-    Route::view('/', 'pastor.index')->name('index');
-});
-
-// Staff-only routes
-Route::middleware(['auth', 'roletype:STAFF'])->prefix('staff')->name('staff.')->group(function () {
-    Route::get('/', [FinanceDashboardController::class, 'index'])->name('index');
-
-    // Users Routes
-    Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'edit', 'update'])->names('users');
+    // Users Routes: leaders edit accounts, only the pastor adds them
+    Route::resource('users', UserController::class)->only(['index', 'edit', 'update'])->names('users');
 
     // Leader Routes
     Route::resource('leaders', LeaderController::class)->only(['index', 'create', 'store', 'edit', 'update'])->names('leaders');
@@ -210,6 +238,48 @@ Route::middleware(['auth', 'roletype:STAFF'])->prefix('staff')->name('staff.')->
     Route::patch('positions/{position}/archive', [PositionController::class, 'archive'])->name('positions.archive');
     Route::patch('positions/{id}/restore', [PositionController::class, 'restore'])->name('positions.restore');
     Route::delete('positions/{id}/force-delete', [PositionController::class, 'forceDelete'])->name('positions.forceDelete');
+});
+
+
+// Pastor-only routes
+Route::middleware(['auth', 'roletype:PASTOR'])->prefix('pastor')->name('pastor.')->group(function () {
+    Route::get('/', [PDashboardController::class, 'index'])->name('index');
+    Route::resource('users', PUserController::class)->only(['index', 'create', 'store', 'edit', 'update']);
+});
+
+// Ushering-only routes
+Route::middleware(['auth', 'roletype:USHERING', 'weekly'])->prefix('ushering')->name('ushering.')->group(function () {
+    Route::get('/', UsheringDashboardController::class)->name('dashboard');
+
+    Route::resource('seating-plans', SeatingPlanController::class)->except('destroy')->parameters(['seating-plans' => 'seatingPlan']);
+    Route::get('seating-plans-archive', [SeatingPlanController::class, 'archived'])->name('seating-plans.archived');
+    Route::patch('seating-plans/{seatingPlan}/archive', [SeatingPlanController::class, 'archive'])->name('seating-plans.archive');
+    Route::patch('seating-plans/{id}/restore', [SeatingPlanController::class, 'restore'])->name('seating-plans.restore');
+    Route::delete('seating-plans/{id}/force-delete', [SeatingPlanController::class, 'forceDelete'])->name('seating-plans.forceDelete');
+
+    Route::resource('members', UsheringMemberController::class)->only(['index', 'destroy']);
+
+    // Members who want to join the ushering ministry
+    Route::resource('applications', ApplicationController::class)->only(['index', 'show']);
+    Route::put('application-settings', [ApplicationController::class, 'opening'])->name('applications.opening');
+    Route::put('applications/{application}/interview', [ApplicationController::class, 'interview'])->name('applications.interview');
+    Route::put('applications/{application}/accept', [ApplicationController::class, 'accept'])->name('applications.accept');
+    Route::put('applications/{application}/decline', [ApplicationController::class, 'decline'])->name('applications.decline');
+});
+
+// Staff-only routes
+Route::middleware(['auth', 'roletype:STAFF'])->prefix('staff')->name('staff.')->group(function () {
+    Route::get('/', [FinanceDashboardController::class, 'index'])->name('index');
+
+    // Event Routes: the same pages as the leaders have
+    Route::resource('events', LEventController::class)->except('destroy');
+    Route::get('events-archive', [LEventController::class, 'archived'])->name('events.archived');
+    Route::patch('events/{event}/archive', [LEventController::class, 'archive'])->name('events.archive');
+    Route::patch('events/{id}/restore', [LEventController::class, 'restore'])->name('events.restore');
+    Route::delete('events/{id}/force-delete', [LEventController::class, 'forceDelete'])->name('events.forceDelete');
+    Route::get('event-details', [LEventController::class, 'details'])->name('event-details.index');
+    Route::get('event-details/{event}', [LEventController::class, 'editDetails'])->name('event-details.edit');
+    Route::put('event-details/{event}', [LEventController::class, 'updateDetails'])->name('event-details.update');
 
     // Revenue Type Routes
     Route::resource('revenue-types', RevenueTypeController::class)->only(['index', 'create', 'store', 'edit', 'update'])->names('revenue-types');
@@ -268,7 +338,7 @@ Route::middleware(['auth', 'roletype:STAFF'])->prefix('staff')->name('staff.')->
 
 
     // PDF FOR Expenses
-    Route::get('expense-reports/pdf', [ExpensePDFControlleer::class, 'index'])->name('expense-reports.pdf');
+    Route::get('expense-reports/pdf', [ExpensePDFController::class, 'index'])->name('expense-reports.pdf');
     // PDF FOR REVENUES
     Route::get('revenues-reports/pdf', [RevenuePDFController::class, 'index'])->name('revenues-reports.pdf');
     // PDF FOR FINANCE
@@ -286,4 +356,9 @@ Route::middleware(['auth', 'roletype:STAFF'])->prefix('staff')->name('staff.')->
     // Route::resource('profile', ProfileController::class);
 });
 
-require __DIR__ . '/auth.php';
+// Ministries: each has its own file
+require __DIR__ . '/ministries/music.php';
+require __DIR__ . '/ministries/dance.php';
+require __DIR__ . '/ministries/media.php';
+require __DIR__ . '/ministries/maintenance.php';
+require __DIR__ . '/ministries/posterity.php';

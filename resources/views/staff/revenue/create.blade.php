@@ -14,9 +14,9 @@
                 :value="now('Asia/Manila')->toDateString()" required />
             <x-staff.field name="revenue_type_id" label="Revenue type" :options="$revenueTypes->pluck('name', 'id')"
                 placeholder="Select a type" required />
-            <x-staff.field name="beneficiary" label="Beneficiary" value="general" :options="\App\Models\Revenue::getBeneficiaryOptions()"
+            <x-staff.field name="beneficiary" label="Beneficiary" value="general" :options="\App\Models\Staff\Revenue::getBeneficiaryOptions()"
                 placeholder="Select a beneficiary" required />
-            <x-staff.field name="payment_method" label="Payment" value="cash" :options="\App\Models\Revenue::getPaymentOptions()"
+            <x-staff.field name="payment_method" label="Payment" value="cash" :options="\App\Models\Staff\Revenue::getPaymentOptions()"
                 placeholder="Select a payment method" required />
 
             <div class="staff-field--wide">

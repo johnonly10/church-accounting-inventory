@@ -12,17 +12,12 @@
     'breadcrumbs' => [],
     'badge' => null,
     'subtitle' => null,
-    'image' => asset('Images/Home/hero-church.webp'),
+    'image' => null,
 ])
 
 @once
     @push('styles')
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap">
-        <link rel="stylesheet"
-            href="{{ asset('css/components/hero-section.css') }}?v={{ @filemtime(public_path('css/components/hero-section.css')) }}">
+        @vite('resources/css/components/page-hero.css')
     @endpush
 @endonce
 
@@ -58,7 +53,10 @@
 
         <div class="page-hero__gable" aria-hidden="true">
             <div class="page-hero__roof"></div>
-            <img class="page-hero__photo" src="{{ $image }}" alt="">
+            <img class="page-hero__photo" src="{{ $image ?? asset('Images/Home/hero-church.webp') }}" alt=""
+                width="1500" height="1137" fetchpriority="high"
+                @if (!$image) srcset="{{ asset('Images/Home/hero-church-720.webp') }} 720w, {{ asset('Images/Home/hero-church.webp') }} 1500w"
+                    sizes="(max-width: 767px) 100vw, 50vw" @endif>
         </div>
     </div>
 </header>

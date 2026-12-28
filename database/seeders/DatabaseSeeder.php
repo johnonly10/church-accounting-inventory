@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Ministry;
+use App\Models\Staff\Ministry;
 use App\Models\User;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
             ExpenseSeeder::class,
             SignatureSeeder::class,
             EventSeeder::class,
+            EventDetailSeeder::class,
             PepsolCategorySeeder::class,
             PepsolTypeSeeder::class,
             PepsolNameSeeder::class,
@@ -37,8 +38,7 @@ class DatabaseSeeder extends Seeder
             PepsolQuizSeeder::class,
             PepsolWinSeeder::class,
             PepsolDiscipleshipSeeder::class,
-
-
+            PepsolProgressSeeder::class,
         ]);
     }
 }

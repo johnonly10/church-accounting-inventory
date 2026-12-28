@@ -1,11 +1,12 @@
-@extends('layouts.staff')
+{{-- Shared by staff, leaders and pastors, each with their own layout --}}
+@extends('layouts.' . strtolower(auth()->user()->roletype))
 
 @section('content')
     <div class="container-fluid p-0">
         <x-staff.form-page title="Edit Profile" home="Profile" :home-route="route('profile.index')" :action="route('profile.update', $user->id)"
             method="PUT" submit="Save profile" enctype="multipart/form-data">
             <div class="staff-profile-head staff-field--wide">
-                <img id="profile-preview" src="{{ asset('storage/Profile/' . ($user->path ?: 'default.jpg')) }}"
+                <img id="profile-preview" src="{{ $user->photoUrl() ?? asset('storage/Profile/default.jpg') }}"
                     alt="{{ $user->name }}'s profile picture">
                 <div>
                     <label class="form-label" for="profile_image">Profile picture</label>

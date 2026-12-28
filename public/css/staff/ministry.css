@@ -1,0 +1,352 @@
+/* Pages of the ministries: lineup, people and attendance. */
+
+/* ---------- Attendance: a name with its status ---------- */
+.ministry-marks {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 190px;
+    align-items: center;
+    gap: 10px 16px;
+}
+
+.ministry-marks label {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Lineup: one block for each song ---------- */
+.lineup-song {
+    display: grid;
+    grid-template-columns: 2fr 1.5fr 90px 2fr auto;
+    gap: 10px;
+    align-items: end;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--st-border);
+}
+
+.lineup-song .lineup-notes {
+    grid-column: 1 / -2;
+}
+
+.lineup-song .form-label {
+    margin-bottom: 4px;
+}
+
+.lineup-buttons {
+    display: flex;
+    gap: 6px;
+}
+
+/* ---------- Practices on the form of a new event ---------- */
+.practice-row {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr 2fr auto;
+    gap: 10px;
+    align-items: end;
+    padding: 10px 0;
+}
+
+/* ---------- Lists of people ---------- */
+.ministry-table {
+    overflow-x: auto;
+}
+
+.ministry-table + form {
+    margin-top: 24px;
+}
+
+.ministry-table .staff-tag,
+.staff-todo .staff-tag {
+    white-space: nowrap;
+}
+
+.ministry-people {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px 16px;
+}
+
+.ministry-people label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    margin: 0;
+}
+
+.ministry-people input {
+    width: 20px;
+    height: 20px;
+    flex: none;
+}
+
+@media (max-width: 767.98px) {
+    .ministry-marks {
+        grid-template-columns: minmax(0, 1fr) 140px;
+    }
+
+    .lineup-song {
+        grid-template-columns: minmax(0, 1fr) 90px;
+    }
+
+    .lineup-song > *,
+    .lineup-song .lineup-notes {
+        grid-column: 1 / -1;
+    }
+
+    .practice-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        border-bottom: 1px solid var(--st-border);
+    }
+
+    .practice-row > .practice-date,
+    .practice-row > .practice-location {
+        grid-column: 1 / -1;
+    }
+
+    .practice-row > button {
+        justify-self: start;
+    }
+
+    .lineup-buttons {
+        order: 1;
+    }
+
+    .lineup-song .lineup-artist {
+        grid-column: 1;
+    }
+
+    .lineup-song .lineup-key {
+        grid-column: 2;
+    }
+
+    /* Each child is a card, so the attendance is on the screen without scrolling sideways. */
+    .ministry-table--cards thead {
+        display: none;
+    }
+
+    .ministry-table--cards table,
+    .ministry-table--cards tbody,
+    .ministry-table--cards tr,
+    .ministry-table--cards td {
+        display: block;
+    }
+
+    .ministry-table--cards tr {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--st-border);
+    }
+
+    .staff-shell .ministry-table--cards .table td {
+        padding: 6px 0;
+        border: 0;
+    }
+
+    .ministry-table--cards td[data-title]::before {
+        content: attr(data-title);
+        display: block;
+        font-size: 13px;
+        color: var(--st-muted);
+    }
+}
+
+/* ---------- Applications ---------- */
+.ministry-settings > summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 16px 20px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.ministry-settings > summary::-webkit-details-marker {
+    display: none;
+}
+
+.ministry-settings > summary .staff-btn {
+    margin-left: auto;
+}
+
+.ministry-settings[open] > summary {
+    border-bottom: 1px solid var(--st-border);
+}
+
+.staff-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.staff-pager p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--st-muted);
+}
+
+.staff-shell nav.staff-pager .pagination {
+    flex-wrap: wrap;
+    margin: 0;
+}
+
+@media (max-width: 767.98px) {
+    /* The name and the button do not need a label. */
+    .staff-shell .ministry-table--cards .table td.staff-actions {
+        width: auto;
+        text-align: left;
+    }
+
+    .ministry-table--cards td.staff-actions .staff-btn,
+    .ministry-settings > summary .staff-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* ---------- Attendance sheet of an event ---------- */
+.attendance-tools,
+.attendance-marked,
+.attendance-save {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.attendance-tools {
+    margin-bottom: 16px;
+}
+
+.attendance-tools .form-control {
+    flex: 1 1 220px;
+    max-width: 360px;
+}
+
+.attendance-choice {
+    display: flex;
+    gap: 8px;
+}
+
+.attendance-choice label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--st-border);
+    border-radius: 8px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.attendance-choice label:has(:checked) {
+    border-color: currentColor;
+    font-weight: 700;
+}
+
+.attendance-choice--present:has(:checked) {
+    color: #166534;
+    background: #f0fdf4;
+}
+
+.attendance-choice--absent:has(:checked) {
+    color: #991b1b;
+    background: #fef2f2;
+}
+
+.attendance-choice label:has(:disabled) {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.attendance-choice input {
+    width: 18px;
+    height: 18px;
+    flex: none;
+}
+
+/* Stays on the screen while going through a long list. */
+.attendance-save {
+    position: sticky;
+    bottom: 0;
+    justify-content: flex-end;
+    margin-top: 16px;
+    padding: 12px 0;
+    border-top: 1px solid var(--st-border);
+    background: #fff;
+}
+
+.attendance-save span {
+    margin-right: auto;
+}
+
+@media (max-width: 767.98px) {
+    .attendance-choice label {
+        flex: 1;
+        padding: 8px;
+    }
+
+    .attendance-save span {
+        flex-basis: 100%;
+    }
+
+    .attendance-save .staff-btn--primary {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .staff-shell .ministry-table--cards tr[hidden] {
+        display: none;
+    }
+}
+
+@media print {
+    @page {
+        size: landscape;
+        margin: 10mm;
+    }
+
+    .staff-shell .sidebar,
+    .staff-shell .header_iner,
+    .staff-shell .footer_part,
+    .staff-shell .page_title_box nav,
+    .staff-shell #back-top,
+    .staff-shell .staff-btn,
+    .staff-shell .staff-stats,
+    .staff-shell .attendance-tools,
+    .staff-shell .attendance-save,
+    .staff-shell .attendance-email,
+    .swal2-container {
+        display: none !important;
+    }
+
+    .staff-shell .main_content,
+    .staff-shell .main_content .main_content_iner {
+        min-height: 0;
+        padding: 0 !important;
+    }
+
+    .staff-shell .ministry-table tr {
+        break-inside: avoid;
+    }
+
+    .staff-shell .attendance-choice label {
+        opacity: 1;
+        border: 0;
+    }
+}
+
+@media (max-width: 767.98px) {
+    /* The buttons go under the date and place. */
+    .staff-shell .staff-report-bar {
+        flex-wrap: wrap;
+    }
+
+    .staff-shell .staff-report-bar > * {
+        flex-basis: 100%;
+    }
+}

@@ -1,9 +1,9 @@
-@extends('layouts.staff')
+@extends('layouts.leader')
 
 @section('content')
     <div class="container-fluid p-0">
-        <x-staff.form-page title="Edit User" home="Users" :home-route="route('staff.users.index')" :action="route('staff.users.update', $user)"
-            method="PUT" submit="Save user" note="The name and email can only be seen here. Staff cannot change them.">
+        <x-staff.form-page title="Edit User" home="Users" :home-route="route('leader.users.index')" :action="route('leader.users.update', $user)"
+            method="PUT" submit="Save user" note="The name and email are only shown. They cannot be changed here.">
             <div class="staff-field">
                 <label class="form-label" for="user_name">Full name</label>
                 <input type="text" id="user_name" class="form-control" value="{{ $user->name }}" readonly>

@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\Revenue;
-use App\Models\RevenueCashCount;
-use App\Models\RevenueCollection;
-use App\Models\RevenueType;
+use App\Models\Staff\Revenue;
+use App\Models\Staff\RevenueCashCount;
+use App\Models\Staff\RevenueCollection;
+use App\Models\Staff\RevenueType;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Arr;
 

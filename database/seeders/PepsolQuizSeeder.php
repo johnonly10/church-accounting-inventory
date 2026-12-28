@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\PepsolLesson;
-use App\Models\PepsolQuiz;
-use App\Models\PepsolQuestion;
-use App\Models\PepsolQuestionOption;
+use App\Models\Leader\PepsolLesson;
+use App\Models\Leader\PepsolQuiz;
+use App\Models\Leader\PepsolQuestion;
+use App\Models\Leader\PepsolQuestionOption;
 use Illuminate\Database\Seeder;
 
 class PepsolQuizSeeder extends Seeder

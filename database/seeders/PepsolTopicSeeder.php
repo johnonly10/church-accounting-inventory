@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\PepsolTopic;
+use App\Models\Leader\PepsolTopic;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 

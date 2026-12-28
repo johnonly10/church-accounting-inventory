@@ -1,8 +1,8 @@
-@extends('layouts.staff')
+@extends('layouts.' . $area)
 
 @section('content')
     <div class="container-fluid p-0">
-        <x-page-title title="Create New Event" active="Create New Event" home="Events" :dashboard="route('leader.events.index')" :home-route="route('leader.events.index')" />
+        <x-page-title title="Create New Event" active="Create New Event" home="Events" :home-route="route($area . '.events.index')" />
         <x-sweet-alert entity="Event" />
 
         <div class="row">
@@ -12,7 +12,7 @@
 
                     <div class="white_card_body">
                         <div class="card-body pt-4">
-                            <form action="{{ route('leader.events.store') }}" method="POST" enctype="multipart/form-data">
+                            <form action="{{ route($area . '.events.store') }}" method="POST" enctype="multipart/form-data">
                                 @csrf
                                 <div class="mb-4">
                                     <h5 class="mb-3 text-primary">
@@ -173,8 +173,10 @@
                                     </div>
                                 </div>
 
+                                @include('leader.events.partials.details', ['event' => null])
+
                                 <x-buttons.form-action primaryTitle="Create Event" primaryId="createEventBtn"
-                                    :cancel-route="route('leader.events.index')" />
+                                    :cancel-route="route($area . '.events.index')" />
                             </form>
                         </div>
                     </div>
@@ -185,119 +187,7 @@
 @endsection
 
 @push('scripts')
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const imageInput = document.getElementById('imageInput');
-            const uploadBtn = document.getElementById('uploadBtn');
-            const uploadBtnText = document.getElementById('uploadBtnText');
-            const emptyState = document.getElementById('emptyState');
-            const imagePreview = document.getElementById('imagePreview');
-            const previewImg = document.getElementById('previewImg');
-            const removeImageBtn = document.getElementById('removeImageBtn');
-            const imageDetails = document.getElementById('imageDetails');
-            const fileName = document.getElementById('fileName');
-            const fileSize = document.getElementById('fileSize');
-            const fileDimensions = document.getElementById('fileDimensions');
-
-            const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/jpg'];
-            const allowedExt = ['jpg', 'jpeg', 'png', 'gif'];
-            const maxBytes = 2 * 1024 * 1024;
-
-            function swalError(message, title = "Upload Error") {
-                if (window.SwalKit && typeof window.SwalKit.error === "function") {
-                    window.SwalKit.error(message, {
-                        title
-                    });
-                    return;
-                }
-
-                if (window.Swal && typeof window.Swal.fire === "function") {
-                    Swal.fire({
-                        icon: "error",
-                        title,
-                        text: message,
-                        confirmButtonText: "Okay",
-                        allowOutsideClick: false,
-                    });
-                }
-            }
-
-            function resetFileUI() {
-                imageInput.value = '';
-                imageInput.setAttribute('required', 'required');
-                uploadBtnText.textContent = 'Choose Image File';
-                uploadBtn.classList.remove('btn-primary');
-                uploadBtn.classList.add('btn-outline-primary');
-                emptyState.classList.remove('d-none');
-                imagePreview.classList.add('d-none');
-                imageDetails.classList.add('d-none');
-                previewImg.src = '';
-                fileName.textContent = '';
-                fileSize.textContent = '';
-                fileDimensions.textContent = '';
-            }
-
-            imageInput.addEventListener('click', function() {
-                this.value = null;
-            });
-
-            imageInput.addEventListener('change', function(e) {
-                const file = e.target.files[0];
-                if (!file) return;
-
-                const ext = (file.name.split('.').pop() || '').toLowerCase();
-                const isAllowedType = (file.type && allowedMimeTypes.includes(file.type)) || (!file.type &&
-                    allowedExt.includes(ext)) || allowedExt.includes(ext);
-
-                if (!isAllowedType) {
-                    resetFileUI();
-                    swalError('Invalid file type. Please upload only JPEG, PNG, JPG, or GIF.',
-                        'Invalid File Type');
-                    return;
-                }
-
-                if (file.size > maxBytes) {
-                    resetFileUI();
-                    swalError(`File size exceeded 2MB. Your file is ${formatFileSize(file.size)}.`,
-                        'File Too Large');
-                    return;
-                }
-
-                uploadBtnText.textContent = file.name;
-                uploadBtn.classList.remove('btn-outline-primary');
-                uploadBtn.classList.add('btn-primary');
-
-                const reader = new FileReader();
-                reader.onload = function(event) {
-                    previewImg.src = event.target.result;
-                    emptyState.classList.add('d-none');
-                    imagePreview.classList.remove('d-none');
-                    imageDetails.classList.remove('d-none');
-                    fileName.textContent = file.name;
-                    fileSize.textContent = formatFileSize(file.size);
-
-                    const img = new Image();
-                    img.onload = function() {
-                        fileDimensions.textContent = `${this.width} × ${this.height} px`;
-                    };
-                    img.src = event.target.result;
-                };
-                reader.readAsDataURL(file);
-            });
-
-            removeImageBtn.addEventListener('click', function() {
-                resetFileUI();
-            });
-
-            function formatFileSize(bytes) {
-                if (bytes === 0) return '0 Bytes';
-                const k = 1024;
-                const sizes = ['Bytes', 'KB', 'MB'];
-                const i = Math.floor(Math.log(bytes) / Math.log(k));
-                return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
-            }
-        });
-    </script>
+    <script src="{{ asset('js/leader/event-form.js') }}?v={{ @filemtime(public_path('js/leader/event-form.js')) }}"></script>
 
     @error('image_path')
         <script>

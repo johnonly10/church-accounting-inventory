@@ -39,30 +39,9 @@
         <section class="white_card staff-card mb_20">
             <x-white-card-header title="Revenue and expenses" :subTitle="$period === 'yearly' ? 'By month' : 'By day'" />
             <div class="white_card_body">
-                <div id="finance-trend" data-trend="{{ json_encode($trend) }}" role="img"
-                    aria-label="Revenue and expenses {{ $period === 'yearly' ? 'by month' : 'by day' }}. The same numbers are in the table below."></div>
-
-                <details class="mt-2">
-                    <summary class="staff-muted">Show as a table</summary>
-                    <table class="table mt-2">
-                        <thead>
-                            <tr>
-                                <th>{{ $period === 'yearly' ? 'Month' : 'Day' }}</th>
-                                <th class="staff-amount">Revenue</th>
-                                <th class="staff-amount">Expenses</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($trend['labels'] as $i => $label)
-                                <tr>
-                                    <td>{{ $label }}</td>
-                                    <td class="staff-amount">₱{{ number_format($trend['revenue'][$i], 2) }}</td>
-                                    <td class="staff-amount">₱{{ number_format($trend['expenses'][$i], 2) }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </details>
+                <x-dashboard.chart id="finance-trend" :data="$trend" :columns="['revenue' => 'Revenue', 'expenses' => 'Expenses']" money
+                    :period="$period === 'yearly' ? 'Month' : 'Day'"
+                    :label="'Revenue and expenses ' . ($period === 'yearly' ? 'by month' : 'by day')" />
             </div>
         </section>
 

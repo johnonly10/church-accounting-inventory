@@ -1,8 +1,8 @@
-@extends('layouts.staff')
+@extends('layouts.leader')
 
 @section('content')
     <div class="container-fluid p-0">
-        <x-page-title title="Create New Category " active="Create New Category" home="Category " :home-route="route('leader.pepsol-categories.index')" />
+        <x-page-title title="Edit Category" active="Edit Category" home="Categories" :home-route="route('leader.pepsol-categories.index')" />
 
         <div class="row">
             <div class="col-lg-12">

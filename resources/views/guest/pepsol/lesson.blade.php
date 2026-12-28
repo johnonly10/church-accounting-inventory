@@ -1,7 +1,7 @@
 @extends('layouts.guest')
 
 @push('styles')
-    @include('guest.pepsol.partials.assets')
+    @vite('resources/css/pages/pepsol.css')
 @endpush
 
 @section('content')
@@ -21,7 +21,7 @@
         $progressPct = $totalLessonsAll > 0 ? round(($completedCountAll / $totalLessonsAll) * 100) : 0;
 
         $search = trim((string) request()->query('search', ''));
-        $sort = request()->query('sort', 'newest');
+        $sort = request()->query('sort', 'lesson-asc');
         $status = request()->query('status', 'all');
 
         $filtered = $allLessons
@@ -34,11 +34,14 @@
             ->when($status === 'completed', fn($c) => $c->filter($isDone))
             ->when($status === 'incomplete', fn($c) => $c->reject($isDone));
 
+        // The topic holds the lesson number ("Lesson 1"). Natural order puts Lesson 10 after Lesson 9.
         $filtered = match ($sort) {
+            'newest' => $filtered->sortByDesc('created_at'),
+            'lesson-desc' => $filtered->sortByDesc('topicName', SORT_NATURAL | SORT_FLAG_CASE),
             'oldest' => $filtered->sortBy('created_at'),
             'a-z' => $filtered->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE),
             'z-a' => $filtered->sortByDesc('title', SORT_NATURAL | SORT_FLAG_CASE),
-            default => $filtered->sortByDesc('created_at'),
+            default => $filtered->sortBy('topicName', SORT_NATURAL | SORT_FLAG_CASE),
         };
 
         $perPage = 20;
@@ -87,7 +90,14 @@
                     </button>
                 </div>
                 <select name="sort" class="pp-field" aria-label="Sort lessons" onchange="this.form.submit()">
-                    @foreach (['newest' => 'Newest First', 'oldest' => 'Oldest First', 'a-z' => 'A-Z', 'z-a' => 'Z-A'] as $value => $label)
+                    @foreach ([
+                        'lesson-asc' => 'Lesson No. ↑',
+                        'lesson-desc' => 'Lesson No. ↓',
+                        'newest' => 'Newest First',
+                        'oldest' => 'Oldest First',
+                        'a-z' => 'A-Z',
+                        'z-a' => 'Z-A',
+                    ] as $value => $label)
                         <option value="{{ $value }}" @selected($sort === $value)>{{ $label }}</option>
                     @endforeach
                 </select>

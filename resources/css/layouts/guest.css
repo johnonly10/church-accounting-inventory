@@ -1,0 +1,10 @@
+/* Everything the public pages share. Page styles are in ../pages. */
+@import '../base/fonts.css';
+@import '../base/theme.css';
+@import '@fortawesome/fontawesome-free/css/fontawesome.css' layer(components);
+@import '@fortawesome/fontawesome-free/css/solid.css' layer(components);
+@import '@fortawesome/fontawesome-free/css/regular.css' layer(components);
+@import '../base/tailwind-guest.css';
+@import '../base/icons.css';
+@import '../components/guest-navbar.css';
+@import '../components/guest-footer.css';
