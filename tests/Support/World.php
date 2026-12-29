@@ -92,7 +92,8 @@ class World
             'department' => Department::create(['name' => 'Youth']),
             'leader' => Leader::create(['name' => 'Ana Cruz', 'nickname' => 'Ana', 'cell_name' => 'Hope']),
             'position' => $position,
-            'ministry' => Ministry::create(['name' => 'Finance Ministry']),
+            // One that people choose themselves, without an application
+            'ministry' => Ministry::create(['name' => 'Prayer Ministry']),
             'signature' => Signature::create(['name' => 'Ben Reyes', 'label' => 'Prepared by', 'position_id' => $position->id, 'is_active' => true]),
             'revenueType' => $type,
             'revenue' => Revenue::create([

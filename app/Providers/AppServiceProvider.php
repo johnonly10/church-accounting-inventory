@@ -74,5 +74,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('media.applications', [Policies\Media\MediaApplicationPolicy::class, 'manage']);
         Gate::define('maintenance.applications', [Policies\Maintenance\MaintenanceApplicationPolicy::class, 'manage']);
         Gate::define('posterity.applications', [Policies\Posterity\PosterityApplicationPolicy::class, 'manage']);
+        Gate::define('staff.applications', [Policies\Staff\StaffApplicationPolicy::class, 'manage']);
     }
 }

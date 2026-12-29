@@ -36,6 +36,13 @@
             'Together, let us welcome with joy, serve with humility, and guide others into His presence!',
             'Let every greeting we give reflect the love of God!',
         ],
+        // The Finance Ministry
+        'STAFF' => [
+            'We believe that every gift given to God is precious, and that caring for it with honesty and love is a beautiful act of worship.',
+            'May this be the beginning of a meaningful journey where you can grow in faith, strengthen your skills, build lasting friendships, and use your God-given wisdom to be a faithful steward of His blessings.',
+            'Together, let us serve with integrity, work with grateful hearts, and care well for all that God has entrusted to our church!',
+            'Let our faithfulness in every little thing bring glory to God!',
+        ],
     ][$application->ministry->roletype] ?? [null, null, null, 'We are excited to serve, grow, and glorify God together!'];
 @endphp
 <p>With grateful hearts and great joy, we are delighted to announce that your application has been officially accepted!</p>

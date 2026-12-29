@@ -6,7 +6,7 @@ use App\Casts\EncryptedText;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
-// Someone who uses a right of the Data Privacy Act. Handled by the pastors
+// Someone who uses a right of the Data Privacy Act. Handled by the IT team
 class PrivacyRequest extends Model
 {
     protected $fillable = ['reference', 'user_id', 'type', 'status', 'name', 'email', 'details', 'notes', 'handled_by', 'confirmed_at', 'closed_at'];
@@ -29,7 +29,7 @@ class PrivacyRequest extends Model
         'other' => 'Another privacy question',
     ];
 
-    // What a pastor can choose. "unconfirmed" waits for the person's email
+    // What the IT team can choose. "unconfirmed" waits for the person's email
     public const STATUSES = [
         'new' => 'New',
         'in_progress' => 'Being worked on',

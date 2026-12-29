@@ -10,6 +10,9 @@ return [
     'it.activity' => ['IT'],
     'it.system' => ['IT'],
 
+    // Answer people who ask about their personal data
+    'privacy.manage' => ['IT'],
+
     // Answer and assign tickets, and read internal notes
     'tickets.manage' => ['IT'],
 

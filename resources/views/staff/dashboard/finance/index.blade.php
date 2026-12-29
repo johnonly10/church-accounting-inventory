@@ -27,6 +27,18 @@
             </div>
         </div>
 
+        @if ($todo[0])
+            <section class="white_card staff-card mb_20">
+                <x-white-card-header title="Waiting for you" subTitle="" />
+                <div class="white_card_body">
+                    <a href="{{ $todo[3] }}" class="staff-todo">
+                        <span><strong>{{ number_format($todo[0]) }}</strong> {{ $todo[0] === 1 ? $todo[1] : $todo[2] }}</span>
+                        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </section>
+        @endif
+
         <div class="staff-stats">
             <div class="staff-stat"><span>Revenue</span><strong>₱{{ number_format($currentRevenue, 2) }}</strong></div>
             <div class="staff-stat"><span>Expenses</span><strong>₱{{ number_format($currentExpenses, 2) }}</strong></div>

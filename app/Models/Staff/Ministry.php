@@ -18,7 +18,10 @@ class Ministry extends Model
     ];
 
     // Roles of the ministries that members join with an application
-    public const APPLICATION_ROLES = ['USHERING', 'MUSIC', 'DANCE', 'MEDIA', 'MAINTENANCE', 'POSTERITY'];
+    public const APPLICATION_ROLES = ['USHERING', 'MUSIC', 'DANCE', 'MEDIA', 'MAINTENANCE', 'POSTERITY', 'STAFF'];
+
+    // Ministries that are not named after the role that manages them
+    private const NAMES = ['STAFF' => 'Finance Ministry'];
 
     // The ministries that members join with an application
     public static function withApplications(): Collection
@@ -34,7 +37,7 @@ class Ministry extends Model
         $ministry = self::withTrashed()->firstWhere('roletype', $role);
 
         if (!$ministry) {
-            $ministry = self::withTrashed()->firstOrNew(['name' => ucfirst(strtolower($role)) . ' Ministry']);
+            $ministry = self::withTrashed()->firstOrNew(['name' => self::NAMES[$role] ?? ucfirst(strtolower($role)) . ' Ministry']);
             $ministry->fill(['roletype' => $role])->save();
         }
 

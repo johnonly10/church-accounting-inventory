@@ -11,12 +11,12 @@ use App\Support\Notice;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 
-// Warns the pastors by email, and them and IT on the website. Limited, so a bot cannot fill their inbox
+// Warns the IT team by email, and them and the pastors on the website. Limited, so a bot cannot fill their inbox
 class SecurityAlertService
 {
     public function __construct(private NotificationSender $sender, private SiteNotifier $notifier) {}
 
-    // $page: a page for the pastors. Without it the IT team is told too, and the activity log opens
+    // $page: a page of the IT team, then only they are told. Without it the activity log opens
     public function raise(string $key, string $message, ?string $page = null): void
     {
         $settings = config('security.alerts');
@@ -32,9 +32,9 @@ class SecurityAlertService
                 return;
             }
 
-            $this->notifier->tellPermission('security.notify', fn(User $user) => $page && $user->roletype !== 'PASTOR' ? null : new Notice(
-                'security', 'Please have a look', $message,
-                route($page ?? ($user->roletype === 'PASTOR' ? 'pastor.activity' : 'it.activity.index'), absolute: false), 'alert.' . sha1($key), 'warning',
+            $this->notifier->tellPermission('security.notify', fn(User $user) => $page && $user->roletype !== 'IT' ? null : new Notice(
+                'security', 'Please have a look', $user->roletype === 'IT' ? $message : "{$message} The IT team can see more in the activity log.",
+                $user->roletype === 'IT' ? route($page ?? 'it.activity.index', absolute: false) : null, 'alert.' . sha1($key), 'warning',
             ), always: true);
 
             $notification = new SecurityAlertNotification($message);
@@ -45,7 +45,9 @@ class SecurityAlertService
                 return;
             }
 
-            $this->sender->send(User::where('roletype', 'PASTOR')->get(), $notification, always: true);
+            // Without an IT account the pastors get it, so it always reaches someone
+            $team = User::where('roletype', 'IT')->get();
+            $this->sender->send($team->isEmpty() ? User::where('roletype', 'PASTOR')->get() : $team, $notification, always: true);
         } catch (\Throwable $e) {
             // Never report() here: this is called while an error is being reported
             logger()->warning('A security alert could not be sent.', ['error' => $e::class]);

@@ -15,7 +15,7 @@
     <strong>Contact number:</strong> {{ $application->contact_number }}
 </p>
 
-<p>Our team will now review your application. We will email you when there is an interview, a tryout, or an answer.</p>
+<p>Our team will now review your application. We will email you when there is an interview{{ count($application::getInterviewOptions($application->ministry->roletype)) > 1 ? ', a tryout,' : '' }} or an answer.</p>
 
 <p>You can follow your application in <a href="{{ \App\Support\ChurchWebsite::route('member.profiles.index', ['tab' => 'ministry']) }}">your account</a>.</p>
 

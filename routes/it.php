@@ -3,6 +3,7 @@
 use App\Http\Controllers\IT\ActivityLogController;
 use App\Http\Controllers\IT\ITDashboardController;
 use App\Http\Controllers\IT\LoginActivityController;
+use App\Http\Controllers\IT\PrivacyRequestController;
 use App\Http\Controllers\IT\SupportTicketController;
 use App\Http\Controllers\IT\SystemMonitoringController;
 use App\Http\Controllers\IT\TicketAttachmentController;
@@ -20,6 +21,7 @@ Route::middleware(['auth', 'roletype:IT'])->prefix('it')->name('it.')->group(fun
     Route::get('logins', LoginActivityController::class)->middleware('can:it.logins')->name('logins.index');
     Route::get('activity', ActivityLogController::class)->middleware('can:it.activity')->name('activity.index');
     Route::get('system', SystemMonitoringController::class)->middleware('can:it.system')->name('system.index');
+    Route::resource('privacy-requests', PrivacyRequestController::class)->only(['index', 'edit', 'update'])->parameters(['privacy-requests' => 'privacyRequest'])->middleware('can:privacy.manage');
 
     Route::middleware('can:tickets.manage')->group(function () {
         Route::resource('tickets', TicketController::class)->only(['index', 'show', 'update']);

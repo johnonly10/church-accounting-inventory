@@ -109,7 +109,7 @@ class Forms
                 'roletype' => 'STAFF', 'name' => 'New Staff', 'email' => $code . '@example.com', 'password' => 'Secret123!', 'password_confirmation' => 'Secret123!', 'current_password' => 'password',
             ]],
             'pastor user edit' => ['PUT', "/pastor/users/{$member->id}", $place + ['roletype' => 'MEMBER', 'name' => 'Edited', 'email' => $code . 'b@example.com', 'current_password' => 'password']],
-            'pastor privacy request' => ['PUT', "/pastor/privacy-requests/{$w->privacyRequest->id}", ['status' => 'completed', 'notes' => 'Sent a copy.']],
+            'it privacy request' => ['PUT', "/it/privacy-requests/{$w->privacyRequest->id}", ['status' => 'completed', 'notes' => 'Sent a copy.']],
 
             'staff revenue type' => ['POST', '/staff/revenue-types', ['name' => 'Offering']],
             'staff revenue type edit' => ['PUT', "/staff/revenue-types/{$w->revenueType->id}", ['name' => 'Tithe']],
@@ -175,7 +175,7 @@ class Forms
             'it ticket reply' => ['POST', "/it/tickets/{$w->ticket->id}/messages", ['message' => 'We are looking', 'visibility' => 'internal', 'attachment' => $picture()]],
         ];
 
-        foreach (['ushering', 'music', 'dance', 'media', 'maintenance', 'posterity'] as $area) {
+        foreach (['ushering', 'music', 'dance', 'media', 'maintenance', 'posterity', 'staff'] as $area) {
             $application = $w->records['application' . strtoupper($area)]->id;
             $forms += [
                 "{$area} openings" => ['PUT', "/{$area}/application-settings", ['is_open' => 1, 'slots' => 4, 'closes_at' => $day(9), 'message' => 'Welcome']],

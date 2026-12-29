@@ -25,12 +25,13 @@
                 <h2 class="brand-name">Emmanuel World Mission Church</h2>
                 <p class="brand-tagline">A Place of Faith, Hope, and Love</p>
                 <p class="brand-mission">
-                    We are a vibrant community dedicated to growing in faith, serving others with love,
+                    We are a simple community dedicated to growing in faith, serving others with love,
                     and spreading the Gospel of Jesus Christ. Join us as we walk together in spiritual growth and
                     fellowship.
                 </p>
                 @if ($facebook)
-                    <a href="{{ $facebook }}" class="social-link" target="_blank" rel="noopener">Follow us on Facebook</a>
+                    <a href="{{ $facebook }}" class="social-link" target="_blank" rel="noopener">Follow us on
+                        Facebook</a>
                 @endif
             </div>
 

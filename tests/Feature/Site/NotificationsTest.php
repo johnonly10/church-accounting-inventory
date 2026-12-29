@@ -145,12 +145,12 @@ it('tells people about their password, their role and their details', function (
 it('tells IT and the pastors about problems, once', function () {
     app(SecurityAlertService::class)->raise('same', 'Something is strange.');
     app(SecurityAlertService::class)->raise('same', 'Something is strange.');
-    app(SecurityAlertService::class)->raise('private', 'A new request.', 'pastor.privacy-requests.index');
+    app(SecurityAlertService::class)->raise('private', 'A new request.', 'it.privacy-requests.index');
     app(Illuminate\Support\Defer\DeferredCallbackCollection::class)->invoke();
 
-    expect(($this->bell)('IT'))->toBe(['Please have a look'])
-        ->and(($this->bell)('PASTOR'))->toHaveCount(2)
-        ->and($this->users['IT']->notifications()->first()->data['url'])->toBe('/it/activity');
+    // Pastors know about problems, but the pages to look at them belong to IT
+    $links = fn($role) => $this->users[$role]->notifications()->get()->pluck('data.url')->sort()->values()->all();
+    expect($links('IT'))->toBe(['/it/activity', '/it/privacy-requests'])->and($links('PASTOR'))->toBe([null]);
 });
 
 it('follows a ministry application from start to end', function () {

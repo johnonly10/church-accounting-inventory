@@ -2,6 +2,7 @@
 
 @php
     $applicant = $application->user;
+    $interviews = $application::getInterviewOptions(strtoupper($area));
     $moves = $applicant->ministry && $applicant->ministry_id !== $application->ministry_id;
 @endphp
 
@@ -72,13 +73,15 @@
 
         @if ($application->isActive())
             <div class="white_card staff-card staff-form-card mb_30">
-                <x-white-card-header title="Interview or tryout" subTitle="Optional. You can also answer now without one. The applicant gets an email each time you save." />
+                <x-white-card-header :title="$application::interviewTitle(strtoupper($area))" subTitle="Optional. You can also answer now without one. The applicant gets an email each time you save." />
                 <div class="white_card_body">
                     <form action="{{ route($area . '.applications.interview', $application) }}" method="POST">
                         @csrf
                         @method('PUT')
                         <div class="staff-form-grid staff-form-grid--three">
-                            <x-staff.field name="interview_type" label="Type" :value="$application->interview_type" :options="$application::getInterviewOptions()" required />
+                            @if (count($interviews) > 1)
+                                <x-staff.field name="interview_type" label="Type" :value="$application->interview_type" :options="$interviews" required />
+                            @endif
                             <x-staff.field name="interview_at" label="Date and time" type="datetime-local" :value="$application->interview_at?->format('Y-m-d\TH:i')" required />
                             <x-staff.field name="interview_place" label="Place" :value="$application->interview_place" placeholder="Church office" maxlength="255" required />
                             <x-staff.field name="interviewer_id" label="With" :value="$application->interviewer_id" :options="$team" placeholder="Not decided yet" />

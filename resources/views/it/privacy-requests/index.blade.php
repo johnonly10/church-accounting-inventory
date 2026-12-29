@@ -1,4 +1,4 @@
-@extends('layouts.pastor')
+@extends('layouts.it')
 
 @section('content')
     <div class="container-fluid p-0">
@@ -19,7 +19,7 @@
                         <td>{{ $request->typeLabel() }}</td>
                         <td>{{ $request->confirmed_at?->format('M j, Y') }}<small class="staff-hint d-block">{{ $request->confirmed_at?->diffForHumans() }}</small></td>
                         <td><span class="staff-tag">{{ $request->statusLabel() }}</span></td>
-                        <x-staff.row-actions :edit="route('pastor.privacy-requests.edit', $request)" />
+                        <x-staff.row-actions :edit="route('it.privacy-requests.edit', $request)" />
                     </tr>
                 @endforeach
             </x-ui.table>

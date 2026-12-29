@@ -13,6 +13,9 @@ class MinistryApplication extends Model
     // Applications that still wait for an answer
     public const ACTIVE = ['pending', 'interview'];
 
+    // Roles whose ministry has interviews but no tryouts. STAFF is the Finance Ministry
+    private const NO_TRYOUT = ['STAFF'];
+
     protected $fillable = [
         'ministry_id',
         'user_id',
@@ -41,23 +44,27 @@ class MinistryApplication extends Model
         'decided_at' => 'datetime',
     ];
 
-    public static function getStatusOptions(): array
+    // With a role: only what the ministry of that role uses
+    public static function getStatusOptions(?string $role = null): array
     {
         return [
             'pending' => 'Waiting for review',
-            'interview' => 'Interview or tryout set',
+            'interview' => self::interviewTitle($role) . ' set',
             'accepted' => 'Accepted',
             'declined' => 'Not accepted',
             'withdrawn' => 'Cancelled by member',
         ];
     }
 
-    public static function getInterviewOptions(): array
+    public static function getInterviewOptions(?string $role = null): array
     {
-        return [
-            'interview' => 'Interview',
-            'tryout' => 'Tryout',
-        ];
+        return ['interview' => 'Interview'] + (in_array($role, self::NO_TRYOUT, true) ? [] : ['tryout' => 'Tryout']);
+    }
+
+    // "Interview or tryout", or only "Interview"
+    public static function interviewTitle(?string $role = null): string
+    {
+        return ucfirst(strtolower(implode(' or ', self::getInterviewOptions($role))));
     }
 
     public function interviewLabel(): string

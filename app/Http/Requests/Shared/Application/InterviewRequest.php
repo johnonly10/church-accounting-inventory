@@ -17,7 +17,7 @@ class InterviewRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'interview_type' => ['sometimes', 'required', Rule::in(array_keys(MinistryApplication::getInterviewOptions()))],
+            'interview_type' => ['sometimes', 'required', Rule::in(array_keys(MinistryApplication::getInterviewOptions($this->user()->roletype)))],
             'interview_at' => 'required|date|after:now',
             'interview_place' => 'required|string|max:255',
             'interviewer_id' => ['nullable', Rule::in(User::servingIn($this->user()->roletype)->pluck('id'))],

@@ -287,3 +287,14 @@ it('writes a new account in the activity log without an email to the pastors', f
     $this->get('/');
     Notification::assertNothingSentTo($pastor);
 });
+
+it('emails security alerts to the IT team when there is one', function () {
+    Notification::fake();
+    [$pastor, $it] = [World::user('PASTOR'), World::user('IT')];
+
+    app(App\Http\Services\Security\SecurityAlertService::class)->raise('it-first', 'Something is strange.');
+    app(Illuminate\Support\Defer\DeferredCallbackCollection::class)->invoke();
+
+    Notification::assertSentTo($it, SecurityAlertNotification::class);
+    Notification::assertNotSentTo($pastor, SecurityAlertNotification::class);
+});

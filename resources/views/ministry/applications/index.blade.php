@@ -4,6 +4,7 @@
     use App\Models\Shared\MinistryApplication;
 
     $closed = $opening->closedReason();
+    $interview = MinistryApplication::interviewTitle(strtoupper($area));
 @endphp
 
 @section('content')
@@ -48,17 +49,17 @@
             'searchPlaceholder' => 'Name or email',
             'filter1Label' => 'Status',
             'filter1Name' => 'status',
-            'filter1Options' => MinistryApplication::getStatusOptions(),
+            'filter1Options' => MinistryApplication::getStatusOptions(strtoupper($area)),
         ]">
             <div class="ministry-table--cards">
             <x-ui.table :rows="$applications" item="application" empty="No applications found."
-                :headings="['Name', 'Current ministry', 'Applied', 'Interview or tryout', 'Status', 'Actions' => 'staff-actions']">
+                :headings="['Name', 'Current ministry', 'Applied', $interview, 'Status', 'Actions' => 'staff-actions']">
                 @foreach ($applications as $application)
                     <tr>
                         <td><strong>{{ $application->user->name }}</strong>{!! $application->part ? '<br>' . e($application->part) : '' !!}</td>
                         <td data-title="Current ministry">{{ $application->user->ministry?->name ?? 'None' }}</td>
                         <td class="text-nowrap" data-title="Applied">{{ $application->created_at->format('M j, Y') }}</td>
-                        <td class="text-nowrap" data-title="Interview or tryout">{{ $application->interview_at?->format('M j, Y, g:i A') ?? 'None' }}</td>
+                        <td class="text-nowrap" data-title="{{ $interview }}">{{ $application->interview_at?->format('M j, Y, g:i A') ?? 'None' }}</td>
                         <td data-title="Status"><span @class([
                             'staff-tag',
                             'staff-tag--good' => $application->status === 'accepted',

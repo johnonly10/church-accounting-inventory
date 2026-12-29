@@ -24,6 +24,6 @@ class SecurityAlertNotification extends Notification
             ->subject('Please have a look at the church website')
             ->line('Thank you for watching over our church family. The website noticed something that may need your attention:')
             ->line("**{$this->message}**")
-            ->line('It may be nothing serious. When you have a moment, please sign in and open "Activity log" to see more. This email leaves out names and details to protect everyone.');
+            ->line('It may be nothing serious. When you have a moment, please sign in to the website to see more. This email leaves out names and details to protect everyone.');
     }
 }

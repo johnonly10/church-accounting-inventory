@@ -10,7 +10,7 @@ class UpdatePrivacyRequestRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->roletype === 'PASTOR';
+        return $this->user()->can('privacy.manage');
     }
 
     public function rules(): array

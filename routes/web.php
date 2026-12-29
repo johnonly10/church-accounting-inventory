@@ -44,9 +44,7 @@ use App\Http\Controllers\Member\MProfileController;
 use App\Http\Controllers\Member\MSeatingPlanController;
 use App\Http\Controllers\Staff\MinistryController;
 use App\Http\Controllers\Staff\PositionController;
-use App\Http\Controllers\Pastor\PAuditLogController;
 use App\Http\Controllers\Pastor\PDashboardController;
-use App\Http\Controllers\Pastor\PPrivacyRequestController;
 use App\Http\Controllers\Pastor\PUserController;
 use App\Http\Controllers\Privacy\PrivacyRequestController;
 use App\Http\Controllers\Security\AccountSecurityController;
@@ -58,6 +56,7 @@ use App\Http\Controllers\Staff\RevenuePDFController;
 use App\Http\Controllers\Staff\RevenueReportController;
 use App\Http\Controllers\Staff\RevenueTypeController;
 use App\Http\Controllers\Staff\SignatureController;
+use App\Http\Controllers\Staff\StaffApplicationController;
 use App\Http\Controllers\Staff\UserController;
 use App\Http\Controllers\Ushering\ApplicationController;
 use App\Http\Controllers\Ushering\SeatingPlanController;
@@ -273,8 +272,6 @@ Route::middleware(['auth', 'roletype:LEADER'])->prefix('leader')->name('leader.'
 Route::middleware(['auth', 'roletype:PASTOR'])->prefix('pastor')->name('pastor.')->group(function () {
     Route::get('/', [PDashboardController::class, 'index'])->name('index');
     Route::resource('users', PUserController::class)->only(['index', 'create', 'store', 'edit', 'update']);
-    Route::resource('privacy-requests', PPrivacyRequestController::class)->only(['index', 'edit', 'update'])->parameters(['privacy-requests' => 'privacyRequest']);
-    Route::get('activity', PAuditLogController::class)->name('activity');
 });
 
 // Ushering-only routes
@@ -300,6 +297,13 @@ Route::middleware(['auth', 'roletype:USHERING', 'weekly'])->prefix('ushering')->
 // Staff-only routes
 Route::middleware(['auth', 'roletype:STAFF'])->prefix('staff')->name('staff.')->group(function () {
     Route::get('/', [FinanceDashboardController::class, 'index'])->name('index');
+
+    // Applications to the Finance Ministry
+    Route::resource('applications', StaffApplicationController::class)->only(['index', 'show']);
+    Route::put('application-settings', [StaffApplicationController::class, 'opening'])->name('applications.opening');
+    Route::put('applications/{application}/interview', [StaffApplicationController::class, 'interview'])->name('applications.interview');
+    Route::put('applications/{application}/accept', [StaffApplicationController::class, 'accept'])->name('applications.accept');
+    Route::put('applications/{application}/decline', [StaffApplicationController::class, 'decline'])->name('applications.decline');
 
     // Revenue Type Routes
     Route::resource('revenue-types', RevenueTypeController::class)->only(['index', 'create', 'store', 'edit', 'update'])->names('revenue-types');

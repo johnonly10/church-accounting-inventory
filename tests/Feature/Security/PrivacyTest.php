@@ -76,8 +76,7 @@ it('takes a request of a guest only after the email is confirmed', function () {
     expect($request->status)->toBe('unconfirmed')->and(DB::table('privacy_requests')->find($request->id)->details)->not->toContain('show me');
     Notification::assertSentOnDemand(ConfirmPrivacyRequestNotification::class);
 
-    $pastor = $this->world->users['PASTOR'];
-    $this->actingAs($pastor)->get('/pastor/privacy-requests')->assertDontSee($request->reference);
+    $this->actingAs($this->world->users['IT'])->get('/it/privacy-requests')->assertOk()->assertDontSee($request->reference);
 
     $this->get("/data-privacy-requests/confirm/{$request->reference}")->assertForbidden();
     $link = parse_url(ConfirmPrivacyRequestNotification::link($request));
@@ -85,7 +84,7 @@ it('takes a request of a guest only after the email is confirmed', function () {
     $this->get("{$link['path']}?{$link['query']}")->assertRedirect();
     expect($request->fresh()->status)->toBe('new');
     Notification::assertSentOnDemandTimes(PrivacyRequestReceivedNotification::class, 1);
-    $this->get('/pastor/privacy-requests')->assertSee($request->reference);
+    $this->get('/it/privacy-requests')->assertSee($request->reference);
 });
 
 it('uses the account of a signed-in person, never a typed email', function () {
@@ -113,13 +112,18 @@ it('limits how often the form can be sent, and the emails to one address', funct
     expect(PrivacyRequest::count() - $before)->toBe(5);
 });
 
-it('lets only pastors read privacy requests and the activity log', function () {
-    foreach (array_diff(array_keys(User::getRoleOptions()), ['PASTOR']) as $role) {
+it('lets only IT read privacy requests and the activity log', function () {
+    foreach (array_diff(array_keys(User::getRoleOptions()), ['IT']) as $role) {
         $this->actingAs($this->world->users[$role]);
-        foreach (['/pastor/activity', '/pastor/privacy-requests', "/pastor/privacy-requests/{$this->world->privacyRequest->id}/edit"] as $url) {
+        foreach (['/it/activity', '/it/privacy-requests', "/it/privacy-requests/{$this->world->privacyRequest->id}/edit"] as $url) {
             $this->get($url)->assertForbidden();
         }
     }
+
+    $this->actingAs($this->world->users['PASTOR'])->get('/pastor')->assertOk()->assertDontSee('Privacy Requests')->assertDontSee('Activity Log');
+    $this->get('/pastor/activity')->assertNotFound();
+    $this->get('/pastor/privacy-requests')->assertNotFound();
+    $this->actingAs($this->world->users['IT'])->get('/it')->assertOk()->assertSee('Privacy Requests')->assertSee('Activity Logs');
 });
 
 it('exports everything about a member and nothing about others', function () {

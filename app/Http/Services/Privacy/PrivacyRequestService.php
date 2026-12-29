@@ -71,9 +71,9 @@ class PrivacyRequestService
             ->withQueryString();
     }
 
-    public function update(PrivacyRequest $request, array $data, User $pastor): void
+    public function update(PrivacyRequest $request, array $data, User $handler): void
     {
-        $request->fill($data + ['handled_by' => $pastor->id]);
+        $request->fill($data + ['handled_by' => $handler->id]);
         $request->closed_at = $request->isClosed() ? ($request->closed_at ?? now()) : null;
         $request->save();
 
@@ -85,7 +85,7 @@ class PrivacyRequestService
     private function received(PrivacyRequest $request): void
     {
         $this->mail($request, new PrivacyRequestReceivedNotification($request));
-        $this->alerts->raise('privacy|' . $request->id, 'A new data privacy request is waiting for an answer.', 'pastor.privacy-requests.index');
+        $this->alerts->raise('privacy|' . $request->id, 'A new data privacy request is waiting for an answer.', 'it.privacy-requests.index');
     }
 
     private function mail(PrivacyRequest $request, $notification): void

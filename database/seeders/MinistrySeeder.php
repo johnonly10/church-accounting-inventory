@@ -15,7 +15,7 @@ class MinistrySeeder extends Seeder
             ['name' => 'Dance Ministry', 'roletype' => 'DANCE'],
             ['name' => 'Posterity Ministry', 'roletype' => 'POSTERITY'],
             ['name' => 'Media Ministry', 'roletype' => 'MEDIA'],
-            ['name' => 'Finance Ministry'],
+            ['name' => 'Finance Ministry', 'roletype' => 'STAFF'],
             ['name' => 'Maintenance Ministry', 'roletype' => 'MAINTENANCE'],
             ['name' => 'Ushering Ministry', 'roletype' => 'USHERING'],
         ];

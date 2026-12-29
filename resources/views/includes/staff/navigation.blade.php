@@ -20,3 +20,6 @@
 
 <x-navigation.sidebar-item title="Signatures" icon="fas fa-signature" :route="route('staff.signatures.index')"
     :current="request()->routeIs('staff.signatures.*')" />
+
+<x-navigation.sidebar-item title="Applications" icon="fas fa-user-plus" :route="route('staff.applications.index')"
+    :current="request()->routeIs('staff.applications.*')" />

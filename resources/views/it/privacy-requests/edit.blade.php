@@ -1,8 +1,8 @@
-@extends('layouts.pastor')
+@extends('layouts.it')
 
 @section('content')
     <div class="container-fluid p-0">
-        <x-staff.form-page title="Privacy Request" home="Privacy Requests" :home-route="route('pastor.privacy-requests.index')" :action="route('pastor.privacy-requests.update', $item)"
+        <x-staff.form-page title="Privacy Request" home="Privacy Requests" :home-route="route('it.privacy-requests.index')" :action="route('it.privacy-requests.update', $item)"
             method="PUT" submit="Save"
             note="Be sure who you are talking with before you share, change or delete anything. The steps are in docs/security/privacy-requests.md.">
             <dl class="staff-details staff-field--wide mt-0 pt-0 border-0">
