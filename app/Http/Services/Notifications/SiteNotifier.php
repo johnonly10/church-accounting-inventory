@@ -10,6 +10,9 @@ use Closure;
 use Illuminate\Support\Facades\Cache;
 use PDOException;
 
+// The hosting has Swoole, whose own defer() would be used without this line
+use function Illuminate\Support\defer;
+
 // Puts notifications in the bell of people and tells their open pages
 class SiteNotifier
 {

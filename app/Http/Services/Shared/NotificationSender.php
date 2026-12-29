@@ -7,6 +7,9 @@ use App\Models\User;
 use Closure;
 use Illuminate\Notifications\Notification;
 
+// The hosting has Swoole, whose own defer() would be used without this line
+use function Illuminate\Support\defer;
+
 // Sends after the page loads. A failed email is logged and never undoes the save
 class NotificationSender
 {

@@ -7,6 +7,9 @@ use App\Models\Posterity\PosterityEvent;
 use App\Support\Notice;
 use Illuminate\Support\Facades\Cache;
 
+// The hosting has Swoole, whose own defer() would be used without this line
+use function Illuminate\Support\defer;
+
 // Reminds people of the events they joined, once, a day before
 class ReminderService
 {
