@@ -3,18 +3,23 @@
 namespace App\Http\Services\Ushering;
 
 use App\Http\Services\Concerns\ManagesRecords;
+use App\Http\Services\Notifications\SiteNotifier;
 use App\Models\Leader\Event;
 use App\Models\User;
 use App\Models\Ushering\SeatingPlan;
 use App\Models\Ushering\SeatingPlanRow;
+use App\Support\Notice;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class SeatingPlanService
 {
     use ManagesRecords;
+
+    public function __construct(private SiteNotifier $notifier) {}
 
     protected function model(): string
     {
@@ -110,6 +115,7 @@ class SeatingPlanService
             $plan = SeatingPlan::create($data);
             $this->saveRows($plan, $data['sections']);
             $plan->facilitators()->createMany($data['facilitators'] ?? []);
+            $this->tellFacilitators($plan);
 
             return $plan;
         });
@@ -130,11 +136,26 @@ class SeatingPlanService
                 $record->seats()->delete();
             }
 
+            $already = $record->facilitators()->pluck('user_id')->all();
             $record->facilitators()->delete();
             $record->facilitators()->createMany($data['facilitators'] ?? []);
+            $this->tellFacilitators($record, $already);
 
             return $record;
         });
+    }
+
+    // Only the people who are new on this plan
+    private function tellFacilitators(SeatingPlan $plan, array $already = []): void
+    {
+        $this->notifier->tell(fn() => User::findMany($plan->facilitators()->whereNotIn('user_id', $already)->pluck('user_id')), fn(User $user) => new Notice(
+            'ministry', "You will usher at {$plan->name}", $plan->schedule() . '. Thank you for welcoming our church family!',
+            match ($user->roletype) {
+                'MEMBER' => route('member.seating-plans.show', $plan, false),
+                'USHERING' => route('ushering.seating-plans.show', $plan, false),
+                default => null,
+            }, "seating.{$plan->id}",
+        ), Auth::user());
     }
 
     private function saveRows(SeatingPlan $plan, array $sections): void

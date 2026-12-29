@@ -3,15 +3,21 @@
 namespace App\Http\Services\Leader;
 
 use App\Http\Services\Concerns\ManagesRecords;
+use App\Http\Services\Notifications\SiteNotifier;
 use App\Models\Leader\Event;
+use App\Models\User;
+use App\Support\Notice;
 use App\Support\PublicImage;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
 class EventService
 {
     use ManagesRecords;
+
+    public function __construct(private SiteNotifier $notifier) {}
 
     protected function model(): string
     {
@@ -84,7 +90,13 @@ class EventService
         $data['image_path'] = $this->upload($data['image_path']);
         $data['slug'] = $this->slug($data['name']);
 
-        return Event::create($data);
+        $event = Event::create($data);
+
+        if ($event->ends_at->isFuture()) {
+            $this->notifier->tell(fn() => User::lazyById(), new Notice('event', "New event: {$event->name}", "{$event->schedule()}, {$event->location}. You are warmly invited!", route('events.show', $event->slug, false)), Auth::user());
+        }
+
+        return $event;
     }
 
     public function update(Model $record, array $data): Model
@@ -108,7 +120,26 @@ class EventService
 
         $this->delete($oldImage);
 
+        if ($record->wasChanged(['start_at', 'ends_at', 'location']) && $record->ends_at->isFuture()) {
+            $this->tellMembers($record, "New time or place: {$record->name}", "Please note the new details: {$record->schedule()}, {$record->location}.", route('events.show', $record->slug, false));
+        }
+
         return $record;
+    }
+
+    public function archive(Model $record): void
+    {
+        $record->delete();
+
+        if ($record->ends_at->isFuture()) {
+            $this->tellMembers($record, "Cancelled: {$record->name}", 'This event is no longer on our calendar. We are sorry for the change, and we hope to see you at another event.', route('events.index', absolute: false));
+        }
+    }
+
+    // The people who joined
+    private function tellMembers(Event $event, string $title, string $text, string $url): void
+    {
+        $this->notifier->tell(fn() => $event->members()->get(), new Notice('event', $title, $text, $url, "event.{$event->id}.news", 'warning'), Auth::user());
     }
 
     // Save only the details for members, and leave the rest of the event as it is

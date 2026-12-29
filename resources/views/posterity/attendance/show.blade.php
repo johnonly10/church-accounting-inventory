@@ -47,7 +47,8 @@
                 @if ($registrations->isEmpty())
                     <p class="mb-0">No children are registered yet.</p>
                 @else
-                    <form id="mark" action="{{ route('posterity.attendance.store', $event) }}" method="POST" data-attendance-form>@csrf</form>
+                    <form id="mark" action="{{ route('posterity.attendance.store', $event) }}" method="POST" data-attendance-form
+                        data-confirm="Save and email the parents?" data-confirm-button="Save and email">@csrf</form>
                     <div class="attendance-tools">
                         <input type="search" class="form-control" placeholder="Find a child or parent" aria-label="Find a child or parent" data-attendance-search>
                         @if ($started && $unmarked->isNotEmpty())
@@ -80,7 +81,7 @@
                                                     $other = $attendance->status === 'present' ? 'absent' : 'present';
                                                 @endphp
                                                 <form action="{{ route('posterity.attendance.update', $attendance) }}" method="POST" class="attendance-marked"
-                                                    onsubmit="return confirm(@js("Change {$child->name} to \"{$choices[$other]}\"? The parent gets a new email."))">
+                                                    data-confirm="Change {{ $child->name }} to {{ $choices[$other] }}?" data-confirm-text="The parent gets a new email." data-confirm-button="Change">
                                                     @csrf
                                                     @method('PUT')
                                                     <input type="hidden" name="status" value="{{ $other }}">

@@ -19,14 +19,8 @@
         event.preventDefault();
         event.stopPropagation();
 
-        window.SwalKit.fire({
-            titleText: questions[status][0],
-            text: questions[status][1],
-            showCancelButton: true,
-            confirmButtonText: 'Yes',
-            cancelButtonText: 'Cancel'
-        }).then(function (result) {
-            if (!result.isConfirmed) return;
+        window.Alerts.showConfirmation({ title: questions[status][0], text: questions[status][1] }).then(function (sure) {
+            if (!sure) return;
             form.dataset.sure = '1';
             form.requestSubmit();
         });

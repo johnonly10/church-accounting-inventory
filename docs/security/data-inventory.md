@@ -14,6 +14,7 @@ A start for the church's record of processing. The columns with "confirm" need t
 | Messages and replies | `contacts`, `contact_replies` | Maybe | Leader | Roles | Answer | confirm | setting |
 | Givers and amounts | `revenues` | Shows religion | Finance staff | Roles, log | Accounting | confirm | confirm, tax law |
 | Sign-ins, internet address, actions | `sessions`, `audit_logs` | No | Pastor, IT (read only) | Signed lines | Security | confirm | setting |
+| Notifications: title, short text, page, read or not | `notifications` | Maybe, for example a ministry name | Only the person who got it | Own account only, no amounts or health notes, live signal without text | Tell people the news | confirm | setting |
 | Support tickets, replies, files | `support_tickets`, `support_ticket_*` | Maybe, in screenshots | IT, the person who reported it | Roles, private files, log | Fix problems of the website | confirm | confirm |
 | Privacy requests | `privacy_requests` | Maybe | Pastor | Encrypted, log | The law | confirm | setting |
 

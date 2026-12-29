@@ -65,29 +65,20 @@
                     </div>
                 </dl>
 
-                @if (session('error'))
-                    <div class="pp-note pp-note--amber" role="alert">{{ session('error') }}</div>
-                @elseif (session('success'))
-                    <div class="pp-note" role="status">{{ session('success') }}</div>
-                @endif
 
                 @if ($joined)
-                    @unless (session('success'))
-                        <div class="pp-note">You joined this event.</div>
-                    @endunless
+                    <div class="pp-note">You joined this event.</div>
                     <a class="pp-btn pp-btn--primary pp-btn--block"
                         href="{{ route('member.profiles.index', ['tab' => 'events']) }}">See my events</a>
                     @if ($event->start_at->isFuture())
-                        <form action="{{ route('events.leave', $event->slug) }}" method="POST">
+                        <form action="{{ route('events.leave', $event->slug) }}" method="POST" data-confirm="Can you no longer go?" data-confirm-text="We will take you off the list. You can join again while places are left." data-confirm-button="Yes, take me off" data-confirm-danger>
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="pp-btn pp-btn--quiet pp-btn--block">I can no longer go</button>
                         </form>
                     @endif
                 @elseif ($closedReason)
-                    @if (session('error') !== $closedReason)
-                        <div class="pp-note pp-note--amber">{{ $closedReason }}</div>
-                    @endif
+                    <div class="pp-note pp-note--amber">{{ $closedReason }}</div>
                 @elseif (auth()->guest())
                     <a class="pp-btn pp-btn--primary pp-btn--block"
                         href="{{ route('events.sign-in', $event->slug) }}" rel="nofollow">Sign in to join</a>

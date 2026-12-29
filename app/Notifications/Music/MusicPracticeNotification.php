@@ -3,8 +3,10 @@
 namespace App\Notifications\Music;
 
 use App\Models\Music\MusicEvent;
+use App\Models\User;
 use App\Notifications\Concerns\WarmEmail;
 use App\Support\ChurchWebsite;
+use App\Support\Notice;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -81,5 +83,17 @@ class MusicPracticeNotification extends Notification
         };
 
         return $url ? $mail->line('Please check the website for more information.')->action('See my schedule', $url) : $mail;
+    }
+
+    public function toSite(User $user): ?Notice
+    {
+        $for = $this->event ? " for {$this->event->name}" : '';
+        $first = $this->practices->first();
+        $more = $this->practices->count() - 1;
+
+        return new Notice('ministry',
+            ($first ? 'Music practice' : 'Music practices cancelled') . $for,
+            $first ? "{$first->schedule()}, {$first->location}" . ($more ? ", and {$more} more" : '') . '. We look forward to making music with you!' : 'There are no more practices. Thank you for your understanding.',
+            Notice::schedule($user), 'music-practice.' . ($this->event?->id ? "event.{$this->event->id}" : $first?->id), $first ? 'info' : 'warning');
     }
 }

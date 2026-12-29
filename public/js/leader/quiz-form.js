@@ -10,20 +10,6 @@ function toggleSection(headerEl) {
     if (iconEl) iconEl.style.transform = isOpen ? 'rotate(-90deg)' : 'rotate(0deg)';
 }
 
-function toast(msg, type = 'ok') {
-    const r = document.getElementById('toast-region');
-    const el = document.createElement('div');
-    el.className = 'toastx ' + type;
-    el.textContent = msg;
-    el.setAttribute('role', 'alert');
-    r.appendChild(el);
-    setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity .3s';
-        setTimeout(() => el.remove(), 300);
-    }, 3000);
-}
-
 function refreshEmptyState() {
     const container = document.getElementById('questions-container');
     const emptyState = document.getElementById('questions-empty-state');
@@ -85,7 +71,7 @@ function toggleCollapseAll() {
     const cards = document.querySelectorAll('#questions-container .question-card');
     const btn = document.getElementById('collapseAllBtn');
     if (!cards.length) {
-        toast('Add a question first.', 'bad');
+        Alerts.showToast('Add a question first.', 'warning');
         return;
     }
 
@@ -109,28 +95,13 @@ function toggleCollapseAll() {
 }
 
 function removeQuestion(questionId) {
-    Swal.fire({
-        title: 'Remove this question?',
-        text: 'This question and all its options will be deleted.',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'Yes, remove it',
-        cancelButtonText: 'Cancel',
-        reverseButtons: true
-    }).then((result) => {
-        if (!result.isConfirmed) return;
+    Alerts.showConfirmation({ title: 'Remove this question?', text: 'This question and all its options will be deleted.', button: 'Yes, remove it', danger: true }).then((sure) => {
+        if (!sure) return;
         const el = document.getElementById(questionId);
         if (el) el.remove();
         updateQuestionNumbers();
         refreshEmptyState();
         updateQuizSummary();
-        Swal.fire({
-            title: 'Removed',
-            text: 'The question was removed successfully.',
-            icon: 'success',
-            timer: 1400,
-            showConfirmButton: false
-        });
     });
 }
 

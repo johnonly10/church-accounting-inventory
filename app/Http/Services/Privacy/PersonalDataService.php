@@ -34,6 +34,7 @@ class PersonalDataService
             'lesson_progress' => $rows('pepsol_user_lesson_progress'),
             'quiz_attempts' => $rows('pepsol_user_quiz_attempts'),
             'certificates' => $rows('pepsol_certificates'),
+            'notifications' => $user->notifications()->get(['data', 'read_at', 'created_at'])->toArray(),
             'activity' => AuditLog::where('user_id', $user->id)->get(['action', 'details', 'ip_address', 'created_at'])->toArray(),
         ];
 

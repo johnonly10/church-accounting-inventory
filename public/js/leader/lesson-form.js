@@ -89,20 +89,6 @@ function onLessonTitleChange(val) {
     if (el) el.textContent = trimmed || 'Session 1';
 }
 
-function toast(msg, type = 'ok') {
-    const r = document.getElementById('toast-region');
-    const el = document.createElement('div');
-    el.className = 'toastx ' + type;
-    el.textContent = msg;
-    el.setAttribute('role', 'alert');
-    r.appendChild(el);
-    setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity .3s';
-        setTimeout(() => el.remove(), 300);
-    }, 3000);
-}
-
 function checkExistingPartTypes() {
     const existingTypes = [];
     const parts = document.getElementById('parts-1');
@@ -193,52 +179,22 @@ function toggleBlockCard(blockId, e) {
 
 function removePart(partId, e) {
     if (e) e.stopPropagation();
-    Swal.fire({
-        title: 'Remove this section?',
-        text: 'This section and all of its content blocks will be deleted.',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'Yes, remove it',
-        cancelButtonText: 'Cancel',
-        reverseButtons: true
-    }).then((result) => {
-        if (!result.isConfirmed) return;
+    Alerts.showConfirmation({ title: 'Remove this section?', text: 'This section and all of its content blocks will be deleted.', button: 'Yes, remove it', danger: true }).then((sure) => {
+        if (!sure) return;
         const el = document.getElementById(partId);
         if (el) el.remove();
         updatePartTypeButtonsState();
-        Swal.fire({
-            title: 'Removed',
-            text: 'The section was removed successfully.',
-            icon: 'success',
-            timer: 1400,
-            showConfirmButton: false
-        });
     });
 }
 
 function removeBlock(blockId, partId, e) {
     if (e) e.stopPropagation();
-    Swal.fire({
-        title: 'Remove this block?',
-        text: 'This block will be deleted.',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'Yes, remove it',
-        cancelButtonText: 'Cancel',
-        reverseButtons: true
-    }).then((result) => {
-        if (!result.isConfirmed) return;
+    Alerts.showConfirmation({ title: 'Remove this block?', text: 'This block will be deleted.', button: 'Yes, remove it', danger: true }).then((sure) => {
+        if (!sure) return;
         const el = document.getElementById(blockId);
         if (el) el.remove();
         updatePartBlockCount(partId);
         updateBlockSortOrders(partId);
-        Swal.fire({
-            title: 'Removed',
-            text: 'The block was removed successfully.',
-            icon: 'success',
-            timer: 1400,
-            showConfirmButton: false
-        });
     });
 }
 
@@ -271,6 +227,7 @@ document.getElementById('pepsolForm').addEventListener('submit', function(e) {
         [document.getElementById('pepsol-name'), 'Please select a name for this session.'],
         [document.getElementById('pepsol-topic'), 'Please select a topic for this session.']
     ];
+    const problems = [];
     let firstInvalid = null;
 
     document.getElementById('err-lesson-title').style.setProperty('display', title.value.trim() ? 'none' : 'block', 'important');
@@ -279,14 +236,14 @@ document.getElementById('pepsolForm').addEventListener('submit', function(e) {
         const missing = !field.value.trim();
         field.classList.toggle('is-invalid', missing);
         if (!missing) return;
-        toast(message, 'bad');
+        problems.push(message);
         firstInvalid = firstInvalid || field;
     });
 
     // A section without a type cannot be saved
     document.querySelectorAll('#parts-1 .part-card').forEach(card => {
         if (card.querySelector('.part-type-pills input:checked')) return;
-        toast('Please choose a type for ' + card.querySelector('[id^="pname-"]').textContent + '.', 'bad');
+        problems.push('Please choose a type for ' + card.querySelector('[id^="pname-"]').textContent + '.');
         const collapse = card.querySelector('.card-body-collapse');
         if (collapse.classList.contains('collapsed')) card.querySelector('.part-card-header').click();
         firstInvalid = firstInvalid || card;
@@ -295,6 +252,7 @@ document.getElementById('pepsolForm').addEventListener('submit', function(e) {
     if (!firstInvalid) return;
 
     e.preventDefault();
+    Alerts.showToast('A few things are still missing', 'warning', { text: problems.join('\n') });
 
     const lessonsBody = document.getElementById('body-lessons');
     if (lessonsBody.style.display === 'none') lessonsBody.previousElementSibling.click();

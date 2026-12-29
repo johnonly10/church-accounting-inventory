@@ -50,16 +50,22 @@ class LoginService
         }
 
         Auth::login($user, $remember);
-        session()->regenerate();
 
-        return session()->pull('url.intended', route('home'));
+        return $this->start($user);
     }
 
     // After the right two-step code
     public function finish(User $user): string
     {
         Auth::login($user, $this->twoFactor->finish());
+
+        return $this->start($user);
+    }
+
+    private function start(User $user): string
+    {
         session()->regenerate();
+        session()->flash('toast', "Welcome, {$user->name}!");
 
         return session()->pull('url.intended', route('home'));
     }

@@ -505,8 +505,4 @@
         height: 44px;
     }
 
-    /* Messages */
-    .staff-dialog .swal2-actions > button {
-        flex: 1;
-    }
 }

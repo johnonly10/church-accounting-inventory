@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use App\Listeners\RecordSecurityEvents;
 use App\Models;
+use App\Observers\AccountObserver;
 use App\Observers\AuditObserver;
+use App\Observers\FinanceObserver;
 use App\Policies;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
@@ -54,6 +56,11 @@ class AppServiceProvider extends ServiceProvider
         foreach (self::AUDITED as $model) {
             $model::observe(AuditObserver::class);
         }
+
+        // Notifications in the bell
+        Models\User::observe(AccountObserver::class);
+        Models\Staff\Revenue::observe(FinanceObserver::class);
+        Models\Staff\Expense::observe(FinanceObserver::class);
 
         foreach (config('permissions') as $permission => $roles) {
             Gate::define($permission, fn(Models\User $user) => in_array($user->roletype, $roles, true));

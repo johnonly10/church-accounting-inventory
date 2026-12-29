@@ -1,7 +1,5 @@
 @extends('layouts.guest')
 
-@include('includes.guest.popups')
-
 @push('styles')
     @vite('resources/css/pages/pepsol.css')
 @endpush
@@ -62,23 +60,23 @@
 
                     <div id="quiz-content">
                         <div class="pp-stats">
-                            <div class="quiz-stat-card" data-bs-toggle="tooltip" title="Total number of questions">
+                            <div class="quiz-stat-card" title="Total number of questions">
                                 <span class="quiz-stat-value"
                                     data-count="{{ $quiz->questions_count }}">{{ $quiz->questions_count }}</span>
                                 <span class="quiz-stat-label">Questions</span>
                             </div>
-                            <div class="quiz-stat-card" data-bs-toggle="tooltip" title="Score needed to pass">
+                            <div class="quiz-stat-card" title="Score needed to pass">
                                 <span class="quiz-stat-value"
                                     data-count="{{ $quiz->passing_score }}">{{ $quiz->passing_score }}%</span>
                                 <span class="quiz-stat-label">Passing Score</span>
                             </div>
-                            <div class="quiz-stat-card" data-bs-toggle="tooltip"
+                            <div class="quiz-stat-card"
                                 title="{{ $quiz->max_attempts ? 'Maximum attempts allowed' : 'Unlimited attempts' }}">
                                 <span class="quiz-stat-value"
                                     data-count="{{ $quiz->max_attempts ?? 'unlimited' }}">{{ $quiz->max_attempts ?? '∞' }}</span>
                                 <span class="quiz-stat-label">Max Attempts</span>
                             </div>
-                            <div class="quiz-stat-card" data-bs-toggle="tooltip"
+                            <div class="quiz-stat-card"
                                 title="{{ $quiz->time_limit ? 'Time limit in minutes' : 'No time limit' }}">
                                 <span class="quiz-stat-value">{{ $quiz->time_limit ?? '∞' }}</span>
                                 <span class="quiz-stat-label">{{ $quiz->time_limit ? 'Minutes' : 'No Limit' }}</span>
@@ -125,7 +123,7 @@
                                             <li class="attempt-card">
                                                 <div>
                                                     <strong>Attempt #{{ $prevAttempt->attempt_number }}</strong>
-                                                    <small data-bs-toggle="tooltip"
+                                                    <small
                                                         title="{{ $prevAttempt->completed_at ? $prevAttempt->completed_at->format('M d, Y H:i') : 'In Progress' }}">
                                                         {{ $prevAttempt->completed_at ? $prevAttempt->completed_at->diffForHumans() : 'In Progress' }}
                                                     </small>
@@ -172,13 +170,21 @@
                                         class="pp-btn pp-btn--primary pp-btn--large">Continue Quiz</a>
                                 </div>
                             @elseif ($canTake)
-                                <div class="pp-actions">
-                                    <button type="button" class="pp-btn pp-btn--primary pp-btn--large start-quiz-btn"
-                                        data-bs-toggle="modal" data-bs-target="#startQuizModal"
+                                @php
+                                    $details = array_filter([
+                                        $quiz->questions_count . ' ' . Str::plural('question', $quiz->questions_count) . '. Passing score: ' . $quiz->passing_score . '%.',
+                                        'This is attempt ' . ($attemptCount + 1) . ($quiz->max_attempts ? " of {$quiz->max_attempts}" : '') . '.' . ($attemptCount ? ' Only your best score counts.' : ''),
+                                        $quiz->time_limit ? "You have {$quiz->time_limit} minutes. The timer cannot be paused, so please check your internet connection first." : null,
+                                    ]);
+                                @endphp
+                                <form class="pp-actions" method="POST" data-confirm="Ready to begin?" data-confirm-text="{{ implode("\n\n", $details) }}" data-confirm-button="Start now"
+                                    action="{{ route('pepsol.quiz.start', ['pepsolName' => $pepsolName, 'lesson' => $lesson, 'quiz' => $quiz]) }}">
+                                    @csrf
+                                    <button type="submit" class="pp-btn pp-btn--primary pp-btn--large start-quiz-btn"
                                         aria-label="{{ $attemptCount > 0 ? 'Retake Quiz: ' . $quiz->title : 'Start Quiz: ' . $quiz->title }}">
                                         {{ $attemptCount > 0 ? 'Retake Quiz' : 'Start Quiz' }}
                                     </button>
-                                </div>
+                                </form>
                             @else
                                 <div class="pp-note" role="status">
                                     <i class="fas fa-info-circle" aria-hidden="true"></i>
@@ -203,72 +209,6 @@
                 </section>
             </div>
         </div>
-
-        @auth
-            @if ($canTake)
-                <div class="modal fade pp-modal" id="startQuizModal" tabindex="-1"
-                    aria-labelledby="startQuizModalLabel" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered">
-                        <div class="modal-content">
-                            <div class="pp-modal__body">
-                                <div class="pp-modal__head">
-                                    <h2 class="pp-modal__title" id="startQuizModalLabel">Ready to Begin?</h2>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                        aria-label="Close"></button>
-                                </div>
-                                <p>Please review the quiz details before starting:</p>
-
-                                <ul class="pp-modal__list">
-                                    <li><i class="fas fa-check-circle" aria-hidden="true"></i><strong>{{ $quiz->questions_count }}</strong>
-                                        questions to answer</li>
-                                    <li><i class="fas fa-check-circle" aria-hidden="true"></i>Passing score:
-                                        <strong>{{ $quiz->passing_score }}%</strong></li>
-                                    @if ($quiz->time_limit)
-                                        <li><i class="fas fa-check-circle" aria-hidden="true"></i>Time limit:
-                                            <strong>{{ $quiz->time_limit }} minutes</strong></li>
-                                    @endif
-                                    <li><i class="fas fa-check-circle" aria-hidden="true"></i>Attempt:
-                                        <strong>{{ $attemptCount + 1 }}</strong> of
-                                        <strong>{{ $quiz->max_attempts ?? '∞' }}</strong></li>
-                                </ul>
-
-                                @if ($quiz->time_limit)
-                                    <div class="pp-note pp-note--amber">
-                                        <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
-                                        <div>
-                                            <strong>Important:</strong> Once started, the timer cannot be paused. Ensure
-                                            you have a stable internet connection and enough time to complete the quiz.
-                                        </div>
-                                    </div>
-                                @endif
-
-                                @if ($attemptCount > 0)
-                                    <div class="pp-note">
-                                        <i class="fas fa-info-circle" aria-hidden="true"></i>
-                                        <div>
-                                            This will be your <strong>{{ ordinal($attemptCount + 1) }} attempt</strong>.
-                                            Only your best score will be recorded.
-                                        </div>
-                                    </div>
-                                @endif
-
-                                <div class="pp-actions">
-                                    <button type="button" class="pp-btn pp-btn--quiet"
-                                        data-bs-dismiss="modal">Cancel</button>
-                                    <form
-                                        action="{{ route('pepsol.quiz.start', ['pepsolName' => $pepsolName, 'lesson' => $lesson, 'quiz' => $quiz]) }}"
-                                        method="POST" id="startQuizForm">
-                                        @csrf
-                                        <button type="submit" class="pp-btn pp-btn--primary" id="confirmStartQuiz">Start
-                                            Now</button>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @endif
-        @endauth
 
         <div class="keyboard-shortcuts visually-hidden" aria-live="polite">
             Press Enter to start the quiz

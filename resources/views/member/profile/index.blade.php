@@ -8,13 +8,6 @@
             @include('member.profile.partials.side', ['current' => $tab])
 
             <div class="mp-main">
-                @if (session('success'))
-                    <div class="pp-note pp-note--green" role="status">
-                        <i class="fas fa-check" aria-hidden="true"></i>
-                        <div>{{ session('success') }}</div>
-                    </div>
-                @endif
-
                 @if ($tab === 'overview')
                     @php
                         $openMinistries = $canApply && !$user->ministry_id ? $joinable->filter(fn($item) => !$item->opening->closedReason()) : collect();

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Services\Auth\TwoFactorService;
+use App\Http\Services\Notifications\ReminderService;
 use App\Http\Services\Privacy\PersonalDataService;
 use App\Http\Services\Privacy\RetentionService;
 use App\Http\Services\Security\BackupService;
@@ -111,6 +112,11 @@ Artisan::command('privacy:retention {--delete : really delete}', function (Reten
     $this->table(['Records', 'Kept for', $this->option('delete') ? 'Deleted' : 'Would be deleted'], collect($retention->run($this->option('delete')))
         ->map(fn($row, $name) => [$name, $row['days'] ? "{$row['days']} days" : 'no decision yet, nothing is deleted', $row['count']])->values());
 })->purpose('Show or delete records that are older than config/privacy.php says');
+
+// Also happens when someone has a page open, see ReminderService
+Artisan::command('notifications:remind', function (ReminderService $reminders) {
+    $this->info($reminders->send() . ' reminders sent.');
+})->purpose('Remind people of the events they joined that start within a day')->hourly();
 
 Schedule::command('privacy:retention --delete')->dailyAt('03:00');
 Schedule::command('backup:run')->dailyAt('02:00')->when(fn() => filled(config('security.backup.key')));

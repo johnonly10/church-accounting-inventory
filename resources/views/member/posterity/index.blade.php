@@ -13,7 +13,6 @@
             @include('member.profile.partials.side', ['current' => 'children'])
 
             <div class="mp-main">
-                @include('member.posterity.partials.notes')
 
                 @if ($registrations->isNotEmpty())
                     <section class="pp-card" aria-labelledby="registrations-title">
@@ -38,7 +37,7 @@
                                             @endif
                                             @if ($registration->event->starts_at->isFuture())
                                                 <form action="{{ route('member.posterity.destroy', $registration) }}" method="POST"
-                                                    onsubmit="return confirm('Cancel this registration?')">
+                                                    data-confirm="Cancel this registration?" data-confirm-text="You can register your child again while places are left." data-confirm-button="Yes, cancel it" data-confirm-danger>
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="pp-btn pp-btn--outline" aria-label="Cancel the registration of {{ $registration->participant->name }} for {{ $registration->event->name }}">Cancel</button>

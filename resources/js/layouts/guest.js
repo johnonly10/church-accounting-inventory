@@ -1,4 +1,5 @@
 import { closeMenu } from '../components/navbar.js';
+import '../alerts/page.js';
 
 // Makes the main font part of the build, so the page can load it early
 import.meta.glob('../../fonts/plus-jakarta-sans-latin.woff2');

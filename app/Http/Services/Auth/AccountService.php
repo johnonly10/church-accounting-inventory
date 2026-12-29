@@ -2,9 +2,11 @@
 
 namespace App\Http\Services\Auth;
 
+use App\Http\Services\Notifications\SiteNotifier;
 use App\Http\Services\Security\AuditLogger;
 use App\Http\Services\Shared\NotificationSender;
 use App\Models\User;
+use App\Support\Notice;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +17,7 @@ use RuntimeException;
 
 class AccountService
 {
-    public function __construct(private AuditLogger $audit, private NotificationSender $sender) {}
+    public function __construct(private AuditLogger $audit, private NotificationSender $sender, private SiteNotifier $notifier) {}
 
     // Anyone who registers is a member
     public function register(array $data): User
@@ -29,6 +31,7 @@ class AccountService
 
         event(new Registered($user));
         $this->audit->log('consent.given', $user, ['version' => config('privacy.version')], $user);
+        $this->welcome($user);
 
         return $user;
     }
@@ -56,9 +59,20 @@ class AccountService
             // Google has already checked this email
             $user->forceFill(['email_verified_at' => now()])->save();
             $this->audit->log('account.registered', $user, ['with' => 'Google'], $user);
+            $this->welcome($user);
         }
 
         return $user;
+    }
+
+    // Only on the website: the pastors asked not to get an email about new accounts
+    private function welcome(User $user): void
+    {
+        $this->notifier->tell([$user], new Notice('account', 'Welcome to our church family!', 'We are so glad to have you with us. Here you can see your events, your ministry and our messages for you.',
+            route('member.profiles.index', absolute: false), level: 'success', quiet: true));
+
+        $this->notifier->tellPermission('accounts.notify', fn(User $admin) => new Notice('account', 'Someone made an account', "The newest member on the website is {$user->name}.",
+            route($admin->roletype === 'PASTOR' ? 'pastor.users.index' : 'it.users.index', absolute: false), 'accounts.new'));
     }
 
     // The account was never confirmed, so someone else may know its password. Reset everything

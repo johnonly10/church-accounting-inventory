@@ -211,6 +211,7 @@
     function show() {
         if (!count) return;
         count.textContent = chosen('present') + ' in the event, ' + chosen('absent') + ' not in the event';
+        form.dataset.confirmText = count.textContent + '.';
         save.disabled = chosen('present') + chosen('absent') === 0;
     }
 
@@ -232,8 +233,5 @@
 
     sheet.addEventListener('change', show);
     form.addEventListener('reset', function () { setTimeout(show); });
-    form.addEventListener('submit', function (event) {
-        if (!confirm('Save and email the parents? ' + count.textContent + '.')) event.preventDefault();
-    });
     show();
 })();

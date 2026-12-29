@@ -21,6 +21,7 @@
                     <tr><td>Events you join</td><td>To prepare the event</td><td>Leaders</td></tr>
                     <tr><td>Lessons, quiz answers, results and certificates</td><td>To show your progress</td><td>Leaders</td></tr>
                     <tr><td>Messages you send us, and our replies</td><td>To answer you</td><td>Leaders</td></tr>
+                    <tr><td>Notifications in the bell, and if you read them</td><td>To tell you news about your account, your service and our events</td><td>Only you</td></tr>
                     <tr><td>Children: see <a href="#children">below</a></td><td>To take care of them safely</td><td>The posterity team</td></tr>
                     <tr><td>Offerings and expenses: a name, amount, date and way of payment, when it is written down</td><td>For the finance records of the church</td><td>Finance staff</td></tr>
                     <tr><td>Technical data: internet (IP) address, kind of browser, sign-ins, and a record of important actions</td><td>To keep the website safe and to find out what happened when something goes wrong</td><td>Pastors, the IT team</td></tr>

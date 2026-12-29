@@ -3,7 +3,9 @@
 namespace App\Notifications\Dance;
 
 use App\Models\Dance\DanceAssignment;
+use App\Models\User;
 use App\Notifications\Concerns\WarmEmail;
+use App\Support\Notice;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -31,5 +33,12 @@ class DanceAssignmentNotification extends Notification
 
         return $this->askToTellUs($mail)
             ->line('Thank you for worshipping God through dance. May every step bring glory to Him!');
+    }
+
+    public function toSite(User $user): ?Notice
+    {
+        $event = $this->assignment->musicEvent;
+
+        return new Notice('ministry', "You will dance at {$event->name}", $event->schedule() . '. Thank you for serving!', Notice::schedule($user), "dance.{$event->id}");
     }
 }

@@ -13,7 +13,6 @@
             @include('member.profile.partials.side', ['current' => 'children'])
 
             <div class="mp-main">
-                @include('member.posterity.partials.notes')
 
                 <section class="pp-card" aria-labelledby="child-title">
                     <h2 class="pp-section-title" id="child-title">{{ $child->name }}</h2>

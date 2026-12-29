@@ -1,4 +1,35 @@
 {
+  "_kit-C_zM1z3l.css": {
+    "file": "assets/kit-C_zM1z3l.css",
+    "src": "_kit-C_zM1z3l.css"
+  },
+  "_kit-Cs-8EOg6.js": {
+    "file": "assets/kit-Cs-8EOg6.js",
+    "name": "kit",
+    "isDynamicEntry": true,
+    "css": [
+      "assets/kit-C_zM1z3l.css"
+    ]
+  },
+  "_page-CDBBRfKV.js": {
+    "file": "assets/page-CDBBRfKV.js",
+    "name": "page",
+    "imports": [
+      "_preload-helper-I4rgV-VL.js"
+    ],
+    "dynamicImports": [
+      "_kit-Cs-8EOg6.js"
+    ]
+  },
+  "_preload-helper-I4rgV-VL.js": {
+    "file": "assets/preload-helper-I4rgV-VL.js",
+    "name": "preload-helper"
+  },
+  "_pusher-JgUVLY8y.js": {
+    "file": "assets/pusher-JgUVLY8y.js",
+    "name": "pusher",
+    "isDynamicEntry": true
+  },
   "node_modules/@fortawesome/fontawesome-free/webfonts/fa-brands-400.woff2": {
     "file": "assets/fa-brands-400-BfBXV7Mm.woff2",
     "src": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-brands-400.woff2"
@@ -14,6 +45,12 @@
   "node_modules/@fortawesome/fontawesome-free/webfonts/fa-v4compatibility.woff2": {
     "file": "assets/fa-v4compatibility-DnhYSyY-.woff2",
     "src": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-v4compatibility.woff2"
+  },
+  "node_modules/laravel-echo/dist/echo.js": {
+    "file": "assets/echo-BaerE_m7.js",
+    "name": "echo",
+    "src": "node_modules/laravel-echo/dist/echo.js",
+    "isDynamicEntry": true
   },
   "resources/css/app.css": {
     "file": "assets/app-aPV2yJXT.css",
@@ -33,6 +70,15 @@
       "fonts-auth.css"
     ]
   },
+  "resources/css/components/notifications.css": {
+    "file": "assets/notifications-DoRg_bPa.css",
+    "src": "resources/css/components/notifications.css",
+    "isEntry": true,
+    "name": "notifications",
+    "names": [
+      "notifications.css"
+    ]
+  },
   "resources/css/components/page-hero.css": {
     "file": "assets/page-hero-D9ZzmC2e.css",
     "src": "resources/css/components/page-hero.css",
@@ -42,17 +88,8 @@
       "page-hero.css"
     ]
   },
-  "resources/css/components/popups.css": {
-    "file": "assets/popups-BBg8s9zF.css",
-    "src": "resources/css/components/popups.css",
-    "isEntry": true,
-    "name": "popups",
-    "names": [
-      "popups.css"
-    ]
-  },
   "resources/css/layouts/guest.css": {
-    "file": "assets/guest-DfbZPfLL.css",
+    "file": "assets/guest-c-HrBJFc.css",
     "src": "resources/css/layouts/guest.css",
     "isEntry": true,
     "name": "guest",
@@ -160,7 +197,7 @@
     ]
   },
   "resources/css/pages/leader-lesson-form.css": {
-    "file": "assets/leader-lesson-form-Bg1YS_K5.css",
+    "file": "assets/leader-lesson-form-BEqjvGxR.css",
     "src": "resources/css/pages/leader-lesson-form.css",
     "isEntry": true,
     "name": "leader-lesson-form",
@@ -169,7 +206,7 @@
     ]
   },
   "resources/css/pages/leader-quiz-form.css": {
-    "file": "assets/leader-quiz-form-CaVveL6U.css",
+    "file": "assets/leader-quiz-form-D7qq8FSv.css",
     "src": "resources/css/pages/leader-quiz-form.css",
     "isEntry": true,
     "name": "leader-quiz-form",
@@ -196,7 +233,7 @@
     ]
   },
   "resources/css/pages/pepsol.css": {
-    "file": "assets/pepsol-C5ymBN3t.css",
+    "file": "assets/pepsol-B261VaHk.css",
     "src": "resources/css/pages/pepsol.css",
     "isEntry": true,
     "name": "pepsol",
@@ -266,10 +303,15 @@
     "src": "resources/fonts/plus-jakarta-sans-latin.woff2"
   },
   "resources/js/app.js": {
-    "file": "assets/app-Cvj77enk.js",
+    "file": "assets/app-dAYxQmAH.js",
     "name": "app",
     "src": "resources/js/app.js",
-    "isEntry": true
+    "isEntry": true,
+    "imports": [
+      "_kit-Cs-8EOg6.js",
+      "_page-CDBBRfKV.js",
+      "_preload-helper-I4rgV-VL.js"
+    ]
   },
   "resources/js/components/charts.js": {
     "file": "assets/charts-BMvZXXXI.js",
@@ -283,6 +325,21 @@
     "src": "resources/js/components/navbar.js",
     "isEntry": true
   },
+  "resources/js/components/notifications.js": {
+    "file": "assets/notifications-DIe8YnNa.js",
+    "name": "notifications",
+    "src": "resources/js/components/notifications.js",
+    "isEntry": true,
+    "imports": [
+      "_preload-helper-I4rgV-VL.js"
+    ],
+    "dynamicImports": [
+      "_kit-Cs-8EOg6.js",
+      "_kit-Cs-8EOg6.js",
+      "node_modules/laravel-echo/dist/echo.js",
+      "_pusher-JgUVLY8y.js"
+    ]
+  },
   "resources/js/components/search.js": {
     "file": "assets/search-Bi-eLoxD.js",
     "name": "search",
@@ -294,12 +351,14 @@
     ]
   },
   "resources/js/layouts/guest.js": {
-    "file": "assets/guest-C5qu5fgN.js",
+    "file": "assets/guest-DdvT4YUN.js",
     "name": "guest",
     "src": "resources/js/layouts/guest.js",
     "isEntry": true,
     "imports": [
-      "resources/js/components/navbar.js"
+      "_preload-helper-I4rgV-VL.js",
+      "resources/js/components/navbar.js",
+      "_page-CDBBRfKV.js"
     ],
     "dynamicImports": [
       "resources/js/components/search.js"

@@ -3,10 +3,6 @@
     $declined = $application?->status === 'declined';
 @endphp
 
-@if (session('error'))
-    <div class="pp-note pp-note--amber" role="alert">{{ session('error') }}</div>
-@endif
-
 @if ($practices->isNotEmpty())
     <section class="pp-card" aria-labelledby="practices-title">
         <div class="mp-head">
@@ -139,7 +135,7 @@
         @endif
 
         <form action="{{ route('member.ministry-application.destroy') }}" method="POST" class="pp-actions" style="margin-top: 24px"
-            onsubmit="return confirm('Cancel your application?')">
+            data-confirm="Cancel your application?" data-confirm-button="Yes, cancel it" data-confirm-danger>
             @csrf
             @method('DELETE')
             <button type="submit" class="pp-btn pp-btn--outline">Cancel application</button>

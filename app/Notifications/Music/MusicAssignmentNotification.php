@@ -3,7 +3,9 @@
 namespace App\Notifications\Music;
 
 use App\Models\Music\MusicAssignment;
+use App\Models\User;
 use App\Notifications\Concerns\WarmEmail;
+use App\Support\Notice;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -37,5 +39,12 @@ class MusicAssignmentNotification extends Notification
 
         return $this->askToTellUs($mail)
             ->line('Thank you for sharing your gift of music. May every song bring glory to God!');
+    }
+
+    public function toSite(User $user): ?Notice
+    {
+        $event = $this->assignment->musicEvent;
+
+        return new Notice('ministry', "Music team at {$event->name}", $event->schedule() . '. Thank you for sharing your gift of music!', Notice::schedule($user), "music.{$event->id}");
     }
 }

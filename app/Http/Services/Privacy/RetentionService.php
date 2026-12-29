@@ -8,6 +8,7 @@ use App\Models\Privacy\PrivacyRequest;
 use App\Models\Security\AuditLog;
 use App\Models\Shared\MinistryApplication;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Notifications\DatabaseNotification;
 
 // Deletes old records. Nothing is deleted until config/privacy.php is set
 class RetentionService
@@ -48,6 +49,7 @@ class RetentionService
             'contacts' => Contact::where('created_at', '<', $before),
             'closed_applications' => MinistryApplication::whereIn('status', ['declined', 'withdrawn'])->where('updated_at', '<', $before),
             'privacy_requests' => PrivacyRequest::whereNotNull('closed_at')->where('closed_at', '<', $before),
+            'notifications' => DatabaseNotification::where('created_at', '<', $before),
             'audit_logs' => AuditLog::where('created_at', '<', $before),
         };
     }

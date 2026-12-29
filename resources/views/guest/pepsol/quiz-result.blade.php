@@ -1,7 +1,5 @@
 @extends('layouts.guest')
 
-@include('includes.guest.popups')
-
 @push('styles')
     @vite('resources/css/pages/pepsol.css')
 @endpush

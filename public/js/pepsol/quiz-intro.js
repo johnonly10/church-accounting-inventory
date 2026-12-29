@@ -1,20 +1,7 @@
 document.addEventListener('DOMContentLoaded', function() {
-    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-    var tooltipList = tooltipTriggerList.map(function(tooltipTriggerEl) {
-        return new bootstrap.Tooltip(tooltipTriggerEl, {
-            delay: {
-                show: 500,
-                hide: 100
-            }
-        });
-    });
-
     animateStatCards();
 
     animateProgressBar();
-
-    // The form sends itself, and guest.js makes sure it is sent once
-    const confirmStartBtn = document.getElementById('confirmStartQuiz');
 
     const startQuizBtn = document.querySelector('.start-quiz-btn');
 
@@ -23,21 +10,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (startQuizBtn) {
         document.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter' && !isOnControl(e) && !document.querySelector('.modal.show')) {
-                const modal = document.getElementById('startQuizModal');
-                if (modal) {
-                    const bsModal = new bootstrap.Modal(modal);
-                    bsModal.show();
-                }
-            }
-        });
-
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter' && !isOnControl(e) && document.querySelector('#startQuizModal.show')) {
-                if (confirmStartBtn && !confirmStartBtn.disabled) {
-                    confirmStartBtn.click();
-                }
-            }
+            if (e.key === 'Enter' && !isOnControl(e) && !document.querySelector('.swal2-container')) startQuizBtn.click();
         });
     }
 
@@ -110,21 +83,4 @@ function animateProgressBar() {
     setTimeout(() => {
         progressBar.style.width = targetWidth;
     }, 500);
-}
-
-const startModal = document.getElementById('startQuizModal');
-if (startModal) {
-    startModal.addEventListener('shown.bs.modal', function() {
-        const confirmBtn = document.getElementById('confirmStartQuiz');
-        if (confirmBtn) {
-            confirmBtn.focus();
-        }
-    });
-
-    startModal.addEventListener('hidden.bs.modal', function() {
-        const startBtn = document.querySelector('.start-quiz-btn');
-        if (startBtn) {
-            startBtn.focus();
-        }
-    });
 }

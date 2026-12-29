@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Http\Services\Notifications\SiteNotifier;
 use App\Http\Services\Shared\NotificationSender;
 use App\Notifications\ResetPasswordNotification;
 use App\Notifications\VerifyEmailNotification;
+use App\Support\Notice;
 use App\Models\Leader\Contact;
 use App\Models\Leader\ContactReply;
 use App\Models\Leader\Event;
@@ -78,6 +80,7 @@ class User extends Authenticatable implements MustVerifyEmail
     public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
     {
         $this->notify(new ResetPasswordNotification($token));
+        app(SiteNotifier::class)->tellNow([$this], new Notice('security', 'A new password was asked for', 'We sent a link to your email. If this was not you, your password stays the same and there is nothing to do.', key: 'password.asked'));
     }
 
     public function worksInOffice(): bool

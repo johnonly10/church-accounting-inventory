@@ -20,5 +20,6 @@ return [
         'closed_applications' => $days('RETENTION_APPLICATIONS_DAYS'),
         'privacy_requests' => $days('RETENTION_PRIVACY_REQUESTS_DAYS'),
         'audit_logs' => $days('RETENTION_AUDIT_LOGS_DAYS'),
+        'notifications' => $days('RETENTION_NOTIFICATIONS_DAYS'),
     ],
 ];

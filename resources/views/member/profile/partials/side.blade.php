@@ -29,7 +29,7 @@
         @endforeach
     </nav>
 
-    <form action="{{ route('logout') }}" method="POST" class="mp-signout">
+    <form action="{{ route('logout') }}" method="POST" class="mp-signout" data-confirm="Sign out?" data-confirm-button="Sign out">
         @csrf
         <button type="submit" class="pp-btn pp-btn--quiet pp-btn--block">
             <i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i>Sign out

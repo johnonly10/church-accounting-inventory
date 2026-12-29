@@ -11,7 +11,7 @@
 </head>
 
 <body class="@yield('body-class')">
-    @include('includes.shared.notice')
+    @include('includes.shared.flash')
     @yield('body')
     @stack('scripts')
 </body>

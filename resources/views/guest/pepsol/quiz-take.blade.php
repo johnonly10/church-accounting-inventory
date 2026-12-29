@@ -122,8 +122,6 @@
             </form>
         </div>
 
-        <div class="pp-toasts" id="toastContainer"></div>
-
         <div aria-live="polite" aria-atomic="true" class="visually-hidden" id="screenReaderAnnouncement"></div>
     </div>
 @endsection

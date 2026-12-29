@@ -3,7 +3,9 @@
 namespace App\Notifications\Media;
 
 use App\Models\Media\MediaAssignment;
+use App\Models\User;
 use App\Notifications\Concerns\WarmEmail;
+use App\Support\Notice;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -34,5 +36,12 @@ class MediaAssignmentNotification extends Notification
 
         return $this->askToTellUs($mail)
             ->line('Thank you for using your talents to share the message of God. You are a blessing to our church family!');
+    }
+
+    public function toSite(User $user): ?Notice
+    {
+        $event = $this->assignment->occasion();
+
+        return new Notice('ministry', "Media team at {$event->name}", "Your duty: {$this->assignment->duty}. {$event->schedule()}. Thank you for serving!", Notice::schedule($user), "media.{$this->assignment->id}");
     }
 }

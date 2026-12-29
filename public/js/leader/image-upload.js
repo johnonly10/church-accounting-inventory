@@ -21,16 +21,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const allowedExt = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
     const maxBytes = 2 * 1024 * 1024;
 
-    function swalError(message, title) {
-        if (window.SwalKit && typeof window.SwalKit.error === "function") {
-            window.SwalKit.error(message, {
-                title: title || "Upload Error"
-            });
-            return;
-        }
-        alert(message);
-    }
-
     function hidePreview() {
         emptyState.classList.remove('d-none');
         imagePreview.classList.add('d-none');
@@ -63,15 +53,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
         if (!isAllowedType) {
             resetFileUI();
-            swalError('Invalid file type. Please upload only JPG, PNG, GIF, or WEBP.',
-                'Invalid File Type');
+            Alerts.showError('Invalid file type. Please upload only JPG, PNG, GIF, or WEBP.', { title: 'Invalid File Type' });
             return;
         }
 
         if (file.size > maxBytes) {
             resetFileUI();
-            swalError(`File size exceeded 2MB. Your file is ${formatFileSize(file.size)}.`,
-                'File Too Large');
+            Alerts.showError(`File size exceeded 2MB. Your file is ${formatFileSize(file.size)}.`, { title: 'File Too Large' });
             return;
         }
 

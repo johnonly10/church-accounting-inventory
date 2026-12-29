@@ -1,0 +1,1 @@
+import{k as o}from"./kit-Cs-8EOg6.js";import"./page-CDBBRfKV.js";import"./preload-helper-I4rgV-VL.js";const{Swal:n,bindRecordButtons:r,...e}=o;window.Alerts=e;const t=document.querySelector("[data-record-buttons]");t&&r(t.dataset.recordButtons);

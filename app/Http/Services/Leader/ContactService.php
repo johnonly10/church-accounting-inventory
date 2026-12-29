@@ -2,9 +2,11 @@
 
 namespace App\Http\Services\Leader;
 
+use App\Http\Services\Notifications\SiteNotifier;
 use App\Mail\ContactReplied;
 use App\Models\Leader\Contact;
 use App\Models\User;
+use App\Support\Notice;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +14,8 @@ use Illuminate\Support\Facades\Mail;
 
 class ContactService
 {
+    public function __construct(private SiteNotifier $notifier) {}
+
     public function getPaginatedContacts(Request $request)
     {
         if (!Contact::ready()) {
@@ -58,6 +62,8 @@ class ContactService
 
             return false;
         }
+
+        $this->notifier->tell(fn() => User::where('email', $contact->email)->get(), new Notice('message', 'We answered your message', 'Thank you for writing to us. Please read our answer in your email.', key: "contact.{$contact->id}", level: 'success'));
 
         return true;
     }

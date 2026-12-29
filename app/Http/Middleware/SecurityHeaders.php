@@ -49,7 +49,7 @@ class SecurityHeaders
 
         // While "npm run dev" runs, scripts come from its own address
         if ($mode !== 'off' && !Vite::isRunningHot()) {
-            $headers->set($mode === 'report' ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy', implode('; ', self::CSP));
+            $headers->set($mode === 'report' ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy', str_replace("connect-src 'self'", "connect-src 'self'" . $this->reverb(), implode('; ', self::CSP)));
         }
 
         // On a shared computer, the Back button must not show the pages of someone who signed out
@@ -58,5 +58,13 @@ class SecurityHeaders
         }
 
         return $response;
+    }
+
+    // The address of the live notifications
+    private function reverb(): string
+    {
+        ['host' => $host, 'port' => $port, 'scheme' => $scheme] = config('broadcasting.connections.reverb.browser');
+
+        return config('broadcasting.default') === 'reverb' && $host ? ' ' . ($scheme === 'https' ? 'wss' : 'ws') . "://{$host}:{$port}" : '';
     }
 }

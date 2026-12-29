@@ -1,4 +1,10 @@
-// Popup messages, for the back office and the public pages that show them
-import Swal from 'sweetalert2';
+// Pop-ups for pages with scripts of their own, such as the back office
+import * as kit from './alerts/kit.js';
+import './alerts/page.js';
 
-window.Swal = Swal;
+const { Swal, bindRecordButtons, ...show } = kit;
+
+window.Alerts = show;
+
+const record = document.querySelector('[data-record-buttons]');
+if (record) bindRecordButtons(record.dataset.recordButtons);
