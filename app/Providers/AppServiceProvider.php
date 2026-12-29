@@ -55,6 +55,10 @@ class AppServiceProvider extends ServiceProvider
             $model::observe(AuditObserver::class);
         }
 
+        foreach (config('permissions') as $permission => $roles) {
+            Gate::define($permission, fn(Models\User $user) => in_array($user->roletype, $roles, true));
+        }
+
         // All ministries share one application model, so each has a gate of its own
         // The policies of the other models are found by Laravel through their names
         Gate::define('ushering.applications', [Policies\Ushering\ApplicationPolicy::class, 'manage']);

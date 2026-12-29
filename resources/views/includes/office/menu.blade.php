@@ -16,7 +16,7 @@
     <div class="profile_info staff-profile ms-auto" tabindex="0" aria-label="Account menu">
         <span class="staff-profile__text">
             <strong>{{ $user->name }}</strong>
-            <small>{{ ucfirst(strtolower($user->roletype)) }}</small>
+            <small>{{ $user->roleLabel() }}</small>
         </span>
         <img src="{{ $profileImage }}" alt="{{ $user->name }}'s profile picture" class="profile-image">
 

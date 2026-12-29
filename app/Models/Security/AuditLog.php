@@ -39,6 +39,11 @@ class AuditLog extends Model
         'privacy.exported' => 'Personal data given to its owner',
         'privacy.erased' => 'Personal data erased',
         'retention.deleted' => 'Old records deleted',
+        'ticket.created' => 'Support ticket sent',
+        'ticket.assigned' => 'Support ticket assigned',
+        'ticket.priority' => 'Support ticket priority changed',
+        'ticket.status' => 'Support ticket status changed',
+        'ticket.note' => 'Internal note on a support ticket',
     ];
 
     protected $fillable = ['action', 'user_id', 'role', 'subject_type', 'subject_id', 'details', 'ip_address', 'reference', 'created_at'];
@@ -55,6 +60,27 @@ class AuditLog extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    // Only for lines about an account, such as a failed sign-in
+    public function account()
+    {
+        return $this->belongsTo(User::class, 'subject_id');
+    }
+
+    // Who did it, or whose account it was when nobody was signed in
+    public function person(): ?User
+    {
+        return $this->user ?? ($this->subject_type === 'User' ? $this->account : null);
+    }
+
+    public function outcome(): string
+    {
+        return match ($this->action) {
+            'login.failed', 'two_factor.failed' => 'Failed',
+            'login.locked', 'access.denied', 'upload.refused' => 'Blocked',
+            default => 'Success',
+        };
     }
 
     public function label(): string

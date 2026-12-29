@@ -25,6 +25,10 @@
 
         <ul id="sidebar_menu">
             @yield('navigation')
+
+            @can('tickets.create')
+                <x-navigation.sidebar-item title="IT Support" icon="fas fa-headset" :route="route('support.tickets.index')" :current="request()->routeIs('support.*')" />
+            @endcan
         </ul>
     </nav>
 

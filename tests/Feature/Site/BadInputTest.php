@@ -14,7 +14,7 @@ beforeEach(function () {
         $this->flushSession();
         $response = $this->actingAs($this->world->users[$role]->fresh() ?? $this->world->users[$role])->call($method, $url, $data);
 
-        return $response->status() >= 500
+        return $response->getStatusCode() >= 500
             ? "{$method} {$url} as {$role}: " . str($response->exception?->getMessage())->squish()->limit(260)
             : null;
     };
@@ -25,7 +25,7 @@ function filters(): array
 {
     return ['search', 'q', 'status', 'type', 'types', 'category', 'category_id', 'category_code', 'paid', 'passed', 'payment_method', 'beneficiary',
         'revenue_type', 'revenue_type_id', 'date_from', 'date_to', 'period', 'roletype', 'setup', 'lesson', 'sort', 'page', 'tab', 'year', 'download',
-        'starts_at', 'ends_at', 'event', 'email'];
+        'starts_at', 'ends_at', 'event', 'email', 'priority', 'assigned', 'order', 'action'];
 }
 
 it('opens every page with broken filters in the address', function (mixed $value) {
@@ -88,7 +88,8 @@ function fields(): array
         'row', 'seat', 'occupied', 'version', 'amount', 'category_id', 'date', 'paid', 'nickname', 'cell_name', 'collection_date', 'revenue_type_id', 'beneficiary',
         'payment_method', 'revenues', 'bill_1000', 'coin_1', 'centimo_1', 'label', 'roletype', 'user_id', 'people', 'duty', 'due_at', 'priority', 'team', 'practices', 'songs',
         'song_key', 'music_lineup_id', 'choreography', 'video_link', 'setup', 'sections', 'facilitators', 'min_age', 'max_age', 'participant_id', 'birthdate', 'medical_notes',
-        'emergency_contact', 'emergency_number', 'signed_name', 'relationship', 'agree', 'lesson_id', 'artist', 'link', 'method', 'params', 'id', 'jsonrpc'];
+        'emergency_contact', 'emergency_number', 'signed_name', 'relationship', 'agree', 'lesson_id', 'artist', 'link', 'method', 'params', 'id', 'jsonrpc',
+        'subject', 'affected_module', 'attachment', 'visibility', 'remarks', 'assigned_to'];
 }
 
 it('survives forms filled with the wrong things', function (mixed $value) {

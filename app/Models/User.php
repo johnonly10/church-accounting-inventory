@@ -28,7 +28,7 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
     // Roles that work in the back office. Members use the public site
-    public const OFFICE_ROLES = ['STAFF', 'LEADER', 'PASTOR', 'USHERING', 'MUSIC', 'DANCE', 'MEDIA', 'MAINTENANCE', 'POSTERITY'];
+    public const OFFICE_ROLES = ['STAFF', 'LEADER', 'PASTOR', 'USHERING', 'MUSIC', 'DANCE', 'MEDIA', 'MAINTENANCE', 'POSTERITY', 'IT'];
 
     protected $fillable = [
         'department_id',
@@ -107,7 +107,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'STAFF' => 'staff.index',
             'LEADER' => 'leader.dashboard.index',
             'PASTOR' => 'pastor.index',
-            'USHERING', 'MUSIC', 'DANCE', 'MEDIA', 'MAINTENANCE', 'POSTERITY' => strtolower($this->roletype) . '.dashboard',
+            'USHERING', 'MUSIC', 'DANCE', 'MEDIA', 'MAINTENANCE', 'POSTERITY', 'IT' => strtolower($this->roletype) . '.dashboard',
             'MEMBER' => 'member.profiles.index',
             default => 'home',
         };
@@ -125,8 +125,14 @@ class User extends Authenticatable implements MustVerifyEmail
             'MEDIA' => 'Media',
             'MAINTENANCE' => 'Maintenance',
             'POSTERITY' => 'Posterity',
+            'IT' => 'IT',
             'MEMBER' => 'Member',
         ];
+    }
+
+    public function roleLabel(): string
+    {
+        return self::getRoleOptions()[$this->roletype] ?? $this->roletype;
     }
 
     // Photo address, or null when there is none
@@ -141,6 +147,12 @@ class User extends Authenticatable implements MustVerifyEmail
         return null;
     }
 
+
+    // People whose role has this permission, see config/permissions.php
+    public function scopeWithPermission($query, string $permission)
+    {
+        return $query->whereIn('roletype', config('permissions')[$permission]);
+    }
 
     // People who serve as ushers
     public function scopeUshers($query)

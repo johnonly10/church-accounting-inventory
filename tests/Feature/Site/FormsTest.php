@@ -39,10 +39,10 @@ it('saves every form that is filled in well', function () {
             $errors = session('errors')?->all() ?? [];
             $message = session('error');
 
-            if ($response->status() >= 400 || $errors || $message) {
+            if ($response->getStatusCode() >= 400 || $errors || $message) {
                 // The mailer of the tests sends nothing, and the pages say so
                 if (!str_starts_with((string) $message, 'The email could not be sent')) {
-                    $wrong[] = "{$name}: {$response->status()} {$message} " . implode(' ', $errors) . ' ' . str($response->exception?->getMessage())->limit(200);
+                    $wrong[] = "{$name}: {$response->getStatusCode()} {$message} " . implode(' ', $errors) . ' ' . str($response->exception?->getMessage())->limit(200);
                 }
             }
         });
@@ -60,7 +60,7 @@ it('never crashes on one wrong field', function (mixed $value) {
             $value === '(gone)' ? Arr::forget($broken, $path) : Arr::set($broken, $path, $value);
 
             ($this->send)($name, [$method, $url, $broken], function ($response) use ($name, $path, &$crashes) {
-                if ($response->status() >= 500 || str_starts_with((string) session('error'), 'The module could not')) {
+                if ($response->getStatusCode() >= 500 || str_starts_with((string) session('error'), 'The module could not')) {
                     $crashes[] = "{$name} [{$path}]: " . str($response->exception?->getMessage())->squish()->limit(220);
                 }
             });

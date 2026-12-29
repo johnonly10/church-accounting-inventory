@@ -10,7 +10,7 @@
                     <img src="{{ $user->photoUrl() ?? asset('storage/Profile/default.jpg') }}" alt="{{ $user->name }}'s profile picture">
                     <div>
                         <h2>{{ $user->name }}</h2>
-                        <span class="staff-tag staff-tag--primary">{{ ucfirst(strtolower($user->roletype)) }}</span>
+                        <span class="staff-tag staff-tag--primary">{{ $user->roleLabel() }}</span>
                     </div>
                     <a href="{{ route('profile.edit', $user->id) }}" class="staff-btn staff-btn--primary">
                         <i class="fas fa-pen"></i> Edit Profile

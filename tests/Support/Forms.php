@@ -163,6 +163,17 @@ class Forms
             'ushering seat' => ['PUT', "/seating-plans/{$w->plan->id}/seats", ['row' => 0, 'seat' => 1, 'occupied' => 1, 'version' => $w->plan->fresh()->updated_at->timestamp]],
         ];
 
+        $forms += [
+            'leader ticket' => ['POST', '/support/tickets', [
+                'subject' => 'Broken page', 'category' => 'error', 'priority' => 'high', 'affected_module' => 'events', 'description' => 'It is blank.', 'attachment' => $picture(),
+            ]],
+            'leader ticket reply' => ['POST', "/support/tickets/{$w->ticket->id}/messages", ['message' => 'Still broken', 'attachment' => $picture()]],
+            'staff ticket done' => ['PUT', '/support/tickets/' . World::ticket($w->users['STAFF'], ['status' => 'resolved'])->id . '/status', ['status' => 'closed', 'remarks' => 'Thanks']],
+            'it ticket' => ['PUT', "/it/tickets/{$w->ticket->id}", ['priority' => 'critical', 'assigned_to' => $w->users['IT']->id]],
+            'it ticket status' => ['PUT', "/it/tickets/{$w->ticket->id}/status", ['status' => 'waiting', 'remarks' => 'Which page?']],
+            'it ticket reply' => ['POST', "/it/tickets/{$w->ticket->id}/messages", ['message' => 'We are looking', 'visibility' => 'internal', 'attachment' => $picture()]],
+        ];
+
         foreach (['ushering', 'music', 'dance', 'media', 'maintenance', 'posterity'] as $area) {
             $application = $w->records['application' . strtoupper($area)]->id;
             $forms += [

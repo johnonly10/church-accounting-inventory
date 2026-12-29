@@ -1,0 +1,237 @@
+/* IT pages and support tickets. Loaded after staff.css */
+.staff-tag--warn,
+.ticket-priority--high,
+.ticket-status--waiting {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.staff-tag--danger,
+.ticket-priority--critical {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.ticket-status--open,
+.ticket-status--acknowledged {
+    background: #e0f2fe;
+    color: #075985;
+}
+
+.ticket-status--in_progress {
+    background: var(--st-primary-soft);
+    color: var(--st-primary-dark);
+}
+
+.ticket-status--resolved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.table .staff-tag,
+.ticket-number {
+    white-space: nowrap;
+}
+
+.ticket-wrap {
+    overflow-wrap: anywhere;
+}
+
+/* Numbers that open a list */
+.it-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ticket-overview {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.ticket-card {
+    color: var(--st-text);
+    transition: border-color .15s;
+}
+
+.ticket-card:hover,
+.ticket-card.is-current {
+    border-color: var(--st-primary);
+    color: var(--st-text);
+}
+
+.staff-stat .it-health {
+    font-size: 17px;
+}
+
+.staff-stat .staff-tag {
+    display: inline-block;
+    font-size: 12.5px;
+}
+
+.staff-stat .staff-tag--good {
+    color: #166534;
+}
+
+.staff-stat .staff-tag--danger {
+    color: #991b1b;
+}
+
+/* The template makes paragraphs pale */
+.ticket-page .staff-message,
+.ticket-message p,
+.ticket-history p {
+    color: var(--st-text);
+}
+
+.staff-section-title {
+    margin-bottom: 12px;
+}
+
+/* Many columns: scroll inside the card, not the whole page */
+#ajax-results-container {
+    overflow-x: auto;
+}
+
+@media (min-width: 1400px) {
+    .table td.ticket-subject {
+        min-width: 170px;
+    }
+}
+
+/* One ticket */
+.ticket-page {
+    align-items: start;
+}
+
+.ticket-page > div {
+    min-width: 0;
+}
+
+.ticket-file {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    margin-top: 10px;
+    padding: 8px 12px;
+    border: 1px solid var(--st-border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--st-primary-dark);
+    font-size: 14px;
+}
+
+.ticket-file span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ticket-file small {
+    flex: none;
+    color: var(--st-muted);
+}
+
+.ticket-message {
+    max-width: 88%;
+    margin-bottom: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--st-border);
+    border-radius: 12px;
+    background: var(--st-surface);
+}
+
+.ticket-message.is-mine {
+    margin-left: auto;
+    border-color: var(--st-primary-line);
+    background: var(--st-primary-soft);
+}
+
+.ticket-message.is-internal {
+    border: 1px dashed #d97706;
+    background: #fffbeb;
+}
+
+.ticket-message header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    font-size: 14px;
+}
+
+.ticket-message time {
+    margin-left: auto;
+    color: var(--st-muted);
+    font-size: 13px;
+}
+
+.ticket-message p {
+    margin: 8px 0 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.ticket-reply {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--st-border);
+}
+
+.ticket-history {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ticket-history li {
+    padding: 0 0 16px 18px;
+    border-left: 2px solid var(--st-border);
+    position: relative;
+    font-size: 14px;
+}
+
+.ticket-history li::before {
+    content: '';
+    position: absolute;
+    left: -6px;
+    top: 5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--st-primary);
+}
+
+.ticket-history li:last-child {
+    padding-bottom: 0;
+}
+
+.ticket-history p {
+    margin: 2px 0 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 1199.98px) {
+    .ticket-overview {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .ticket-page {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .it-stats,
+    .ticket-overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ticket-message {
+        max-width: 100%;
+    }
+
+    .ticket-message time {
+        width: 100%;
+        margin-left: 0;
+    }
+}

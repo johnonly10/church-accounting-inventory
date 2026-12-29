@@ -16,7 +16,7 @@
                         <td class="name">{{ $log->created_at->format('M j, Y, g:i A') }}</td>
                         <td>{{ $log->user?->name ?? ($log->user_id ? "Account {$log->user_id}" : 'Not signed in') }}
                             @if ($log->role)
-                                <small class="staff-hint d-block">{{ ucfirst(strtolower($log->role)) }}</small>
+                                <small class="staff-hint d-block">{{ \App\Models\User::getRoleOptions()[$log->role] ?? $log->role }}</small>
                             @endif
                         </td>
                         <td>{{ $log->label() }}

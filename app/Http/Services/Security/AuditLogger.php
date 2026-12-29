@@ -3,6 +3,7 @@
 namespace App\Http\Services\Security;
 
 use App\Http\Middleware\RequestReference;
+use App\Http\Services\Concerns\FiltersByDate;
 use App\Models\Security\AuditLog;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -14,6 +15,8 @@ use Illuminate\Support\Str;
 // Saves field names only, never what was typed
 class AuditLogger
 {
+    use FiltersByDate;
+
     public function log(string $action, ?Model $subject = null, array $details = [], ?User $by = null): void
     {
         $user = $by ?? Auth::user();
@@ -44,17 +47,16 @@ class AuditLogger
         }
     }
 
-    public function paginate(Request $request)
+    public function paginate(Request $request, int $rows = 20)
     {
-        return AuditLog::with('user')
+        $query = AuditLog::with(['user', 'account'])
             ->when($request->filled('action'), fn($query) => $query->where('action', $request->input('action')))
             ->when($request->filled('search'), fn($query) => $query->where(fn($q) => $q
                 ->where('reference', $request->input('search'))
                 ->orWhere('ip_address', $request->input('search'))
-                ->orWhereHas('user', fn($user) => $user->where('name', 'like', "%{$request->input('search')}%"))))
-            ->latest('id')
-            ->paginate(20)
-            ->withQueryString();
+                ->orWhereHas('user', fn($user) => $user->where('name', 'like', "%{$request->input('search')}%"))));
+
+        return $this->betweenDates($query, $request)->latest('id')->paginate($rows)->withQueryString();
     }
 
     // "ana@example.com" as "a***@example.com"

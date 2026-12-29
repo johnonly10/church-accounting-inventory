@@ -67,7 +67,7 @@ class RecordSecurityEvents
     public function logout(Logout $event): void
     {
         if ($event->user) {
-            $this->audit->log('logout', $event->user, [], $event->user);
+            $this->audit->log('logout', $event->user, ['device' => AuditLogger::device(request()->userAgent())], $event->user);
         }
     }
 
@@ -83,7 +83,7 @@ class RecordSecurityEvents
 
     public function passwordReset(PasswordReset $event): void
     {
-        $this->audit->log('password.reset', $event->user, [], $event->user);
+        $this->audit->log('password.reset', $event->user, ['device' => AuditLogger::device(request()->userAgent())], $event->user);
     }
 
     public function twoFactorOn(TwoFactorAuthenticationConfirmed $event): void
