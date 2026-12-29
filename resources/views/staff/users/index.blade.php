@@ -13,7 +13,7 @@
                     <tr data-label="{{ $user->name }}">
                         <td class="name">{{ $user->name }}</td>
                         <td>{{ $user->email }}</td>
-                        <td><span class="staff-tag">{{ ucfirst(strtolower($user->roletype)) }}</span></td>
+                        <td><span class="staff-tag">{{ $user->roleLabel() }}</span></td>
                         <td>{{ $user->ministry?->name }}</td>
                         <td>{{ $user->leader?->name }}</td>
                         <x-staff.row-actions :edit="$user->roletype === 'PASTOR' ? null : route('leader.users.edit', $user)" />

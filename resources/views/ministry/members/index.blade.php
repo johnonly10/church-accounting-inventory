@@ -12,7 +12,7 @@
                     <tr data-label="{{ $member->name }}">
                         <td class="name"><strong>{{ $member->name }}</strong></td>
                         <td data-title="Email" class="text-break">{{ $member->email }}</td>
-                        <td data-title="Role">{{ ucfirst(strtolower($member->roletype)) }}</td>
+                        <td data-title="Role">{{ $member->roleLabel() }}</td>
                         <td data-title="Department">{{ $member->department?->name ?? 'Not set' }}</td>
                         <td data-title="Leader">{{ $member->leader?->name ?? 'Not set' }}</td>
                         <td class="staff-actions">

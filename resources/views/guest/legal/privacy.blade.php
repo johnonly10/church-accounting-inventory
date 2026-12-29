@@ -14,7 +14,7 @@
             <table>
                 <thead><tr><th>Information</th><th>Why</th><th>Who can see it in the church</th></tr></thead>
                 <tbody>
-                    <tr><td>Your account: name, email address, password (only as a hash, nobody can read it), photo if you add one</td><td>To give you an account and to know who we are talking with</td><td>Pastors, leaders. Ministry teams see the names of their members and applicants.</td></tr>
+                    <tr><td>Your account: name, email address, password (only as a hash, nobody can read it), photo if you add one</td><td>To give you an account and to know who we are talking with</td><td>Pastors, leaders, the IT team. Ministry teams see the names of their members and applicants.</td></tr>
                     <tr><td>Your place in the church: department, cell group leader, ministry, position</td><td>To organize our ministries and care for our members</td><td>Pastors, leaders, the team of your ministry</td></tr>
                     <tr><td>Ministry applications: contact number, your reason, your experience, interview and answer</td><td>To answer your application</td><td>The team of that ministry</td></tr>
                     <tr><td>Service: assignments, practices, tasks, attendance, seating duties</td><td>To plan our services and events</td><td>The team of that ministry</td></tr>
@@ -23,7 +23,7 @@
                     <tr><td>Messages you send us, and our replies</td><td>To answer you</td><td>Leaders</td></tr>
                     <tr><td>Children: see <a href="#children">below</a></td><td>To take care of them safely</td><td>The posterity team</td></tr>
                     <tr><td>Offerings and expenses: a name, amount, date and way of payment, when it is written down</td><td>For the finance records of the church</td><td>Finance staff</td></tr>
-                    <tr><td>Technical data: internet (IP) address, kind of browser, sign-ins, and a record of important actions</td><td>To keep the website safe and to find out what happened when something goes wrong</td><td>Pastors, the person who takes care of the website</td></tr>
+                    <tr><td>Technical data: internet (IP) address, kind of browser, sign-ins, and a record of important actions</td><td>To keep the website safe and to find out what happened when something goes wrong</td><td>Pastors, the IT team</td></tr>
                 </tbody>
             </table>
         </div>

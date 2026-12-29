@@ -29,8 +29,8 @@ it('opens every page for the people who may see it', function (string $role) {
         $url = $this->world->url($route->uri());
         $response = $this->get($url);
 
-        if ($response->status() >= 400) {
-            $broken[] = "{$url}: {$response->status()} {$response->exception?->getMessage()}";
+        if ($response->getStatusCode() >= 400) {
+            $broken[] = "{$url}: {$response->getStatusCode()} {$response->exception?->getMessage()}";
         }
     }
 
@@ -49,7 +49,7 @@ it('keeps people out of the pages of other roles', function (string $role) {
             }
 
             $url = $this->world->url($route->uri());
-            $status = $this->actingAs($this->world->users[$role])->call($method, $url)->status();
+            $status = $this->actingAs($this->world->users[$role])->call($method, $url)->getStatusCode();
 
             if ($status !== 403) {
                 $open[] = "{$method} {$url}: {$status}";
@@ -73,7 +73,7 @@ it('sends guests to the sign-in page', function () {
             $response = $this->call($method, $url);
 
             if (!$response->isRedirect(route('login'))) {
-                $open[] = "{$method} {$url}: {$response->status()}";
+                $open[] = "{$method} {$url}: {$response->getStatusCode()}";
             }
         }
     }
@@ -89,6 +89,6 @@ it('has only working links in the footer', function () {
         ->and($html)->not->toContain('Instagram')->not->toContain('YouTube')->not->toContain('Donations');
 
     foreach (array_filter($links[1], fn($link) => str_starts_with($link, url('/'))) as $link) {
-        expect($this->get($link)->status())->toBeIn([200, 302]);
+        expect($this->get($link)->getStatusCode())->toBeIn([200, 302]);
     }
 });

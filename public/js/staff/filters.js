@@ -16,6 +16,9 @@
 
         return {
             'all': ['', ''],
+            'today': [iso(now), iso(now)],
+            'last-7': [iso(new Date(year, month, now.getDate() - 6)), iso(now)],
+            'last-30': [iso(new Date(year, month, now.getDate() - 29)), iso(now)],
             'this-week': [iso(new Date(year, month, monday)), iso(new Date(year, month, monday + 6))],
             'this-month': [iso(new Date(year, month, 1)), iso(new Date(year, month + 1, 0))],
             'last-month': [iso(new Date(year, month - 1, 1)), iso(new Date(year, month, 0))],
@@ -71,7 +74,7 @@
             if (period && from && to) {
                 var ranges = periods();
                 period.value = Object.keys(ranges).find(function (name) {
-                    return ranges[name][0] === from.value && ranges[name][1] === to.value;
+                    return period.querySelector('option[value="' + name + '"]') && ranges[name][0] === from.value && ranges[name][1] === to.value;
                 }) || 'custom';
             }
 

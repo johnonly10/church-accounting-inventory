@@ -3,6 +3,8 @@
 namespace Tests\Support;
 
 use App\Models\Dance\DancePractice;
+use App\Models\IT\SupportTicket;
+use App\Models\IT\SupportTicketAttachment;
 use App\Models\Leader\Contact;
 use App\Models\Leader\Event;
 use App\Models\Leader\Image;
@@ -39,6 +41,7 @@ use App\Models\Staff\RevenueType;
 use App\Models\Staff\Signature;
 use App\Models\Ushering\SeatingPlan;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 
 // One of everything on the site, so every page has something to show
 class World
@@ -60,6 +63,7 @@ class World
         $world->office();
         $world->lessons();
         $world->ministries();
+        $world->support();
 
         return $world;
     }
@@ -198,6 +202,38 @@ class World
         }
     }
 
+    private function support(): void
+    {
+        Storage::fake(SupportTicketAttachment::DISK);
+        $ticket = self::ticket($this->users['LEADER']);
+        $this->records += ['ticket' => $ticket, 'attachment' => self::attachment($ticket)];
+    }
+
+    public static function ticket(User $creator, array $data = []): SupportTicket
+    {
+        $ticket = new SupportTicket(['subject' => 'Cannot save', 'category' => 'bug', 'description' => 'It does not save.', 'affected_module' => 'events']);
+        $ticket->forceFill(['created_by' => $creator->id] + $data)->save();
+
+        return $ticket;
+    }
+
+    public static function attachment(SupportTicket $ticket, array $data = []): SupportTicketAttachment
+    {
+        Storage::disk(SupportTicketAttachment::DISK)->put('support-tickets/screen.png', 'picture');
+
+        return $ticket->attachments()->create($data + [
+            'file_path' => 'support-tickets/screen.png', 'original_filename' => 'screen.png', 'mime_type' => 'image/png', 'file_size' => 7,
+        ]);
+    }
+
+    // People only open their own tickets, so everyone gets one
+    private function ownTicket(): SupportTicket
+    {
+        return auth()->user()?->can('tickets.create')
+            ? SupportTicket::firstWhere('created_by', auth()->id()) ?? self::ticket(auth()->user())
+            : $this->records['ticket'];
+    }
+
     // The address of a route, with a real record in every {place}
     public function url(string $uri): string
     {
@@ -227,6 +263,8 @@ class World
             'participant' => $this->child,
             'revenueCashCounts', 'revenue_cash_count' => $this->cashCount,
             'token' => 'token',
+            'ticket' => $area === 'support' ? $this->ownTicket() : $this->records['ticket'],
+            'attachment' => $area === 'support' ? self::attachment($this->ownTicket()) : $this->records['attachment'],
             default => $this->records[lcfirst(str_replace('_', '', ucwords($name, '_')))],
         };
 

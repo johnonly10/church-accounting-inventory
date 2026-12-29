@@ -21,7 +21,7 @@ class LoginService
         $key = Str::transliterate(Str::lower($credentials['email']) . '|' . $ip);
 
         if (RateLimiter::tooManyAttempts($key, self::MAX_ATTEMPTS)) {
-            $this->audit->logOnce($key, 'login.locked', null, ['email' => AuditLogger::maskEmail($credentials['email'])]);
+            $this->audit->logOnce($key, 'login.locked', User::firstWhere('email', $credentials['email']), ['email' => AuditLogger::maskEmail($credentials['email']), 'device' => AuditLogger::device(request()->userAgent())]);
 
             return 'Too many login attempts. Please try again in ' . RateLimiter::availableIn($key) . ' seconds.';
         }

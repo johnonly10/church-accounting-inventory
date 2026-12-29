@@ -4,7 +4,7 @@
 
 {{-- Office pages use dialogs.js instead --}}
 @once
-    @if (request()->routeIs('staff.*', 'leader.*', 'pastor.*', 'ushering.*', 'music.*', 'dance.*', 'media.*', 'maintenance.*', 'posterity.*', 'profile.*', 'security.*'))
+    @if (request()->routeIs('staff.*', 'leader.*', 'pastor.*', 'ushering.*', 'music.*', 'dance.*', 'media.*', 'maintenance.*', 'posterity.*', 'it.*', 'support.*', 'profile.*', 'security.*'))
     @push('scripts')
         <script src="{{ asset('js/staff/dialogs.js') }}?v={{ @filemtime(public_path('js/staff/dialogs.js')) }}"></script>
     @endpush

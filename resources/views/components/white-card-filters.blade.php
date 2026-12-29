@@ -33,10 +33,9 @@
             <span>Period</span>
             <select class="form-select" data-period>
                 <option value="all">All dates</option>
-                <option value="this-week">This week</option>
-                <option value="this-month">This month</option>
-                <option value="last-month">Last month</option>
-                <option value="this-year">This year</option>
+                @foreach ($filters['periods'] ?? ['this-week' => 'This week', 'this-month' => 'This month', 'last-month' => 'Last month', 'this-year' => 'This year'] as $key => $label)
+                    <option value="{{ $key }}">{{ $label }}</option>
+                @endforeach
                 <option value="custom" hidden>Custom dates</option>
             </select>
         </label>
@@ -58,7 +57,7 @@
         </label>
     @endif
 
-    @foreach (range(1, 4) as $n)
+    @foreach (range(1, 5) as $n)
         @continue(empty($filters["filter{$n}Label"]) || blank($filters["filter{$n}Options"] ?? null))
 
         @php
@@ -69,7 +68,7 @@
         <label class="staff-filters__item">
             <span>{{ $filters["filter{$n}Label"] }}</span>
             <select name="{{ $name }}" class="form-select">
-                <option value="">All</option>
+                <option value="">{{ $filters["filter{$n}Empty"] ?? 'All' }}</option>
                 @foreach ($filters["filter{$n}Options"] as $key => $label)
                     <option value="{{ $key }}" @selected($selected === (string) $key)>{{ $label }}</option>
                 @endforeach

@@ -33,6 +33,7 @@ class UserSeeder extends Seeder
             ['media@example.com', 'Media User', 'MEDIA', 'Leader', 'Joshua Addangna', 'Media Ministry'],
             ['maintenance@example.com', 'Maintenance User', 'MAINTENANCE', 'Leader', 'Joshua Addangna', 'Maintenance Ministry'],
             ['posterity@example.com', 'Posterity User', 'POSTERITY', 'Leader', 'Joshua Addangna', 'Posterity Ministry'],
+            ['it@example.com', 'IT User', 'IT', 'Leader', 'Joshua Addangna', null],
         ];
 
         foreach ($users as [$email, $name, $role, $department, $leader, $ministry]) {

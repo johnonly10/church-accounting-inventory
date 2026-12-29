@@ -3,6 +3,7 @@
 namespace App\Http\Services\Privacy;
 
 use App\Http\Services\Security\AuditLogger;
+use App\Models\IT\SupportTicket;
 use App\Models\Leader\Contact;
 use App\Models\Posterity\PosterityParticipant;
 use App\Models\Privacy\PrivacyRequest;
@@ -28,6 +29,7 @@ class PersonalDataService
             'ministry_applications' => MinistryApplication::where('user_id', $user->id)->get()->toArray(),
             'messages' => Contact::where('email', $user->email)->with('replies')->get()->toArray(),
             'privacy_requests' => PrivacyRequest::where('user_id', $user->id)->get()->makeHidden('notes')->toArray(),
+            'support_tickets' => SupportTicket::where('created_by', $user->id)->with(['messages' => fn($query) => $query->where('visibility', 'public')])->get()->toArray(),
             'event_registrations' => $rows('event_registrations'),
             'lesson_progress' => $rows('pepsol_user_lesson_progress'),
             'quiz_attempts' => $rows('pepsol_user_quiz_attempts'),

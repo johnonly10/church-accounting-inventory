@@ -381,3 +381,6 @@ require __DIR__ . '/ministries/dance.php';
 require __DIR__ . '/ministries/media.php';
 require __DIR__ . '/ministries/maintenance.php';
 require __DIR__ . '/ministries/posterity.php';
+
+// IT and support tickets
+require __DIR__ . '/it.php';
