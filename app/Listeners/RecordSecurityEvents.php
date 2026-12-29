@@ -2,10 +2,12 @@
 
 namespace App\Listeners;
 
+use App\Http\Services\Notifications\SiteNotifier;
 use App\Http\Services\Security\AuditLogger;
 use App\Http\Services\Security\SecurityAlertService;
 use App\Models\Security\AuditLog;
 use App\Models\User;
+use App\Support\Notice;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -20,7 +22,7 @@ use Laravel\Fortify\Events\TwoFactorAuthenticationDisabled;
 // Puts everything around signing in into the audit log, and warns people when it looks wrong
 class RecordSecurityEvents
 {
-    public function __construct(private AuditLogger $audit, private SecurityAlertService $alerts) {}
+    public function __construct(private AuditLogger $audit, private SecurityAlertService $alerts, private SiteNotifier $notifier) {}
 
     public function subscribe(Dispatcher $events): array
     {
@@ -41,7 +43,7 @@ class RecordSecurityEvents
     {
         $device = AuditLogger::device(request()->userAgent());
 
-        if ($event->user instanceof User && $event->user->worksInOffice()) {
+        if ($event->user instanceof User) {
             rescue(function () use ($event, $device) {
                 $before = AuditLog::where('user_id', $event->user->id)->where('action', 'login')->where('created_at', '>', now()->subDays(90))->pluck('details');
 
@@ -79,6 +81,7 @@ class RecordSecurityEvents
     public function verified(Verified $event): void
     {
         $this->audit->log('email.verified', $event->user, [], $event->user);
+        $this->notifier->tell([$event->user], new Notice('account', 'Your email address is confirmed', 'Thank you! You can now join events and apply to a ministry.', route('events.index', absolute: false), level: 'success', quiet: true));
     }
 
     public function passwordReset(PasswordReset $event): void
@@ -89,11 +92,13 @@ class RecordSecurityEvents
     public function twoFactorOn(TwoFactorAuthenticationConfirmed $event): void
     {
         $this->audit->log('two_factor.enabled', $event->user, [], $event->user);
+        $this->notifier->tell([$event->user], new Notice('security', 'Two-step sign-in is on', 'Thank you for keeping your account safe.', route('security.index', absolute: false), 'two-factor', 'success', true));
     }
 
     public function twoFactorOff(TwoFactorAuthenticationDisabled $event): void
     {
         $this->audit->log('two_factor.disabled', $event->user);
+        $this->notifier->tell([$event->user], new Notice('security', 'Two-step sign-in is off', 'If this was not you, please change your password and tell a pastor.', route('security.index', absolute: false), 'two-factor', 'warning', true));
     }
 
     public function recoveryCode(RecoveryCodeReplaced $event): void

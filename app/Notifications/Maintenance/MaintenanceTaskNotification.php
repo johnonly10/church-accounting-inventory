@@ -3,8 +3,10 @@
 namespace App\Notifications\Maintenance;
 
 use App\Models\Maintenance\MaintenanceTask;
+use App\Models\User;
 use App\Notifications\Concerns\WarmEmail;
 use App\Support\ChurchWebsite;
+use App\Support\Notice;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -40,5 +42,12 @@ class MaintenanceTaskNotification extends Notification
         return $notifiable->roletype === 'MEMBER'
             ? $mail->action('See my tasks', ChurchWebsite::route('member.profiles.index', ['tab' => 'ministry']))
             : $mail;
+    }
+
+    public function toSite(User $user): ?Notice
+    {
+        return new Notice('ministry', "Maintenance task: {$this->task->title}",
+            ($this->task->due_at ? 'Finish before ' . $this->task->due_at->format('l, F j, g:i A') . '. ' : '') . 'Thank you for your help!',
+            Notice::schedule($user), "maintenance-task.{$this->task->id}", $this->task->priority === 'urgent' ? 'warning' : 'info');
     }
 }

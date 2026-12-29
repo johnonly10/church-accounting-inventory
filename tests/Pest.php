@@ -10,7 +10,7 @@ pest()->extend(Tests\TestCase::class)
 function siteRoutes(string $method): Illuminate\Support\Collection
 {
     return collect(Route::getRoutes()->getRoutesByMethod()[$method] ?? [])
-        ->reject(fn($route) => preg_match('#^(flux|livewire|storage|_|up$|auth/google|email/verify|data-privacy-requests/confirm)#', $route->uri()))
+        ->reject(fn($route) => preg_match('#^(flux|broadcasting|livewire|storage|_|up$|auth/google|email/verify|data-privacy-requests/confirm)#', $route->uri()))
         ->values();
 }
 

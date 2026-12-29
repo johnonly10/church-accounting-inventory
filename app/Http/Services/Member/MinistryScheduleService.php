@@ -6,13 +6,16 @@ use App\Http\Services\Dance\DancePracticeService;
 use App\Http\Services\Maintenance\MaintenanceTaskService;
 use App\Http\Services\Media\MediaTaskService;
 use App\Http\Services\Music\MusicPracticeService;
+use App\Http\Services\Notifications\SiteNotifier;
 use App\Models\Maintenance\MaintenanceTask;
 use App\Models\Media\MediaTask;
 use App\Models\User;
 use App\Models\Ushering\SeatingPlan;
 use App\Models\Ushering\SeatingPlanFacilitator;
+use App\Support\Notice;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 
 class MinistryScheduleService
 {
@@ -26,6 +29,7 @@ class MinistryScheduleService
         private DancePracticeService $dancePractices,
         private MediaTaskService $mediaTasks,
         private MaintenanceTaskService $maintenanceTasks,
+        private SiteNotifier $notifier,
     ) {}
 
     public function overview(User $user): array
@@ -56,6 +60,11 @@ class MinistryScheduleService
     public function updateTask(Model $task, string $status): void
     {
         $task->update(['status' => $status]);
+
+        if ($task->wasChanged('status')) {
+            $role = array_search($task::class, self::TASKS, true);
+            $this->notifier->tellRole(strtoupper($role), new Notice('ministry', "Task: {$task->title}", Auth::user()->name . ' changed it to "' . $task->statusLabel() . '".', route("{$role}.tasks.index", absolute: false), "{$role}-task.{$task->id}"), Auth::user());
+        }
     }
 
     // Services from today on where this person facilitates, the nearest first

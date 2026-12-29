@@ -3,8 +3,10 @@
 namespace App\Notifications\Dance;
 
 use App\Models\Dance\DancePractice;
+use App\Models\User;
 use App\Notifications\Concerns\WarmEmail;
 use App\Support\ChurchWebsite;
+use App\Support\Notice;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -41,5 +43,10 @@ class DancePracticeNotification extends Notification
         return $notifiable->roletype === 'MEMBER'
             ? $mail->action('See my schedule', ChurchWebsite::route('member.profiles.index', ['tab' => 'ministry']))
             : $mail;
+    }
+
+    public function toSite(User $user): ?Notice
+    {
+        return new Notice('ministry', 'Dance ' . lcfirst($this->practice->title()), "{$this->practice->schedule()}, {$this->practice->location}. We look forward to dancing with you!", Notice::schedule($user), "dance-practice.{$this->practice->id}");
     }
 }

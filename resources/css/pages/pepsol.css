@@ -1233,51 +1233,6 @@ select.pp-field {
     color: var(--ew-red);
 }
 
-.pp-modal .modal-content {
-    border: 0;
-    border-radius: var(--ew-radius-lg);
-    font-family: inherit;
-}
-
-.pp-modal__body {
-    padding: 32px;
-}
-
-.pp-modal__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
-}
-
-.pp-modal__title {
-    font-size: 24px;
-}
-
-.pp-modal__list {
-    display: grid;
-    gap: 10px;
-    margin: 20px 0;
-}
-
-.pp-modal__list i {
-    width: 26px;
-    color: var(--ew-green);
-}
-
-.pp-modal__list strong {
-    font-weight: 700;
-}
-
-.pp-modal .pp-note {
-    margin-top: 12px;
-}
-
-.pp-modal .pp-actions {
-    justify-content: flex-end;
-    margin-top: 28px;
-}
-
 /* 7. Quiz questions */
 .quiz-progress-bar {
     margin-bottom: 32px;
@@ -1465,26 +1420,6 @@ select.pp-field {
     color: var(--ew-red);
 }
 
-.pp-toasts {
-    position: fixed;
-    right: 20px;
-    bottom: 20px;
-    z-index: 1040;
-    display: grid;
-    gap: 10px;
-}
-
-.pp-toasts .toast {
-    border-radius: var(--ew-radius-sm);
-    background: var(--ew-night) !important;
-    font-family: inherit;
-    font-size: 15px;
-}
-
-.pp-toasts .toast-body {
-    color: #fff;
-}
-
 /* Submit dialog (SweetAlert2 renders it outside the page wrapper) */
 .pp-swal.swal2-popup {
     width: min(480px, calc(100vw - 32px));
@@ -1502,6 +1437,7 @@ select.pp-field {
 }
 
 .pp-swal .swal2-html-container {
+    white-space: normal;
     margin: 0;
     padding: 0;
     overflow: visible;
@@ -1513,10 +1449,6 @@ select.pp-field {
     gap: 12px;
     width: 100%;
     margin-top: 26px;
-}
-
-.pp-swal .swal2-actions .pp-btn {
-    flex: 1 1 180px;
 }
 
 .pp-swal__counts {
@@ -1558,28 +1490,6 @@ select.pp-field {
 .pp-note--green {
     background: var(--ew-green-light);
     color: #14532d;
-}
-
-.pp-loader {
-    color: var(--ew-body);
-    text-align: center;
-}
-
-.pp-loader strong {
-    display: block;
-    margin: 20px 0 4px;
-    color: var(--ew-text);
-    font-size: 18px;
-}
-
-.pp-loader__ring {
-    width: 52px;
-    height: 52px;
-    margin: 0 auto;
-    border: 5px solid #e0e7ff;
-    border-top-color: var(--ew-indigo-dark);
-    border-radius: 50%;
-    animation: spin .8s linear infinite;
 }
 
 /* 8. Quiz results */
@@ -2138,10 +2048,6 @@ select.pp-field {
         justify-self: start;
     }
 
-    .pp-modal__body {
-        padding: 24px 20px;
-    }
-
     .question-slide {
         scroll-margin-top: 76px;
     }
@@ -2184,13 +2090,6 @@ select.pp-field {
     }
 
     /* Above the fixed Previous and Next buttons */
-    .pp-toasts {
-        right: 16px;
-        bottom: 88px;
-        left: 16px;
-        justify-items: center;
-    }
-
     .pp-swal.swal2-popup {
         padding: 24px 20px;
     }

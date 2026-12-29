@@ -41,6 +41,9 @@ use App\Models\Staff\RevenueType;
 use App\Models\Staff\Signature;
 use App\Models\Ushering\SeatingPlan;
 use App\Models\User;
+use App\Notifications\SiteNotification;
+use App\Support\Notice;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Storage;
 
 // One of everything on the site, so every page has something to show
@@ -263,6 +266,7 @@ class World
             'participant' => $this->child,
             'revenueCashCounts', 'revenue_cash_count' => $this->cashCount,
             'token' => 'token',
+            'notice' => $this->notice(),
             'ticket' => $area === 'support' ? $this->ownTicket() : $this->records['ticket'],
             'attachment' => $area === 'support' ? self::attachment($this->ownTicket()) : $this->records['attachment'],
             default => $this->records[lcfirst(str_replace('_', '', ucwords($name, '_')))],
@@ -277,6 +281,20 @@ class World
             $uri === "events/{event}" || str_starts_with($uri, 'events/') => $record->slug,
             default => $record->getKey(),
         };
+    }
+
+    // A notification of whoever is signed in
+    private function notice(): DatabaseNotification
+    {
+        return self::notify(auth()->user() ?? $this->users['MEMBER']);
+    }
+
+    public static function notify(User $user, array $data = []): DatabaseNotification
+    {
+        $notice = new Notice(...$data + ['category' => 'account', 'title' => 'Hello', 'message' => 'Some news', 'url' => '/events']);
+        $user->notifyNow(new SiteNotification($notice));
+
+        return $user->notifications()->latest('created_at')->orderByDesc('id')->get()->firstWhere('data.title', $notice->title);
     }
 
     private function idFor(string $uri): mixed

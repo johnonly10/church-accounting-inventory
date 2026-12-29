@@ -27,6 +27,7 @@ class UserSeeder extends Seeder
             ['staff@example.com', 'Staff User', 'STAFF', 'youth', 'Jhaezel Advincula', 'Media Ministry'],
             ['leader@example.com', 'Leader User', 'LEADER', 'Leader', 'Joshua Addangna', 'Music Ministry'],
             ['pastor@example.com', 'Pastor User', 'PASTOR', 'Leader', 'Joshua Addangna', 'Music Ministry'],
+            ['member@example.com', 'Member User', 'MEMBER', 'Leader', 'Joshua Addangna', 'Music Ministry'],
             ['ushering@example.com', 'Usher User', 'USHERING', 'Leader', 'Joshua Addangna', 'Ushering Ministry'],
             ['music@example.com', 'Music User', 'MUSIC', 'Leader', 'Joshua Addangna', 'Music Ministry'],
             ['dance@example.com', 'Dance User', 'DANCE', 'Leader', 'Joshua Addangna', 'Dance Ministry'],

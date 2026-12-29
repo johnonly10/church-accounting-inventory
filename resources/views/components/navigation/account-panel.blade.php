@@ -19,7 +19,7 @@
         <a href="{{ route($user->homeRoute()) }}"><i class="fas fa-user" aria-hidden="true"></i>My Profile</a>
     @endif
 
-    <form action="{{ route('logout') }}" method="POST">
+    <form action="{{ route('logout') }}" method="POST" data-confirm="Log out?" data-confirm-button="Log out">
         @csrf
         <button type="submit"><i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i>Log Out</button>
     </form>

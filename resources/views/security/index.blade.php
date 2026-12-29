@@ -122,6 +122,5 @@
             </div>
         @endif
 
-        <x-sweet-alert entity="Account" />
     </div>
 @endsection

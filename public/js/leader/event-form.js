@@ -22,25 +22,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const { url: existingImageUrl = null, name: existingImageName = '' } = window.eventImage || {};
     const hasExisting = !!existingImageUrl;
 
-    function swalError(message, title = "Upload Error") {
-        if (window.SwalKit && typeof window.SwalKit.error === "function") {
-            window.SwalKit.error(message, {
-                title
-            });
-            return;
-        }
-
-        if (window.Swal && typeof window.Swal.fire === "function") {
-            Swal.fire({
-                icon: "error",
-                title,
-                text: message,
-                confirmButtonText: "Okay",
-                allowOutsideClick: false,
-            });
-        }
-    }
-
     function setRequiredIfNeeded() {
         const removedExisting = removeImageInput?.value === "1";
         const hasNewFile = imageInput.files && imageInput.files.length > 0;
@@ -122,8 +103,7 @@ document.addEventListener('DOMContentLoaded', function() {
             resetFileUI({
                 keepExisting: hasExisting
             });
-            swalError('Invalid file type. Please upload only JPEG, PNG, JPG, or GIF.',
-                'Invalid File Type');
+            Alerts.showError('Invalid file type. Please upload only JPEG, PNG, JPG, or GIF.', { title: 'Invalid File Type' });
             return;
         }
 
@@ -131,8 +111,7 @@ document.addEventListener('DOMContentLoaded', function() {
             resetFileUI({
                 keepExisting: hasExisting
             });
-            swalError(`File size exceeded 2MB. Your file is ${formatFileSize(file.size)}.`,
-                'File Too Large');
+            Alerts.showError(`File size exceeded 2MB. Your file is ${formatFileSize(file.size)}.`, { title: 'File Too Large' });
             return;
         }
 

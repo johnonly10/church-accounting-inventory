@@ -3,8 +3,10 @@
 namespace App\Notifications\Posterity;
 
 use App\Models\Posterity\PosterityRegistration;
+use App\Models\User;
 use App\Notifications\Concerns\WarmEmail;
 use App\Support\ChurchWebsite;
+use App\Support\Notice;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -42,5 +44,18 @@ class PosterityRegistrationNotification extends Notification
         return $mail->line("We still need your permission before {$child} can join.")
             ->line("Thank you for trusting us with {$child}. We look forward to seeing you!")
             ->action('Give permission', route('member.posterity.consent.create', $this->registration));
+    }
+
+    public function toSite(User $user): ?Notice
+    {
+        $event = $this->registration->event;
+        $needsConsent = !$this->registration->consent;
+
+        // No name of the child here, only on the page
+        return new Notice('event',
+            ($this->changed ? 'New time or place: ' : 'Registered: ') . $event->name,
+            "{$event->schedule()}, {$event->location}." . ($needsConsent ? ' We still need your permission for your child.' : ''),
+            $needsConsent ? route('member.posterity.consent.create', $this->registration, false) : route('member.posterity.index', absolute: false),
+            "posterity-registration.{$this->registration->id}", $this->changed || $needsConsent ? 'warning' : 'success', !$this->changed);
     }
 }

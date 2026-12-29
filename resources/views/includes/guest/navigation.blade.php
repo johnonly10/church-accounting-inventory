@@ -12,7 +12,7 @@
 {{-- navbar.js watches this line to change the menu bar --}}
 <span class="nav-top" id="navTop" aria-hidden="true"></span>
 
-<header class="navbar" id="navbar" data-office="profile support {{ strtolower(implode(' ', \App\Models\User::OFFICE_ROLES)) }}">
+<header class="navbar" id="navbar" data-office="profile support announcements {{ auth()->user()?->worksInOffice() ? 'notifications ' : '' }}{{ strtolower(implode(' ', \App\Models\User::OFFICE_ROLES)) }}">
     <div class="nav-bar">
         <a href="{{ route('home') }}" class="nav-logo" aria-label="{{ config('app.name') }}, home page">
             <x-shared.logo class="nav-logo__img" />
@@ -31,6 +31,7 @@
             </a>
 
             @auth
+                <x-notifications.bell />
                 <x-navigation.account-menu />
             @else
                 <a href="{{ route('login') }}" class="nav-signin">Sign In</a>

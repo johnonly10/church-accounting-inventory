@@ -18,7 +18,6 @@
             </aside>
         @endif
 
-        <output id="toast-region" aria-live="polite"></output>
 
         <form id="quizForm" action="{{ route('leader.pepsol-quiz.store') }}" method="POST" novalidate>
             @csrf
@@ -320,7 +319,7 @@
 
             if (!lessonId) {
                 e.preventDefault();
-                toast('Please select a lesson.', 'bad');
+                Alerts.showToast('Please select a lesson.', 'warning');
                 markFieldError(lessonSelect);
                 firstInvalidEl = firstInvalidEl || lessonSelect;
                 hasError = true;
@@ -328,7 +327,7 @@
 
             if (!quizTitle) {
                 e.preventDefault();
-                toast('Please enter a quiz title.', 'bad');
+                Alerts.showToast('Please enter a quiz title.', 'warning');
                 markFieldError(quizTitleInput);
                 firstInvalidEl = firstInvalidEl || quizTitleInput;
                 hasError = true;
@@ -336,7 +335,7 @@
 
             if (questions.length === 0) {
                 e.preventDefault();
-                toast('Please add at least one question.', 'bad');
+                Alerts.showToast('Please add at least one question.', 'warning');
                 hasError = true;
             }
 
@@ -348,7 +347,7 @@
 
                 if (!questionText) {
                     e.preventDefault();
-                    toast(`Question ${index + 1} text is required.`, 'bad');
+                    Alerts.showToast(`Question ${index + 1} text is required.`, 'warning');
                     markFieldError(questionTextEl);
                     firstInvalidEl = firstInvalidEl || questionTextEl;
                     hasError = true;
@@ -356,13 +355,13 @@
 
                 if (options.length < 2) {
                     e.preventDefault();
-                    toast(`Question ${index + 1} must have at least 2 options.`, 'bad');
+                    Alerts.showToast(`Question ${index + 1} must have at least 2 options.`, 'warning');
                     hasError = true;
                 }
 
                 if (!correctSelected) {
                     e.preventDefault();
-                    toast(`Please select the correct answer for question ${index + 1}.`, 'bad');
+                    Alerts.showToast(`Please select the correct answer for question ${index + 1}.`, 'warning');
                     hasError = true;
                 }
 
@@ -371,7 +370,7 @@
                     const optionText = optionTextEl.value.trim();
                     if (!optionText) {
                         e.preventDefault();
-                        toast(`All options in question ${index + 1} must have text.`, 'bad');
+                        Alerts.showToast(`All options in question ${index + 1} must have text.`, 'warning');
                         markFieldError(optionTextEl);
                         firstInvalidEl = firstInvalidEl || optionTextEl;
                         hasError = true;

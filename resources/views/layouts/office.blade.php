@@ -26,6 +26,9 @@
         <ul id="sidebar_menu">
             @yield('navigation')
 
+            @can('announcements.send')
+                <x-navigation.sidebar-item title="Announcements" icon="fas fa-bullhorn" :route="route('announcements.create')" :current="request()->routeIs('announcements.*')" />
+            @endcan
             @can('tickets.create')
                 <x-navigation.sidebar-item title="IT Support" icon="fas fa-headset" :route="route('support.tickets.index')" :current="request()->routeIs('support.*')" />
             @endcan

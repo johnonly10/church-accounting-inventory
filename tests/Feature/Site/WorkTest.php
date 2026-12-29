@@ -151,6 +151,9 @@ it('opens every list with many records without a query for each row', function (
         }
     }
 
+    // The copies also make notifications. Send them now, so they do not count for the first page
+    app(Illuminate\Support\Defer\DeferredCallbackCollection::class)->invoke();
+
     $measure(2);
     $slow = array_filter($counts, fn($count) => $count[2] - $count[1] > 3);
     expect($slow)->toBe([]);

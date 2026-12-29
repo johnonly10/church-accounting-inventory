@@ -15,7 +15,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/css/base/fonts-auth.css',
                 'resources/css/components/page-hero.css',
-                'resources/css/components/popups.css',
+                'resources/css/components/notifications.css',
                 ...['css/layouts', 'css/pages', 'js/layouts', 'js/pages', 'js/components']
                     .flatMap((folder) => filesIn(`resources/${folder}`)),
             ],

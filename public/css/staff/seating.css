@@ -524,8 +524,7 @@ button.seating-chair {
     .staff-shell .footer_part,
     .staff-shell .page_title_box nav,
     .staff-shell .seating-buttons,
-    .staff-shell #back-top,
-    .swal2-container {
+    .staff-shell #back-top {
         display: none !important;
     }
 

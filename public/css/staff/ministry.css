@@ -318,8 +318,7 @@
     .staff-shell .staff-stats,
     .staff-shell .attendance-tools,
     .staff-shell .attendance-save,
-    .staff-shell .attendance-email,
-    .swal2-container {
+    .staff-shell .attendance-email {
         display: none !important;
     }
 

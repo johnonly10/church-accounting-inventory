@@ -2,13 +2,16 @@
 
 namespace App\Http\Services\Shared\Ministry;
 
+use App\Http\Services\Notifications\SiteNotifier;
 use App\Mail\ApplicationUpdated;
 use App\Models\Staff\Ministry;
 use App\Models\User;
 use App\Models\Shared\MinistryApplication;
 use App\Models\Shared\MinistryOpening;
+use App\Support\Notice;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
@@ -131,10 +134,33 @@ abstract class MinistryApplicationService
     // Returns an error message, or null when it worked. The lock stops two people from answering at once
     private function answer(MinistryApplication $application, Closure $change): ?string
     {
-        return DB::transaction(function () use ($application, $change) {
+        $problem = DB::transaction(function () use ($application, $change) {
             $current = MinistryApplication::lockForUpdate()->findOrFail($application->id);
 
             return $current->isActive() ? $change($current) : 'This application was already answered or cancelled.';
         });
+
+        if (!$problem) {
+            $this->tellOnSite($application->fresh(['user', 'ministry']));
+        }
+
+        return $problem;
+    }
+
+    // The applicant, and the other admins of the ministry
+    private function tellOnSite(MinistryApplication $application): void
+    {
+        $name = $application->ministry->name;
+
+        [$title, $text, $level] = match ($application->status) {
+            'interview' => [$application->interviewLabel() . " for {$name}", 'We would love to meet you on ' . $application->interview_at?->format('l, F j, Y, g:i A') . '. Please open your profile for the details.', 'info'],
+            'accepted' => ["Welcome to {$name}!", 'Your application was accepted. We are so happy to serve God together with you!', 'success'],
+            default => ["An answer to your application to {$name}", 'We cannot welcome you to this ministry right now. Thank you for your willing heart. You are a blessing to our church family.', 'info'],
+        };
+
+        $notifier = app(SiteNotifier::class);
+        $notifier->tell([$application->user], fn(User $user) => new Notice('ministry', $title, $text, Notice::schedule($user), "application.{$application->id}", $level));
+        $notifier->tellRole($this->role(), new Notice('ministry', 'Application: ' . $application->statusLabel(), "The application of {$application->user->name} was answered.",
+            route(strtolower($this->role()) . '.applications.show', $application, false), "application.{$application->id}"), Auth::user());
     }
 }

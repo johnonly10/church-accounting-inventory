@@ -2,6 +2,7 @@
 
 namespace App\Http\Services\Posterity;
 
+use App\Http\Services\Notifications\SiteNotifier;
 use App\Http\Services\Shared\NotificationSender;
 use App\Models\Posterity\PosterityAttendance;
 use App\Models\Posterity\PosterityAttendanceNotification;
@@ -12,7 +13,7 @@ use Illuminate\Http\Request;
 // Every email is recorded, so failed ones can be found
 class PosterityNotificationService
 {
-    public function __construct(private NotificationSender $sender) {}
+    public function __construct(private NotificationSender $sender, private SiteNotifier $site) {}
 
     public function getPaginatedNotifications(Request $request)
     {
@@ -36,6 +37,8 @@ class PosterityNotificationService
             'user_id' => $attendance->registration->participant->guardian_id,
             'attendance_status' => $attendance->status,
         ]));
+
+        $this->site->tell([$attendance->registration->participant->guardian], $this->notification($attendance, $attendance->status)->toSite(...));
     }
 
     // Skipped when it already arrived or the child was marked differently
@@ -58,14 +61,17 @@ class PosterityNotificationService
     private function deliver(PosterityAttendanceNotification $record): void
     {
         $this->sender->later(function () use ($record) {
-            $notification = $record->attendance_status === 'present'
-                ? new PosterityAttendancePresentNotification($record->attendance)
-                : new PosterityAttendanceAbsentNotification($record->attendance);
-
             // Stays failed when sending stops halfway
             $record->update(['state' => 'failed']);
-            $record->user->notify($notification);
+            $record->user->notify($this->notification($record->attendance, $record->attendance_status));
             $record->update(['state' => 'sent', 'sent_at' => now()]);
         });
+    }
+
+    private function notification(PosterityAttendance $attendance, string $status): PosterityAttendancePresentNotification|PosterityAttendanceAbsentNotification
+    {
+        return $status === 'present'
+            ? new PosterityAttendancePresentNotification($attendance)
+            : new PosterityAttendanceAbsentNotification($attendance);
     }
 }

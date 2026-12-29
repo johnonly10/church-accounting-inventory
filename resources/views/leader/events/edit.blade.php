@@ -224,24 +224,7 @@
     @error('image_path')
         <script>
             document.addEventListener('DOMContentLoaded', function() {
-                const msg = @json($message);
-
-                if (window.SwalKit && typeof window.SwalKit.error === "function") {
-                    window.SwalKit.error(msg, {
-                        title: "Invalid Image"
-                    });
-                    return;
-                }
-
-                if (window.Swal && typeof window.Swal.fire === "function") {
-                    Swal.fire({
-                        icon: "error",
-                        title: "Invalid Image",
-                        text: msg,
-                        confirmButtonText: "Okay",
-                        allowOutsideClick: false,
-                    });
-                }
+                Alerts.showError(@json($message), { title: 'This picture cannot be used' });
             });
         </script>
     @enderror

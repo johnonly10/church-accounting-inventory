@@ -1,7 +1,5 @@
 @extends('layouts.guest')
 
-@include('includes.guest.popups')
-
 @section('content')
     <x-hero-section title="Contact Us" :breadcrumbs="[['label' => 'Home', 'url' => route('home')], ['label' => 'Contact Us']]" />
 
@@ -10,8 +8,6 @@
             <div class="contact-wrapper">
                 <div class="card">
                     <h2 class="section-title">Send us a message</h2>
-
-                    <x-sweet-alert entity="Contact Us" />
 
                     @if (!Auth::check())
                         <div class="login-prompt">

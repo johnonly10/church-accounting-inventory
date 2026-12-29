@@ -2,12 +2,14 @@
 
 namespace App\Http\Services\Privacy;
 
+use App\Http\Services\Notifications\SiteNotifier;
 use App\Http\Services\Security\SecurityAlertService;
 use App\Http\Services\Shared\NotificationSender;
 use App\Models\Privacy\PrivacyRequest;
 use App\Models\User;
 use App\Notifications\Privacy\ConfirmPrivacyRequestNotification;
 use App\Notifications\Privacy\PrivacyRequestReceivedNotification;
+use App\Support\Notice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
@@ -15,7 +17,7 @@ use Illuminate\Support\Str;
 
 class PrivacyRequestService
 {
-    public function __construct(private NotificationSender $sender, private SecurityAlertService $alerts) {}
+    public function __construct(private NotificationSender $sender, private SecurityAlertService $alerts, private SiteNotifier $notifier) {}
 
     // Guests confirm by email first, so nobody can ask for someone else's data
     public function submit(array $data, ?User $user): PrivacyRequest
@@ -74,12 +76,16 @@ class PrivacyRequestService
         $request->fill($data + ['handled_by' => $pastor->id]);
         $request->closed_at = $request->isClosed() ? ($request->closed_at ?? now()) : null;
         $request->save();
+
+        if ($request->wasChanged('status') && $request->user_id) {
+            $this->notifier->tell(fn() => User::whereKey($request->user_id)->get(), new Notice('account', 'News about your data privacy request', "There is a new status for request {$request->reference}.", route('privacy-requests.create', absolute: false), "privacy.{$request->id}"));
+        }
     }
 
     private function received(PrivacyRequest $request): void
     {
         $this->mail($request, new PrivacyRequestReceivedNotification($request));
-        $this->alerts->raise('privacy|' . $request->id, 'A new data privacy request is waiting for an answer.');
+        $this->alerts->raise('privacy|' . $request->id, 'A new data privacy request is waiting for an answer.', 'pastor.privacy-requests.index');
     }
 
     private function mail(PrivacyRequest $request, $notification): void

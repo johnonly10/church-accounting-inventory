@@ -18,7 +18,7 @@
                         <td class="staff-actions">
                             @if ($service->canRemove($member))
                                 <form action="{{ route($area . '.members.destroy', $member) }}" method="POST" class="d-inline"
-                                    onsubmit="return confirm(@js("Take {$member->name} out of the ministry? The account stays."))">
+                                    data-confirm="Take {{ $member->name }} out of the ministry?" data-confirm-text="The account stays." data-confirm-button="Remove" data-confirm-danger>
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="staff-btn staff-btn--plain" aria-label="Remove {{ $member->name }} from the ministry">Remove</button>

@@ -150,8 +150,8 @@ function confirmSubmit() {
             <div><strong>Unanswered Questions</strong>You have ${unanswered} unanswered question(s). These will be marked as incorrect.</div>
         </div>`;
 
-    Swal.fire({
-        title: 'Submit Quiz?',
+    Alerts.fire({
+        titleText: 'Submit Quiz?',
         html: `
             <div class="pp-swal__counts">
                 <div><strong>${answeredQuestions.size}</strong>Answered</div>
@@ -165,13 +165,7 @@ function confirmSubmit() {
         showCancelButton: true,
         confirmButtonText: 'Submit Quiz',
         cancelButtonText: 'Review Answers',
-        reverseButtons: true,
-        buttonsStyling: false,
-        customClass: {
-            popup: 'pp-swal',
-            confirmButton: `pp-btn ${allAnswered ? 'pp-btn--green' : 'pp-btn--primary'}`,
-            cancelButton: 'pp-btn pp-btn--quiet'
-        }
+        customClass: { popup: 'ew-alert pp-swal' }
     }).then((result) => {
         if (result.isConfirmed) {
             isSubmitting = true;
@@ -184,58 +178,7 @@ function confirmSubmit() {
 }
 
 function showSubmittingLoader() {
-    Swal.fire({
-        html: `
-            <div class="pp-loader">
-                <div class="pp-loader__ring"></div>
-                <strong>Submitting Your Quiz</strong>
-                Please wait while we evaluate your answers...
-            </div>`,
-        allowOutsideClick: false,
-        allowEscapeKey: false,
-        showConfirmButton: false,
-        customClass: {
-            popup: 'pp-swal'
-        }
-    });
-}
-
-function showToast(message, type = 'info') {
-    const toastContainer = document.getElementById('toastContainer');
-    const toastId = 'toast-' + Date.now();
-
-    const iconClass = type === 'success' ? 'fa-check-circle' :
-        type === 'warning' ? 'fa-exclamation-triangle' :
-        type === 'error' ? 'fa-times-circle' : 'fa-info-circle';
-
-    const bgClass = type === 'success' ? 'bg-success' :
-        type === 'warning' ? 'bg-warning' :
-        type === 'error' ? 'bg-danger' : 'bg-info';
-
-    const toastHtml = `
-        <div id="${toastId}" class="toast align-items-center text-white ${bgClass} border-0" role="alert" aria-live="assertive" aria-atomic="true">
-            <div class="d-flex">
-                <div class="toast-body">
-                    <i class="fas ${iconClass} me-2"></i>${message}
-                </div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-            </div>
-        </div>
-    `;
-
-    toastContainer.insertAdjacentHTML('beforeend', toastHtml);
-
-    const toastElement = document.getElementById(toastId);
-    const toast = new bootstrap.Toast(toastElement, {
-        delay: 3000,
-        animation: true
-    });
-
-    toast.show();
-
-    toastElement.addEventListener('hidden.bs.toast', function() {
-        toastElement.remove();
-    });
+    Alerts.showLoading('Submitting your quiz');
 }
 
 function announceToScreenReader(message) {
@@ -288,7 +231,7 @@ document.querySelectorAll('.option-radio').forEach(radio => {
         applyQuestionFilter();
 
         if (!wasAnswered) {
-            showToast(`Question ${questionIndex + 1} answered`, 'success');
+            announceToScreenReader(`Question ${questionIndex + 1} answered`);
         }
 
         if (currentQuestion === questionIndex && currentQuestion < totalQuestions - 1) {

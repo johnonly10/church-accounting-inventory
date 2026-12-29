@@ -2,12 +2,14 @@
 
 namespace App\Http\Services\Posterity;
 
+use App\Http\Services\Notifications\SiteNotifier;
 use App\Http\Services\Shared\NotificationSender;
 use App\Models\Posterity\PosterityEvent;
 use App\Models\Posterity\PosterityParticipant;
 use App\Models\Posterity\PosterityRegistration;
 use App\Models\User;
 use App\Notifications\Posterity\PosterityRegistrationNotification;
+use App\Support\Notice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +19,7 @@ class PosterityRegistrationService
     public function __construct(
         private PosterityParticipantService $participants,
         private NotificationSender $sender,
+        private SiteNotifier $notifier,
     ) {}
 
     public function getPaginatedRegistrations(Request $request)
@@ -84,6 +87,7 @@ class PosterityRegistrationService
 
         if ($result instanceof PosterityRegistration) {
             $this->sender->send([$guardian], new PosterityRegistrationNotification($result));
+            $this->tellAdmins($event, 'New registration');
         }
 
         return $result;
@@ -100,7 +104,16 @@ class PosterityRegistrationService
             $registration->consent()->delete();
             $registration->update(['status' => 'cancelled']);
         });
+        $this->tellAdmins($registration->event, 'Registration cancelled');
 
         return null;
+    }
+
+    // Without names, because they are children
+    private function tellAdmins(PosterityEvent $event, string $title): void
+    {
+        $count = $event->registrations()->active()->count();
+
+        $this->notifier->tellRole('POSTERITY', new Notice('event', "{$title}: {$event->name}", 'Children registered now: ' . $count . '.', route('posterity.events.show', $event, false), "posterity.{$event->id}.registrations"));
     }
 }

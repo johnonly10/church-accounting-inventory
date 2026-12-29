@@ -384,3 +384,6 @@ require __DIR__ . '/ministries/posterity.php';
 
 // IT and support tickets
 require __DIR__ . '/it.php';
+
+// The bell and announcements
+require __DIR__ . '/notifications.php';

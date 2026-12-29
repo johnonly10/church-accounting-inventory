@@ -3,7 +3,9 @@
 namespace App\Notifications\IT;
 
 use App\Models\IT\SupportTicket;
+use App\Models\User;
 use App\Notifications\Concerns\WarmEmail;
+use App\Support\Notice;
 use App\Support\SiteUrl;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -69,5 +71,15 @@ class TicketNotification extends Notification
             'open' => ['Your ticket was opened again', 'Our IT team opened your ticket again to have another look.'],
             default => ['A reply to your ticket', 'Our IT team replied to your ticket.'],
         };
+    }
+
+    public function toSite(User $user): ?Notice
+    {
+        $forIt = $user->can('tickets.manage');
+        [$title, $text] = $forIt ? $this->textForIt() : $this->textForCreator();
+
+        return new Notice('support', $title, "{$this->ticket->ticket_number}: {$this->ticket->subject}. {$text}",
+            route($forIt ? 'it.tickets.show' : 'support.tickets.show', $this->ticket, false), "ticket.{$this->ticket->id}.{$this->event}",
+            $this->ticket->priority === 'critical' && $forIt ? 'warning' : ($this->event === 'resolved' ? 'success' : 'info'));
     }
 }

@@ -21,6 +21,8 @@
         <p>Some pages also remember a choice in your browser: how the lessons are shown, answers of a quiz that you have not sent yet, and whether the office menu is open.
             These are not sent to us until you send the quiz.</p>
 
+        <p>When you are signed in, your browser also remembers which notification it already showed, so you do not see the same message twice.</p>
+
         <h2>Other services</h2>
         <p>If you sign in with Google, or open a lesson with a YouTube or Vimeo video, that service can set its own cookies under its own policy.</p>
 

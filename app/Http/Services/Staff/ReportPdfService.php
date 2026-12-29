@@ -2,15 +2,18 @@
 
 namespace App\Http\Services\Staff;
 
+use App\Http\Services\Notifications\SiteNotifier;
 use App\Http\Services\Security\AuditLogger;
 use App\Models\Staff\Category;
 use App\Models\Staff\RevenueType;
+use App\Support\Notice;
 use Barryvdh\DomPDF\Facade\Pdf as DomPdf;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 
 class ReportPdfService
 {
-    public function __construct(private FinanceReportService $reports, private AuditLogger $audit) {}
+    public function __construct(private FinanceReportService $reports, private AuditLogger $audit, private SiteNotifier $notifier) {}
 
     public function expenses(array $filters, bool $download)
     {
@@ -51,6 +54,11 @@ class ReportPdfService
     private function respond(string $view, array $data, string $name, bool $download)
     {
         $this->audit->log('exported', null, ['report' => $name, 'as' => $download ? 'download' : 'preview']);
+
+        if ($download) {
+            $this->notifier->tellPermission('finance.notify', new Notice('finance', 'A finance report was downloaded', Auth::user()->name . ' downloaded a ' . str_replace(['-', 'reports'], [' ', 'report'], $name) . '.', route('staff.finance-reports.index', absolute: false), "report.{$name}"), Auth::user());
+        }
+
         $pdf = DomPdf::loadView($view, $data)->setPaper('a4', 'portrait');
         $filename = $name . '_' . Carbon::now('Asia/Manila')->format('Y-m-d_His') . '.pdf';
 

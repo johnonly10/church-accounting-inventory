@@ -2,19 +2,22 @@
 
 namespace App\Http\Services\Security;
 
+use App\Http\Services\Notifications\SiteNotifier;
 use App\Http\Services\Shared\NotificationSender;
 use App\Models\User;
 use App\Notifications\Security\NewDeviceNotification;
 use App\Notifications\Security\SecurityAlertNotification;
+use App\Support\Notice;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 
-// Warns the pastors, with limits so a bot cannot fill their inbox
+// Warns the pastors by email, and them and IT on the website. Limited, so a bot cannot fill their inbox
 class SecurityAlertService
 {
-    public function __construct(private NotificationSender $sender) {}
+    public function __construct(private NotificationSender $sender, private SiteNotifier $notifier) {}
 
-    public function raise(string $key, string $message): void
+    // $page: a page for the pastors. Without it the IT team is told too, and the activity log opens
+    public function raise(string $key, string $message, ?string $page = null): void
     {
         $settings = config('security.alerts');
 
@@ -28,6 +31,11 @@ class SecurityAlertService
             if (Cache::increment($day) > $settings['daily_limit']) {
                 return;
             }
+
+            $this->notifier->tellPermission('security.notify', fn(User $user) => $page && $user->roletype !== 'PASTOR' ? null : new Notice(
+                'security', 'Please have a look', $message,
+                route($page ?? ($user->roletype === 'PASTOR' ? 'pastor.activity' : 'it.activity.index'), absolute: false), 'alert.' . sha1($key), 'warning',
+            ), always: true);
 
             $notification = new SecurityAlertNotification($message);
 
@@ -56,6 +64,11 @@ class SecurityAlertService
 
     public function newDevice(User $user, string $device): void
     {
-        $this->sender->send([$user], new NewDeviceNotification($device, now()));
+        $this->notifier->tell([$user], new Notice('security', 'A new sign-in to your account', "{$device}, " . now()->format('F j, g:i A') . '. If this was not you, please change your password right away and tell a pastor.', level: 'warning'));
+
+        // Members only see it on the website
+        if ($user->worksInOffice()) {
+            $this->sender->send([$user], new NewDeviceNotification($device, now()));
+        }
     }
 }

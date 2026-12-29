@@ -164,6 +164,7 @@ class Forms
         ];
 
         $forms += [
+            'pastor announcement' => ['POST', '/announcements', ['title' => 'Service at nine', 'message' => 'Please come early.', 'audience' => 'all', 'important' => 1]],
             'leader ticket' => ['POST', '/support/tickets', [
                 'subject' => 'Broken page', 'category' => 'error', 'priority' => 'high', 'affected_module' => 'events', 'description' => 'It is blank.', 'attachment' => $picture(),
             ]],

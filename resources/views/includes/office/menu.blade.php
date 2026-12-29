@@ -13,7 +13,9 @@
         <i class="fas fa-bars"></i>
     </button>
 
-    <div class="profile_info staff-profile ms-auto" tabindex="0" aria-label="Account menu">
+    <div class="staff-bell"><x-notifications.bell /></div>
+
+    <div class="profile_info staff-profile" tabindex="0" aria-label="Account menu">
         <span class="staff-profile__text">
             <strong>{{ $user->name }}</strong>
             <small>{{ $user->roleLabel() }}</small>
@@ -25,7 +27,7 @@
                 @if (in_array($user->roletype, \App\Models\User::OFFICE_ROLES, true))
                     <a href="{{ route('profile.index') }}"><i class="fas fa-user"></i> My Profile</a>
                     <a href="{{ route('security.index') }}"><i class="fas fa-lock"></i> Security</a>
-                    <form method="POST" action="{{ route('logout') }}">
+                    <form method="POST" action="{{ route('logout') }}" data-confirm="Log out?" data-confirm-button="Log out">
                         @csrf
                         <button type="submit"><i class="fas fa-right-from-bracket"></i> Log Out</button>
                     </form>

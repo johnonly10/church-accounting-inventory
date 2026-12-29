@@ -19,7 +19,6 @@
             </aside>
         @endif
 
-        <output id="toast-region" aria-live="polite"></output>
 
         <form id="pepsolForm" action="{{ route('leader.pepsol.store') }}" method="POST" enctype="multipart/form-data"
             novalidate>

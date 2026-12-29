@@ -2,12 +2,16 @@
 
 namespace App\Http\Services\Guest;
 
+use App\Http\Services\Notifications\SiteNotifier;
 use App\Models\Leader\Event;
 use App\Models\User;
+use App\Support\Notice;
 use Illuminate\Support\Facades\DB;
 
 class EventService
 {
+    public function __construct(private SiteNotifier $notifier) {}
+
     // Every event: the next one first, then the past ones a page at a time, the latest first
     public function all(): array
     {
@@ -44,6 +48,8 @@ class EventService
             }
 
             $event->members()->attach($user->id);
+            $this->notifier->tell([$user], new Notice('event', "You joined {$event->name}", "{$event->schedule()}, {$event->location}. We look forward to seeing you!", route('events.show', $event->slug, false), "event.{$event->id}.mine", 'success', true));
+            $this->tellLeaders($event, "{$user->name} joined.");
 
             return null;
         });
@@ -56,8 +62,18 @@ class EventService
             return 'This event has already started, so it stays in your events.';
         }
 
-        $event->members()->detach($user->id);
+        if ($event->members()->detach($user->id)) {
+            $this->tellLeaders($event, "{$user->name} cannot come anymore.");
+        }
 
         return null;
+    }
+
+    private function tellLeaders(Event $event, string $text): void
+    {
+        $count = $event->members()->count();
+
+        $this->notifier->tellPermission('events.notify', new Notice('event', "Registrations for {$event->name}",
+            $text . ' ' . ($count === 1 ? '1 person is' : "{$count} people are") . ' coming now.', route('leader.events.show', $event, false), "event.{$event->id}.registrations"));
     }
 }
