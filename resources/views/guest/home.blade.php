@@ -459,9 +459,10 @@
                     </div>
                     <div class="hm-hero__copy">
                         <span class="ew-badge ew-enter" style="--step: 1">Welcome to the Friendly Church</span>
-                        <h1 id="hm-hero-title" class="hm-hero__title ew-enter" style="--step: 2">
+                        {{-- The h1 of phones. A page should have one h1 tag, and the desktop layout has it --}}
+                        <div role="heading" aria-level="1" id="hm-hero-title" class="hm-hero__title ew-enter" style="--step: 2">
                             Welcome to Emmanuel World Mission Church
-                        </h1>
+                        </div>
                         <p class="hm-hero__text ew-enter" style="--step: 3">{{ $homeHeroText }}</p>
                         <div class="hm-hero__actions ew-enter" style="--step: 4">
                             <a class="ew-btn ew-btn--primary" href="{{ route('about') }}">Discover Our Church</a>
