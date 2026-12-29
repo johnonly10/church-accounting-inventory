@@ -131,7 +131,8 @@
                                 <li>
                                     <a href="{{ route('pepsol.lessons', $name) }}" class="pp-tile">
                                         <div class="pp-tile__image">
-                                            <img src="{{ asset(\App\Support\PublicImage::small('Images/Pepsol/Name/' . $name->image)) }}" alt=""
+                                            <img src="{{ asset(\App\Support\PublicImage::small('Images/Pepsol/Name/' . $name->image)) }}"
+                                                srcset="{{ \App\Support\PublicImage::srcset('Images/Pepsol/Name/' . $name->image) }}" sizes="(max-width: 767px) 100vw, 400px" alt=""
                                                 loading="lazy" width="400" height="250">
                                         </div>
                                         <div class="pp-tile__copy">

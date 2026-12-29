@@ -2,12 +2,12 @@
  * Writes resources/css/base/theme.css: the part of Bootstrap and the theme (public/css) that the public
  * pages use. "npm run build" runs this first, so a Bootstrap class added to a public page just works.
  */
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import postcss from 'postcss';
 
 const sources = ['public/css/bootstrap.min.css', 'public/css/style.css'];
 
-const filesIn = (folder) => readdirSync(folder, { withFileTypes: true }).flatMap((entry) =>
+const filesIn = (folder) => !existsSync(folder) ? [] : readdirSync(folder, { withFileTypes: true }).flatMap((entry) =>
     entry.isDirectory() ? filesIn(`${folder}/${entry.name}`) : `${folder}/${entry.name}`);
 
 const pages = [

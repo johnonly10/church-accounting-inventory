@@ -8,8 +8,10 @@ use App\Http\Services\Security\BackupService;
 use App\Http\Services\Shared\Ministry\WeeklyEventService;
 use App\Models\Security\AuditLog;
 use App\Models\User;
+use App\Support\PublicImage;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
@@ -117,6 +119,20 @@ Artisan::command('privacy:retention {--delete : really delete}', function (Reten
 Artisan::command('notifications:remind', function (ReminderService $reminders) {
     $this->info($reminders->send() . ' reminders sent.');
 })->purpose('Remind people of the events they joined that start within a day')->hourly();
+
+// New uploads get their copies by themselves. This is for the pictures that were there before
+Artisan::command('images:copies', function () {
+    $made = 0;
+
+    foreach (['Images/Events', 'Images/Pepsol/Name'] as $folder) {
+        foreach (File::isDirectory(public_path($folder)) ? File::files(public_path($folder)) : [] as $file) {
+            $path = $folder . '/' . $file->getFilename();
+            $made += !PublicImage::isCopy($path) && PublicImage::makeCopies($path) ? 1 : 0;
+        }
+    }
+
+    $this->info("{$made} pictures have lighter copies.");
+})->purpose('Make the lighter copies of the event and Pepsol pictures');
 
 Schedule::command('privacy:retention --delete')->dailyAt('03:00');
 Schedule::command('backup:run')->dailyAt('02:00')->when(fn() => filled(config('security.backup.key')));

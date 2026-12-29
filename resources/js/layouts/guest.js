@@ -1,8 +1,8 @@
 import { closeMenu } from '../components/navbar.js';
 import '../alerts/page.js';
 
-// Makes the main font part of the build, so the page can load it early
-import.meta.glob('../../fonts/plus-jakarta-sans-latin.woff2');
+// Makes these fonts part of the build, so the page can load them early
+import.meta.glob('../../fonts/{plus-jakarta-sans-latin,icons-solid}.woff2');
 
 // The link still works when this script cannot load
 document.querySelectorAll('[data-search-open]').forEach(function(link) {

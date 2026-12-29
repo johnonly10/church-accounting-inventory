@@ -2,7 +2,10 @@
 
 // Live signals to the browser. Without Reverb use "log", and the pages check for news themselves
 return [
-    'default' => env('BROADCAST_CONNECTION', 'log'),
+    // Reverb without its keys would stop every page, so then it is "log" too
+    'default' => env('BROADCAST_CONNECTION') === 'reverb' && !(env('REVERB_APP_KEY') && env('REVERB_APP_SECRET') && env('REVERB_APP_ID'))
+        ? 'log'
+        : env('BROADCAST_CONNECTION', 'log'),
 
     'connections' => [
         'reverb' => [

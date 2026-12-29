@@ -3,7 +3,8 @@
         <li>
             <a href="{{ route('events.show', $event->slug) }}" class="pp-tile">
                 <div class="pp-tile__image">
-                    <img src="{{ asset(\App\Support\PublicImage::small($event->image_path)) }}" alt="" loading="lazy"
+                    <img src="{{ asset(\App\Support\PublicImage::small($event->image_path)) }}"
+                        srcset="{{ \App\Support\PublicImage::srcset($event->image_path) }}" sizes="(max-width: 767px) 100vw, 400px" alt="" loading="lazy"
                         width="400" height="250">
                 </div>
                 <div class="pp-tile__copy">

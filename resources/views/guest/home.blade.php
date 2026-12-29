@@ -144,7 +144,9 @@
                                 <source media="(max-width: 767px)"
                                     srcset="{{ asset('Images/Home/hero-church-mobile-720.webp') }} 720w, {{ asset('Images/Home/hero-church-mobile.webp') }} 900w"
                                     sizes="calc(100vw - 40px)">
-                                <img src="{{ asset('Images/Home/hero-church.webp') }}" width="1500" height="1137"
+                                <img src="{{ asset('Images/Home/hero-church.webp') }}"
+                                    srcset="{{ asset('Images/Home/hero-church-1000.webp') }} 1000w, {{ asset('Images/Home/hero-church.webp') }} 1500w"
+                                    sizes="(max-width: 1024px) 100vw, 870px" width="1500" height="1137"
                                     alt="The Emmanuel World Mission Church family gathered in front of the cross after a service"
                                     fetchpriority="high">
                             </picture>
@@ -172,7 +174,7 @@
                                 <div class="skeleton-loader__spinner"></div>
                             </div>
 
-                            <img id="heroMainImage" class="tour-hero__img" src="{{ asset($first->image_path) }}" width="1600" height="900"
+                            <img id="heroMainImage" class="tour-hero__img" src="{{ asset(\App\Support\PublicImage::large($first->image_path)) }}" width="1600" height="900"
                                 alt="{{ $first->name }}" loading="lazy" decoding="async">
 
                             <div class="tour-hero__overlay" aria-hidden="true"></div>
@@ -195,12 +197,13 @@
                                         @foreach ($events as $event)
                                             <button type="button" class="tour-card {{ $loop->first ? 'is-active' : '' }}"
                                                 aria-current="{{ $loop->first ? 'true' : 'false' }}"
-                                                data-image="{{ asset($event->image_path) }}"
+                                                data-image="{{ asset(\App\Support\PublicImage::large($event->image_path)) }}"
                                                 data-location="{{ $event->location }}" data-title="{{ $event->name }}"
                                                 data-desc="{{ Str::limit($event->short_description, 120) }}"
                                                 data-url="{{ route('events.show', $event->slug) }}"
                                                 @if ($loop->index >= 3) hidden @endif>
-                                                <img class="tour-card__img" src="{{ asset(\App\Support\PublicImage::small($event->image_path)) }}" width="800" height="600"
+                                                <img class="tour-card__img" src="{{ asset(\App\Support\PublicImage::small($event->image_path)) }}"
+                                                    srcset="{{ \App\Support\PublicImage::srcset($event->image_path) }}" sizes="280px" width="800" height="600"
                                                     alt="" loading="lazy" decoding="async">
                                                 <span class="tour-card__overlay" aria-hidden="true"></span>
                                                 <span class="tour-card__content">
@@ -268,7 +271,8 @@
                                 @if ($pepsol->lessons_count > 0)
                                     <a class="ew-module" href="{{ route('pepsol.lessons', $pepsol) }}">
                                         <div class="ew-module__image">
-                                            <img src="{{ asset(\App\Support\PublicImage::small('Images/Pepsol/Name/' . $pepsol->image)) }}" width="400" height="250" alt=""
+                                            <img src="{{ asset(\App\Support\PublicImage::small('Images/Pepsol/Name/' . $pepsol->image)) }}"
+                                                srcset="{{ \App\Support\PublicImage::srcset('Images/Pepsol/Name/' . $pepsol->image) }}" sizes="(max-width: 1024px) 50vw, 380px" width="400" height="250" alt=""
                                                 loading="lazy" decoding="async">
                                         </div>
                                         <div class="ew-module__copy">
@@ -445,7 +449,9 @@
                                 <source media="(max-width: 767px)"
                                     srcset="{{ asset('Images/Home/hero-church-mobile-720.webp') }} 720w, {{ asset('Images/Home/hero-church-mobile.webp') }} 900w"
                                     sizes="calc(100vw - 40px)">
-                                <img src="{{ asset('Images/Home/hero-church.webp') }}" width="900" height="831"
+                                <img src="{{ asset('Images/Home/hero-church.webp') }}"
+                                    srcset="{{ asset('Images/Home/hero-church-1000.webp') }} 1000w, {{ asset('Images/Home/hero-church.webp') }} 1500w"
+                                    sizes="(max-width: 1024px) 100vw, 870px" width="900" height="831"
                                     alt="The Emmanuel World Mission Church family gathered in front of the cross after a service"
                                     fetchpriority="high">
                             </picture>
@@ -477,7 +483,8 @@
 
                         <article class="hm-feature ew-reveal">
                             <div class="hm-feature__image">
-                                <img src="{{ asset(\App\Support\PublicImage::small($mobileFirst->image_path)) }}" width="800" height="600" alt="{{ $mobileFirst->name }}"
+                                <img src="{{ asset(\App\Support\PublicImage::small($mobileFirst->image_path)) }}"
+                                    srcset="{{ \App\Support\PublicImage::srcset($mobileFirst->image_path) }}" sizes="calc(100vw - 40px)" width="800" height="600" alt="{{ $mobileFirst->name }}"
                                     loading="lazy" decoding="async">
                             </div>
                             <div class="hm-feature__copy">
@@ -496,7 +503,8 @@
                             <div class="hm-rail" role="group" aria-labelledby="hm-rail-title" tabindex="0">
                                 @foreach ($events->skip(1) as $event)
                                     <a class="hm-rail__card" href="{{ route('events.show', $event->slug) }}">
-                                        <img src="{{ asset(\App\Support\PublicImage::small($event->image_path)) }}" width="800" height="600" alt="" loading="lazy"
+                                        <img src="{{ asset(\App\Support\PublicImage::small($event->image_path)) }}"
+                                            srcset="{{ \App\Support\PublicImage::srcset($event->image_path) }}" sizes="280px" width="800" height="600" alt="" loading="lazy"
                                             decoding="async">
                                         <span class="hm-rail__copy">
                                             <span>{{ $event->location }}</span>
@@ -527,7 +535,8 @@
                                 @if ($pepsol->lessons_count > 0)
                                     <a class="hm-module" href="{{ route('pepsol.lessons', $pepsol) }}">
                                         <span class="hm-module__image">
-                                            <img src="{{ asset(\App\Support\PublicImage::small('Images/Pepsol/Name/' . $pepsol->image)) }}" width="400" height="250" alt=""
+                                            <img src="{{ asset(\App\Support\PublicImage::small('Images/Pepsol/Name/' . $pepsol->image)) }}"
+                                                srcset="{{ \App\Support\PublicImage::srcset('Images/Pepsol/Name/' . $pepsol->image) }}" sizes="160px" width="400" height="250" alt=""
                                                 loading="lazy" decoding="async">
                                         </span>
                                         <span>
